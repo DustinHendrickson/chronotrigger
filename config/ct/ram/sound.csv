@@ -1,0 +1,30 @@
+us,type,count,name,meaning
+7E1E04,u8,1,sound_song_low_byte,"the byte below the song's number, read with it to have it 256 times"
+7E1E05,u8,1,sound_song_loading,"the song being loaded; E0 hex when none is, and only then requests are taken"
+7E1E0A,u8,1,sound_unread_flag,cleared before samples are sent; nothing found reads it
+7E1E0C,u16,1,sound_length_scratch,"for the moment: length of a piece of data, or a place in the lists of samples"
+7E1E0E,u16,1,sound_song_list_end,where the song's list of samples ends in its table
+7E1E10,u8,1,sound_effect_set,which set of effects is wanted: 0 or 1
+7E1E11,u8,1,sound_effect_set_loaded,which set of effects the sound program has
+7E1E12,u16,1,sound_data_pointer,"pointer to the data being sent, low word; also where the next word of a list goes"
+7E1E14,u16,1,sound_data_bank,its bank; also where the next missing sample is noted
+7E1E1C,u16,1,sound_slot,the slot the sample being sent gets
+7E1E1E,u16,1,sound_missing_place,how far the list of missing samples is done
+7E1E20,u16,16,sound_slot_samples,"the samples in the sound processor's memory by number, 0 for none"
+7E1E40,u16,16,sound_slot_lengths,their lengths
+7E1E60,u16,17,sound_slot_places,where each begins there; the next slot's is where it ends
+7E1E82,u16,1,sound_index_scratch,for the moment: a song's or sample's number while its entry is worked out
+7E1E84,u8,1,sound_step_count,the count that goes with the next step of a transfer
+7E1E86,u8,1,sound_block_kind,kind of the block that is opened
+7E1EF0,u8,1,sound_echo_delay,echo delay in steps of 16 ms
+7E1EF1,u8,1,sound_echo_delay_high,cleared at the start; nothing found reads it
+7E1EF2,u8,1,sound_sample_limit,"high byte of where the echo buffer begins, the end of the room for samples"
+7E1EF3,u8,1,sound_effects_overwritten,not 0: the effects must be sent again after the song
+7E1EF6,u16,1,sound_first_free,first free byte behind the samples
+7E1EF8,u16,1,sound_song_samples_start,where the samples of songs begin
+7E1EFA,u8,1,sound_unread_byte,cleared at the start; nothing found reads it
+7E1EFB,u8,1,sound_home_bank,"bank of the sound data, set at the start; nothing found reads it"
+7E1EFC,u16,1,sound_first_sample_slot,"slot of the song's first sample, the one that can be exchanged"
+7E1F00,u16,16,sound_needed_samples,"the samples the song needs, by number"
+7E1F20,u16,16,sound_missing_samples,those of them that are not there yet
+7E1F80,u16,32,sound_directory,the song's part of the sample directory: where each begins and where it goes on after its end

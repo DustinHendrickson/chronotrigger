@@ -1,0 +1,378 @@
+us,type,count,name,meaning
+7E0000,u16,1,scene_over_or_bank_start,"set when the scene is to end; also the start of the bank, what a pointer into it is counted from"
+7E0004,u16,1,pad_buttons_put_aside,the middle one of three words of buttons that a task of the race turns round
+7E0006,u16,1,held_buttons,"the buttons held, as the scene's tasks see them"
+7E000A,u8,1,part_attributes,"the attributes of the sprite being drawn, with the mark for a large one"
+7E000E,u16,1,drift_count,counted up by two a frame by a task nothing starts
+7E0010,u8,1,front_sprite,the sprite that is to lie in front of the others
+7E001B,u24,1,figure_list_pointer,the place in a pose's list of tiles
+7E001D,u16,1,figure_list_pointer_bank,its bank
+7E001F,u16,1,scaler_blocks_or_whirl_turn,"the scaler: blocks in a row, first word of a copied request; the whirl: a turning number of its map"
+7E0021,u16,1,scaler_picture_waits,set while a scaled picture waits to be sent; the whirl: the sine times the scale
+7E002D,u16,1,scaler_target_or_whirl_scroll,the scaler: where the picture goes; the whirl: scroll down
+7E002F,u16,1,scaler_next_or_whirl_row_y,"the scaler: where the next tile goes; the whirl: where the map's row begins, down"
+7E0031,u16,1,tile_rows_left_or_whirl_row_x,"rows still to be sent of a tile of 256 colours; the whirl: where the map's row begins, across"
+7E0033,u16,1,whirl_tiles_left,tiles still to be found in this row
+7E0035,u16,1,whirl_rows_left,rows still to be found
+7E0037,u16,1,scaler_end_or_whirl_x,"the scaler: where the picture drawn before this one ended; the whirl: the place in the pattern, across"
+7E0039,u16,1,picture_waits_or_whirl_y,"set while a scaled picture waits to be sent; the whirl: the place in the pattern, down"
+7E003B,u8,8,scene_work_3b,the bit planes of a tile's row while it is taken apart; the warp: map to be sent and two scrolls; the whirl: set when a turned map waits to be sent
+7E003D,u16,1,whirl_window_1_shown,the size the first round window was last made for
+7E003F,u16,1,whirl_window_2_shown,the size the second round window was last made for
+7E0041,u16,1,figure_upload_place,where in video memory a figure's new picture goes
+7E0043,u16,32,warp_column_heights,how far each column of the warp's ground is moved
+7E0044,u16,1,scene_work_44,the race: set for its other form; the stars: how far away the one being drawn is; the craft: odd and even frames
+7E0046,u16,1,scene_work_46,the race: the player's bike across the screen; the craft: the line it flies at; the staff roll: how far it has moved up
+7E0048,u16,1,player_screen_y_or_roll_line,the race: the player's bike down the screen; the staff roll: where in video memory its next line goes
+7E0049,u8,1,mosaic_step_frames,frames for a step of the growing blocks
+7E004A,u16,1,scene_work_4a,the race: the player's speed; the whirl: frames until the blocks' next step; the craft: which bits of the shaking are used; the staff roll: its next line in the text
+7E004B,u8,1,whirl_scripts_allowed,not 0: the pattern's scripts may be changed
+7E004C,u16,1,scene_work_4c,the race: added to the player's speed in the next frame; the whirl: size of the blocks; the craft: frames left of a picture; the flyer: its width
+7E004E,u24,1,scene_work_4e,"the race: the player's place across the road, 0 to 7000 hex; the craft: place in the list of its parts' pictures; the flyer: where its picture lies"
+7E004F,u16,1,whirl_wave_angle,the angle of the wave that runs up the picture
+7E0051,u16,2,player_place_or_figure_pose,"the race: the player's place along the course, 32 bits; a figure's record: the pose it should have"
+7E0052,u16,1,figure_character,a figure's record: which character it is
+7E0054,u8,1,figure_x,a figure's record: its column
+7E0055,u16,1,player_limit_ahead_or_figure_y,the race: the player's top speed while he leads; a figure's record: its line
+7E0056,u16,1,figure_tiles_at_or_flyer_scale,a figure's record: where its picture lies in video memory; the flyer: the scale its picture was made with
+7E0057,u16,1,player_limit,the player's top speed in this frame
+7E0058,u16,1,figure_tile_or_drift_x_frames,a figure's record: its first tile; the stars: frames until their speed across changes
+7E0059,u16,1,player_limit_behind,the player's top speed while he is behind
+7E005A,u16,1,figure_shown_or_drift_y_frames,a figure's record: the pose whose picture is in video memory; the stars: frames until their speed down changes
+7E005B,u16,1,player_width_or_figure_angle,the race: how wide the player's bike is on the screen; a figure's record: its angle on the circle
+7E005C,u16,1,drift_depth_frames,frames until the stars' speed in depth changes
+7E005D,u16,1,player_height_or_figure_distance,the race: how high the player's bike is on the screen; a figure's record: its distance from the middle
+7E005E,u8,1,figure_motion,a figure's record: the motion it should have
+7E005F,u16,1,player_right_or_figure_motion,the race: the right edge of the player's bike on the screen; a figure's record: the motion whose lists are used
+7E0060,u16,1,figure_pose_list,a figure's record: the place in its list of poses
+7E0061,u16,1,player_foot,the line the player's bike stands on
+7E0062,u8,1,figure_frames_left,a figure's record: frames left of this pose
+7E0063,u16,1,player_hidden_or_figure_times,the race: set while the player's bike is not drawn; a figure's record: the place in its list of times
+7E0064,u8,1,names_column,the column the next names begin at
+7E0065,u16,1,scene_work_65,the race: the player's push to the right; a figure's record: the way it should look; the names: the line the next ones begin at
+7E0066,u8,1,figure_looks_shown,a figure's record: the way its lists are for
+7E0067,u16,1,player_push_left,the player's push to the left
+7E0069,u16,1,race_points,"the points of the race, twice what is shown"
+7E006A,u8,2,roll_over,counted up when the staff roll's text is at its end
+7E006B,u16,1,rival_screen_x_or_sway_strength,the race: the rival's bike across the screen; the flyer: how far it sways
+7E006D,u16,1,rival_screen_y_or_sway_x,the race: the rival's bike down the screen; the flyer: its sway across
+7E006F,u16,1,rival_speed_or_sway_y,the race: how fast the rival's bike goes; the flyer: its sway up and down
+7E0071,u16,1,rival_gain_or_light_point_x,"the race: added to the rival's speed in the next frame; the light: column of its point, 0 when it has got through"
+7E0073,u24,1,rival_side_or_light_height,"the race: the rival's place across the road, 0 to 7000 hex; the light: height of its first corner, in quarters of a line"
+7E0075,u16,1,light_corner_4_height,"the light: height of its fourth corner, in quarters of a line"
+7E0076,u16,2,rival_place,"the rival's place along the course, 32 bits"
+7E0077,u16,1,light_corner_3_height,"the light: height of its third corner, in quarters of a line"
+7E0079,u16,1,light_corner_2_height,"the light: height of its second corner, in quarters of a line"
+7E007A,u16,1,rival_limit_ahead,the rival's top speed while he leads
+7E007B,u8,2,flyer_is_large,"not 0: the large flyer, and the picture turns as a whole"
+7E007C,u16,1,rival_limit,the rival's top speed in this frame
+7E007D,u16,1,names_pause,frames between two names
+7E007E,u16,1,rival_limit_behind,the rival's top speed while he is behind
+7E007F,u16,1,names_time,frames a name is shown
+7E0080,u16,1,rival_width_or_number_port,the race: how wide the rival's bike is on the screen; also where an unused routine writes its row of numbers
+7E0081,u16,1,names_frames_left,frames left of a name or of the pause
+7E0082,u16,1,rival_height,how high the rival's bike is on the screen
+7E0083,u16,1,names_phase,odd: names are shown; even: a pause
+7E0084,u16,1,rival_right_edge,the right edge of the rival's bike on the screen
+7E0085,u16,1,names_to_come,how many names are still to be shown
+7E0086,u16,1,rival_foot,the line the rival's bike stands on
+7E0087,u16,1,companion_frames_left,a companion of the flyer: frames left of this picture
+7E0088,u16,1,rival_hidden,set while the rival's bike is not drawn
+7E008A,u16,1,rival_push_right,the rival's push to the right
+7E008C,u16,1,rival_push_left,the rival's push to the left
+7E008E,u16,1,player_lead,"how far the player is ahead of the rival, over 32"
+7E008F,u16,1,companion_motion_place,a companion of the flyer: the place in its motion's list
+7E0090,u16,1,heading_sine,the sine of the way the race's camera faces
+7E0092,u16,1,heading_cosine,the cosine of the way the race's camera faces
+7E0094,u16,1,heading_sine_negative,the same sine with the other sign
+7E0096,u16,1,heading_cosine_negative,the same cosine with the other sign
+7E0097,u8,1,companion_x,a companion of the flyer: its column
+7E0098,u16,1,rival_orders_or_companion_y,"the race: whether the rival drives, and which way he steers; a companion of the flyer: its line"
+7E009A,u16,1,boosts_left,how many boosts the player has left
+7E009C,u16,2,bikes_middle,"the middle of the two bikes' places along the course, 32 bits"
+7E009F,u16,1,companions_leave,set by the script: the companions' motion is to end
+7E00A0,u16,1,boost_button_down,set until the boost button is let go
+7E00A2,u16,1,strip_changed,whether the strip across the road is the blank one
+7E00A3,u8,1,flyer_ready_picture,which of the flyer's ready pictures is asked for
+7E00A4,u16,1,bikes_apart,"which bike is ahead and on which side, 0 when they touch"
+7E00A5,u8,1,flyer_ready_picture_shown,which of the flyer's ready pictures was asked for last
+7E00A6,u16,1,bikes_apart_sideways,"which side the player is on, 0 when the bikes are level"
+7E00A7,u8,1,flyer_part_step,which picture the flyer's moving part has
+7E00A8,u16,1,bikes_apart_before,the last bikes_apart before they touched
+7E00A9,u16,1,figures_turned_or_flyer_frames,the whirl: the angle of the figures' circle; the flyer: frames since its moving part has changed
+7E00AA,u16,1,player_picture_ready,set when the player's scaled picture can be sent
+7E00AB,u16,1,figures_left_or_flyer_width,the whirl: figures still to be looked at for a new pose; the flyer: the width of its ready picture
+7E00AC,u16,1,rival_ready_or_flyer_height,the race: set when the rival's scaled picture can be sent; the flyer: the height of its ready picture
+7E00AD,u16,1,figure_turn_or_roll_fast,the whirl: the figure whose pose is looked at first; the staff roll: not 0 when it runs eight dots a frame
+7E00AE,u16,1,player_steers,"which way the player steers: 0, 1 or 2"
+7E00B0,u16,1,race_step,"0 while the race runs, 1 and 2 after the player's win"
+7E00B2,u16,1,kept_lead,the lead kept when the race was won
+7E00B4,u16,1,line_searched_last,the road line the last search ended with
+7E00B6,u16,1,steer_left_mask,"the button that steers left, by the way the camera faces"
+7E00B8,u16,1,steer_right_mask,"the button that steers right, by the way the camera faces"
+7E00BA,u16,1,boost_wait,frames until the boost gauge is full
+7E00BC,u16,1,race_frames,counts the frames of the race
+7E00BE,u16,1,race_leaving,set once the end's fade has begun
+7E00C3,u8,1,warp_mosaic_frames,frames until the warp's coarse dots become finer
+7E00C4,u8,1,warp_mosaic_size,how coarse the warp's dots are
+7E00F0,u8,16,scene_scratch,"scratch words of the scene program: factors, quotients, products"
+7E0304,u16,1,unpack_target_high,"where unpacked data goes, middle and high byte"
+7E0360,u16,1,colours_goal,where the colours lie that others change to; the light: column of its first corner
+7E0361,u16,1,light_corner_1_y,the light: line of its first corner
+7E0362,u16,1,colours_changing,where the colours lie that change; the light: column of its second corner
+7E0363,u16,1,light_corner_2_y,the light: line of its second corner
+7E0364,u16,1,colours_changing_count,how many colours change; the light: column of its third corner
+7E0365,u16,1,light_corner_3_y,the light: line of its third corner
+7E0366,u16,1,colours_steps_left,steps of the change still to be done; the light: column of its fourth corner
+7E0367,u16,1,light_corner_4_y,the light: line of its fourth corner
+7E0368,u16,1,light_top_line,the light: line of its topmost corner
+7E0380,u8,1,scene_result,"what the scene came to: 1 the race won, 2 lost"
+7E0381,u8,1,scene_result_marks,marks for special points and for reaching some numbers of points
+7E0382,u16,1,race_points_or_text_place,the points the race ended with; the page of the short staff list shown last; where the next names lie in the text
+7E038E,u16,1,scene_fade_frames,"frames for each step of a fade, and the count of them"
+7E0397,u16,1,watched_race_count,counts the races only watched: the two views take turns by it
+7E0399,u16,1,frames_until_restart,counts down until the game starts over
+7E039B,u8,1,random_place,the place in the table of random numbers
+7E03F0,u16,1,colour_part_goal,one part of the colour that is the goal
+7E03F2,u16,1,colour_parts_done,the parts of the new colour that are ready
+7E03FE,u16,1,colours_to_do,colours still to be done in this step
+7E0520,u8,1,colour_effect_kind,"the first colour effect: which kind, 0 when it is over"
+7E0521,u8,2,colour_effect_first,the first colour effect: its first colour and how many
+7E0522,u8,1,colour_effect_count,the first colour effect: how many colours
+7E0523,u8,2,colour_effect_speed,the first colour effect: frames for a step
+7E0524,u8,1,colour_effect_state,the first colour effect: set to 0 at the start
+7E0525,u8,2,colour_effect_wait,the first colour effect: frames until the next step
+7E0526,u8,1,colour_effect_step,the first colour effect: set to 0 or 3 at the start
+7E0527,u8,2,colour_effect_from,the first colour effect: the shades it starts and ends at
+7E0528,u8,1,colour_effect_to,the first colour effect: the shade it ends at
+7E052C,u8,1,colour_effect_2_kind,the second colour effect: which kind
+7E052D,u8,2,colour_effect_2_first,the second colour effect: its first colour and how many
+7E052E,u8,1,colour_effect_2_count,the second colour effect: how many colours
+7E052F,u8,2,colour_effect_2_speed,the second colour effect: frames for a step
+7E0530,u8,1,colour_effect_2_state,the second colour effect: set to 0 at the start
+7E0531,u8,2,colour_effect_2_wait,the second colour effect: frames until the next step
+7E0532,u8,1,colour_effect_2_step,the second colour effect: set to 0 at the start
+7E0533,u8,2,colour_effect_2_from,the second colour effect: the shades it starts and ends at
+7E0534,u8,1,colour_effect_2_to,the second colour effect: the shade it ends at
+7E0538,u8,1,colour_effect_3_kind,the third colour effect: which kind
+7E0539,u8,2,colour_effect_3_first,the third colour effect: its first colour and how many
+7E053B,u8,2,colour_effect_3_speed,the third colour effect: frames for a step
+7E053D,u8,2,colour_effect_3_wait,the third colour effect: frames until the next step
+7E053F,u8,2,colour_effect_3_from,the third colour effect: the shades it starts and ends at
+7E06FE,u8,1,sprite_before_tile,the tile of the sprite before the one being written
+7E06FF,u8,1,sprite_before_attributes,the attributes of the sprite before the one being written
+7E0A00,u16,1,view_size,the race: length of the view; the pictures: how large they are shown
+7E0A02,u16,1,view_scroll_x,the ground's or picture's scroll across
+7E0A04,u16,1,view_scroll_y,the picture's scroll down; the race: how far the view reaches
+7E0A06,u16,1,view_centre_x,the column the picture turns about
+7E0A08,u16,1,view_centre_y,the line the picture turns about
+7E0A0A,u16,1,view_angle,"the way the camera faces or the picture is turned, 1024 for a full turn"
+7E0A0C,u16,1,horizon_line_or_title_wave,the line on which the ground begins; the title: how high its waves are
+7E0A0E,u16,1,view_backdrop_scroll,scroll across of the second layer; the craft scene: a count the first picture keeps
+7E0A10,u16,1,ground_nearness,the nearness of the ground's first line
+7E0A12,u16,1,end_script_wait,"the race's speeds at a loss, for the end script"
+7E0A14,u16,1,matrix_a_or_phase,the pictures: first number of the matrix; the race: which of two bike pictures is shown
+7E0A16,u16,1,matrix_b_or_line_step,the pictures: second number of the matrix; the race: how the ground's lines follow each other
+7E0A18,u16,1,matrix_c_or_turn_added,the pictures: third number of the matrix; the race: added to the way the bikes face
+7E0A1A,u16,1,matrix_d,fourth number of the picture's matrix
+7E0A1E,u16,1,view_length,how far from its place the view turns about
+7E0A20,u16,1,object_a_script,where the first object's script goes on
+7E0A30,u16,1,shown_view_size,the size the ground's tables were last made for
+7E0A32,u16,1,shown_view_angle,the angle the ground's tables were last made for
+7E0A34,u16,1,shown_horizon,the horizon the ground's tables were last made for
+7E0A36,u16,1,shown_nearness,the nearness the ground's tables were last made for
+7E0A38,u16,1,shown_line_step,the line step the ground's tables were last made for
+7E0A3A,u16,1,swing_right,how strongly the race's view turns by the R button
+7E0A3C,u16,1,swing_left,how strongly the race's view turns by the L button
+7E0AF0,u8,16,object_a_scratch,"scratch words on the first object's page: factors, quotients, products"
+7E0B00,u16,1,object_b_work_00,the race: how far the camera is from the player's bike; the stars: speed in depth; the warp: slope of its ground; the craft or flyer: how small it is drawn
+7E0B02,u16,1,object_b_work_02,the stars: speed across; the warp: scroll down of its ground; the craft or flyer: its column
+7E0B04,u16,1,object_b_work_04,the stars: speed down; the warp: counts down by one a frame; the craft or flyer: its line
+7E0B0A,u16,1,object_b_growing_or_flyer_angle,a number of the second object's script that a task makes grow; the flyer: its angle on its course
+7E0B0C,u16,1,object_b_work_0c,the race: how far the camera is from the rival's bike; the craft: size of the round window; the ending flight: how far the view reaches
+7E0B10,u16,1,object_b_speed,"the second object's speed, or the radius of the flyer's course"
+7E0B1A,u16,1,bike_pictures_change,0 keeps the bikes on one of their two pictures
+7E0B20,u16,1,object_b_script,where the second object's script goes on
+7E0B38,u16,1,craft_window_size,the size of round window that fits the craft as it is drawn
+7E0BF0,u8,16,object_b_scratch,"scratch words on the second object's page: factors, products"
+7E0C00,u8,2048,scene_buffer_one,each scene's own: the scaled picture waiting to be sent; the whirl's pattern; the stars' places; how far each column of the title is moved
+7E0E00,u8,512,star_depths,"each star's depth, in the first of its 4 bytes"
+7E1400,u8,2048,scene_buffer_two,each scene's own: the whirl's turned tile map; the scaler's settings for the player's bike; the flight's scrolls
+7E1402,u16,1,flight_scroll_y,"the ground's scroll down, as worked out"
+7E1404,u16,1,line_scroll_ground_x,what the line transfers read: the ground's scroll across
+7E1406,u8,2,line_scroll_ground_y,what the line transfers read: the ground's scroll down
+7E1408,u16,1,flight_centre_x,the column the ground turns about
+7E140A,u16,1,flight_centre_y,the line the ground turns about
+7E140C,u16,1,line_scroll_sky_x,what the line transfers read: the sky's scroll across
+7E140E,u16,7,rival_request_or_sky_scroll_y,"the race: the scaler's settings for the rival's bike; the flight: the sky's scroll down, read by the line transfers"
+7E1410,u16,1,flight_offset_x,"from the view's place to where it turns about, across"
+7E1412,u16,1,flight_offset_y,"from the view's place to where it turns about, down"
+7E1414,u8,32,roll_line,"the staff roll's next line, a tile a byte"
+7E141C,u16,4,road_scroll,"the scroll of the road's two parts as worked out: across, down, across, down"
+7E1424,u16,4,road_scroll_shown,the same as the line table reads them
+7E142C,u16,1,road_centre_x,the column the road turns about
+7E142E,u16,1,road_centre_y,the line the road turns about
+7E1430,u16,1,far_layer_x,scroll across of the farthest layer
+7E1434,u16,1,near_layer_x,scroll across of the nearer layer
+7E1436,u16,1,near_layer_y,scroll down of the nearer layer
+7E143E,u16,1,backdrop_base,what the backdrop's scroll starts from
+7E1440,u16,1,view_offset_x,"how far the point looked at is off, across"
+7E1442,u16,1,view_offset_y,"how far the point looked at is off, down"
+7E1444,u16,1,rival_gone,set when the rival is out of the picture for good
+7E1446,u8,256,road_line_of_depth,"the road line for each depth, 0 where it is not found yet"
+7E1C00,u8,512,figure_tiles,the tiles of a figure's new picture
+7E21E2,u16,1,text_colour_kept,a colour of the sprites in the set that is kept
+7E2300,u16,4,sprite_shades,"the first four colours of the sprites, as sent"
+7E23E2,u16,1,text_colour_sent,a colour of the sprites in the set that is sent
+7E29B0,u8,20,figures_stood,"where the figures stood and how, before the whirl"
+7E3024,u16,1,main_loop_routine,written over: the routine the scene's main loop runs
+7E35FD,u16,1,scales_start_routine,written over: the routine that gives the lines' scales their start
+7E360B,u16,1,ground_sine_operand,"written over in the ground's line builder: the sine times the view's length, without sign"
+7E3616,u16,1,ground_sign_opcode,written over: whether the cosine's quotient gets a turned sign
+7E3623,u16,1,ground_cosine_operand,"written over: the cosine times the view's length, without sign"
+7E362B,u16,1,ground_sine_table_operand,written over: the table that takes the sine's quotient as it is
+7E3632,u16,1,ground_negative_sine_operand,written over: the table that takes the sine's quotient with a turned sign
+7E3634,u16,1,next_line_opcode,written over: how the ground's line builder goes on to the next line
+7E3637,u16,1,scales_last_line,written over: where the ground's line builder stops
+7E368D,u16,1,next_line_opcode_kept,instructions the ground's line builder can be given
+7E368F,u16,1,short_way_opcode,the instruction for the ground builder's short way
+7E3731,u8,1,number_row_operand_1,written over in an unused routine: the first number of its row
+7E3735,u8,1,number_row_operand_2,written over in an unused routine: the second number
+7E373B,u8,1,number_row_operand_3,written over in an unused routine: the third number
+7E373F,u8,1,number_row_operand_4,written over in an unused routine: the fourth number
+7E3A7D,u8,21,digit_sprites,"a number as a list of sprites, last digit first: their count, then 4 bytes each"
+7E3D45,u8,31,race_line_transfers,"the race's line transfers: 5 bytes for each channel, then $FF"
+7E3D64,u8,7,race_wipe_table_1,the watched race's window: line table that shows the first of the wipe's two tables
+7E3D6B,u8,7,race_wipe_table_2,the same for the second of the wipe's tables
+7E3F66,u16,2,race_script_choices,the two pieces of script between which chance decides
+7E4259,u8,1,window_wipe_kind_operand,written over: which way the round window changes at the end
+7E4319,u16,8,steer_left_buttons,the button that steers left for each way the camera faces
+7E4329,u16,8,steer_right_buttons,the button that steers right for each way the camera faces
+7E451F,u8,1,split_matrix_upper,line table of the screen's split: lines of the first run
+7E4522,u8,1,split_matrix_lower,the same table: lines of the second run
+7E452B,u8,1,split_layers_upper,a second line table of the split: lines of the first run
+7E452E,u8,1,split_layers_lower,the second table: lines of the second run
+7E4562,u8,1,split_mode_lines,a count in the line table of the split screen
+7E45A6,u8,1,split_scroll_upper,a third line table of the split: lines of the first run
+7E45A9,u8,1,split_scroll_lower,the third table: lines of the second run
+7E46CE,u16,1,player_glide_goal,written over: where the player's bike glides after a win
+7E46E4,u16,1,rival_glide_goal,written over: where the rival's bike glides after a win
+7E4770,u16,12,special_points,"the numbers of equal digits, from the second word on"
+7E4F74,u8,1,gauge_length_operand,"written over: the course gauge's right end, for its length"
+7E50DA,u8,1,gauge_end_operand,"written over: the course gauge's right end, for the markers"
+7E510D,u8,1,marker_opcode,written over: the first instruction of the marker's routine
+7E5171,u16,1,way_left_operand,"written over: taken from the way still to go, counts down"
+7E51B1,u16,16,rival_bike_pictures,the rival's bike picture for each view and phase
+7E528B,u16,48,player_bike_pictures,"the player's bike picture for each steering, phase and view"
+7E52EB,u16,8,bike_picture_sizes,a scaler setting for each view of the player's bike
+7E52FB,u16,8,bike_picture_starts,a second scaler setting for each view of the player's bike
+7E530B,u16,8,bike_sprite_counts,"how many sprites the player's bike needs in each view, when near"
+7E531B,u8,1,player_bike_sprites,"the player's bike as a list of sprites: their number, then 4 bytes each"
+7E535C,u8,1,rival_bike_sprites,"the rival's bike as a list of sprites: their number, then 4 bytes each"
+7E5395,u8,1,race_large_sprites,"the race's fixed large sprites: their number, then 4 bytes each"
+7E53A0,u8,1,race_sprite_column_1,"a column in that list, changed in the race's other form"
+7E53A4,u8,1,race_sprite_column_2,"a second column in that list, changed in the race's other form"
+7E53AE,u8,1,race_small_sprites,"the race's fixed small sprites: their number, then 4 bytes each"
+7E582E,u16,1,star_priority_opcode,written over: the branch that picks a star's priority
+7E58F8,u16,64,tangent_table,"tangents times 256, for each two steps of an eighth part of a turn"
+7E5D5D,u16,5,title_group_sprites,where the sprites of each sliding group are described
+7E5D67,u16,5,title_group_speeds,how fast each group slides
+7E5E44,u16,1,dot_tile_routine,written over: the routine that sends one tile dot by dot
+7E5E4A,u8,1,dot_tile_step,"written over: the step to the next tile, less 16"
+7E643E,u8,1,colours_step_mask,written over: which frames the colours change in
+7E64D6,u8,1,text_column,written over: the column the text's lines begin at
+7E64DA,u8,1,text_line,written over: the line the text begins at
+7E6525,u8,1,text_attributes,written over: the attributes of the text's sprites
+7E662F,u8,1,letter_widths,"how wide each letter is, by its code; the first letters lie 64 bytes on"
+7E6640,u8,4,light_sprite,"the one sprite description the lights share: tile, attributes, offsets"
+7E664F,u8,1,letter_tiles,"the tile of each letter, by its code; the first letters lie 64 bytes on"
+7E6A5F,u8,1,warp_effect_speed_1,written over: the speed of the warp's first colour effect
+7E6A82,u8,1,warp_effect_speed_2,written over: the speed of the warp's second colour effect
+7E6AAB,u8,1,warp_effect_speed_3,written over: the speed of the warp's third colour effect
+7E6CAC,u16,5,staff_page_names,where each staff page's names lie
+7E6CB6,u16,5,staff_page_duties,where each staff page's duties lie
+7E6EAC,u16,1,figure_tiles_plain,"written over: where a character's tiles lie, for those copied as they are"
+7E6EB4,u8,1,figure_tiles_plain_bank,written over: their bank
+7E6EBA,u16,1,figure_tiles_turned,"written over: where a character's tiles lie, for those that are mirrored"
+7E6EC3,u8,1,figure_tiles_turned_bank,written over: their bank
+7E7035,u16,1,figure_drawn_tile,written over: the first tile of the figure being drawn
+7E729C,u16,4,whirl_scripts,the scripts for the pattern
+7E7442,u16,1,whirl_map_rows,written over: a number in the routine that turns the map: how many rows it has
+7E749E,u16,1,whirl_row_step_y,written over: step down the pattern from row to row
+7E74A7,u16,1,whirl_row_step_x,written over: step across the pattern from row to row
+7E74B0,u16,1,whirl_tile_step_y,written over: step down the pattern from tile to tile
+7E74BB,u16,1,whirl_tile_step_x,written over: step across the pattern from tile to tile
+7E7642,u8,7,character_whirl_motions,the motion each character has in the whirl
+7E771D,u8,4,circle_looks,the way a figure looks in each quarter of its circle
+7E7841,u16,1,whirl_map_target,written over: where in the picture memory the turned map goes
+7E7BE2,u8,1,craft_opening_above,line table of the opening: its first count of lines
+7E7BE5,u8,1,craft_opening_middle,line table of the opening: its second count of lines
+7E7BE6,u8,1,craft_opening_shown,line table of the opening: the value for the second run
+7E7BE8,u8,1,craft_opening_grows,line table of the opening: its third count of lines
+7E7BEB,u8,1,craft_opening_grows_slowly,line table of the opening: its fourth count of lines
+7E7C36,u8,1,craft_band_lines_1,first line table with the craft's band: a count of lines
+7E7C44,u8,1,craft_band_lines_2,second line table with the craft's band: a count of lines
+7E7C52,u8,1,craft_band_lines_3,third line table with the craft's band: a count of lines
+7E7C58,u16,1,craft_band_scroll_x,line table: scroll across of the craft's band
+7E7C5A,u8,1,craft_band_scroll_y,line table: scroll down of the craft's band
+7E7C5C,u8,1,craft_window_above_1,line table: lines above the craft's round window
+7E7C5F,u8,1,craft_window_lines_1,line table: lines of the craft's round window
+7E7C66,u8,1,craft_window_above_2,second line table: lines above the craft's round window
+7E7C69,u8,1,craft_window_lines_2,second line table: lines of the craft's round window
+7E80E1,u16,4,spark_tiles,tiles and colours of the craft's sparks
+7E80E9,u8,32,spark_sprites,"the sparks' sprites, four bytes each"
+7E810A,u16,1,spark_1_tile,list of the craft's sparks: tile and colours of the first
+7E810E,u16,1,spark_2_tile,list of the craft's sparks: tile and colours of the second
+7E82B0,u8,33,craft_sprites,"the sprites of the craft's scaled picture, their number first"
+7E88B9,u8,33,small_flyer_sprites,"the sprites of the small flyer, their number first"
+7E88DA,u8,65,large_flyer_sprites,"the sprites of the large flyer, their number first"
+7E902F,u8,1,horizon_table_1_upper,first line table split at the horizon: lines of the first run
+7E9032,u8,1,horizon_table_1_lower,first line table split at the horizon: lines of the second run
+7E9039,u8,1,horizon_table_2_upper,second line table split at the horizon: lines of the first run
+7E903C,u8,1,horizon_table_2_lower,second line table split at the horizon: lines of the second run
+7E9043,u8,1,horizon_table_3_upper,third line table split at the horizon: lines of the first run
+7E9046,u8,1,horizon_table_3_lower,third line table split at the horizon: lines of the second run
+7E904D,u8,1,horizon_table_4_upper,fourth line table split at the horizon: lines of the first run
+7E9050,u8,1,horizon_table_4_lower,fourth line table split at the horizon: lines of the second run
+7E9057,u8,1,horizon_table_5_upper,fifth line table split at the horizon: lines of the first run
+7E905A,u8,1,horizon_table_5_lower,fifth line table split at the horizon: lines of the second run
+7E9070,u8,1,flyer_window_above_1,the flyer's window: half the lines above it
+7E9073,u8,1,flyer_window_above_2,the flyer's window: the rest of the lines above it
+7E9076,u8,1,flyer_window_lines_1,the flyer's window: half its lines
+7E9077,u8,1,flyer_window_left_1,"the flyer's window: left edge, upper half"
+7E9078,u8,1,flyer_window_right_1,"the flyer's window: right edge, upper half"
+7E9079,u8,1,flyer_window_lines_2,the flyer's window: the rest of its lines
+7E907A,u8,1,flyer_window_left_2,"the flyer's window: left edge, lower half"
+7E907B,u8,1,flyer_window_right_2,"the flyer's window: right edge, lower half"
+7E9C4E,u16,5,companion_motions,the motions of the flyer's companions
+7E9D25,u16,1,flyer_ready_tiles,"the flyer's ready pictures, eight bytes each: where the tiles lie"
+7E9D27,u16,1,flyer_ready_sprites,the flyer's ready pictures: the list of sprites
+7E9D29,u8,1,flyer_ready_widths,the flyer's ready pictures: the width
+7E9D2B,u8,1,flyer_ready_heights,the flyer's ready pictures: the height
+7E9EE3,u8,1,roll_field_branch,written over: the branch that lets the staff roll move in one of two fields
+7E9F23,u8,1,roll_scroll_register_1,"written over: which layer the staff roll scrolls, first byte"
+7E9F28,u8,1,roll_scroll_register_2,"written over: which layer the staff roll scrolls, second byte"
+7EA074,u16,1,sprites_below_branch,"written over: the branch that leaves out sprites below the screen, or nothing"
+7EA090,u16,1,sprites_unused_test,written over: a test nothing reaches
+7EA0F6,u8,1,flyer_part_tile_1,the flyer's sprites: a tile of the moving part
+7EA0FA,u8,1,flyer_part_tile_2,the flyer's sprites: a tile of the moving part
+7EC800,u8,2048,whirl_pattern_map,"the pattern's tile map, unpacked behind the program"
+7EC995,u8,257,flight_colours,"the landscape's first set of colours, unpacked behind the program"
+7EE060,u8,128,craft_window_edges,the edges of the craft's round window as made
+7EE0E0,u8,128,craft_window_edges_shown,the edges of the craft's round window at the craft's place
+7EE111,u8,3,boost_gauge_left,the boost gauge's left tile: the two bytes of the bar
+7EE131,u8,3,boost_gauge_right,the boost gauge's right tile: the two bytes of the bar
+7EF000,u16,224,warp_shift_table,how far each line of the warp's picture is shifted
+7EF0FC,u8,4,ground_matrix_ab_line_before,the line before the next table: places counted from one line back
+7EF100,u16,448,ground_matrix_ab,the ground's line table: matrix numbers A and B of each line
+7EF484,u8,4,ground_matrix_cd_line_before,the line before the next table: places counted from one line back
+7EF488,u16,448,ground_matrix_cd,the ground's line table: matrix numbers C and D of each line
+7EF500,u16,224,wave_scrolls,line by line the scroll of the wave
+7F0000,u8,64,second_bank_start,"start of the second bank of work RAM, what places in it are counted from; also the planes of a tile sent dot by dot"
+7F0060,u8,1,title_left_by_button,set when a button other than L or R ended the title
+7F0062,u8,1,watched_race_mark,cleared when a button ends the race that is only watched
+7F0200,u8,4096,scene_unpack_buffer,"tiles just unpacked, or a picture as the scaler has drawn it; while tiles are mirrored the first word is the distance between two rows"
+7F0202,u16,1,mirror_blocks_or_row_place,"the mirroring of tiles: blocks of eight lines still to be done, or where the row lies"
+7F0204,u8,2,mirror_rows_left,the mirroring of tiles: rows still to be done
+7F8000,u16,1,flyer_tiles_left,tiles of the flyer's pictures still to be put together
+7FFFFE,u16,1,tiles_to_send,how many tiles are still to be sent

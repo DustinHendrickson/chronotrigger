@@ -1,0 +1,5 @@
+us,jp,count,m,x,why,unused
+C30B74,C30BB5,16,,,object script commands $A0 to $FF by their low four bits: JMP ($0B74;X),
+7E3043,7E3043,16,,,scenes by $0384 and 1F: JSR ($3043;X),
+7E7EC7,7E7E57,5,0,0,frame tasks copied to $0920 by 7E:7ED1,
+7E7EDC,7E7E6C,6,0,0,frame tasks copied to $0920 by 7E:7EE8,

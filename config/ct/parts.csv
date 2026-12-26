@@ -1,0 +1,19 @@
+# Which part of the game a stretch of code belongs to: first and last address in each version.
+part,us,jp,why
+field,C00000-C0FFFF,C00000-C0FFFF,"maps, people, events, the main loop"
+btlgfx,C10000-C17FFF,C10000-C17FFF,"battle display, its menus, animation scripts"
+battle,C18000-C1FFFF,C18000-C1FFFF,"battle loop, turns, enemy scripts, attacks"
+world,C20000-C27FFF,C20000-C27FFF,"the world map and its scripts, the Epoch, text windows"
+menu,C28000-C2FFFF,C28000-C2FFFF,"menus, shops, saving"
+system,C30000-C3FFFF,C30000-C3FFFF,unpacking and the scene loader
+world,C60000-C6FFFF,C60000-C6FFFF,routines the world map's scripts call
+sound,C70000-C7FFFF,C70000-C7FFFF,the main processor's side of the sound driver
+btlgfx,CC0000-CEFFFF,CC0000-CEFFFF,"battle start, effects and their scripts"
+btlgfx,CF0000-CFFFFF,CF0000-CFFFFF,"battle transfers, sprites, numbers"
+btlgfx,D10000-D1FFFF,D10000-D1FFFF,"battle interrupts, palettes, window effects"
+battle,FDA000-FDBFFF,FDA000-FDBFFF,"figures of a fighter, items, experience"
+field,FDC000-FDFFFF,FDC000-FDFFFF,"start-up, line tables, the title"
+menu,FF0000-FFFFFF,FF0000-FFFFFF,
+scene,7E3000-7EFFFF,7E3000-7EFFFF,the packed scene program
+menu,7FC000-7FC003,7FC000-7FC003,"the block move the menu writes (rom.py lays it here)"
+scene,7FC004-7FFFFF,7FC004-7FFFFF,"the copy loops the scene loader writes (rom.py lays them here)"

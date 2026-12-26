@@ -1,0 +1,3 @@
+us,jp,why
+C2048A,C2048A,JSR: starts a menu object whose code is at X
+C28249,C28249,JSR or JMP: starts a menu task whose code is at A

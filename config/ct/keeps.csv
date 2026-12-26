@@ -1,0 +1,4 @@
+# Routines that hand back registers as they got them although the code alone does not show it.
+us,jp,keeps,why
+C2821E,C2821E,XYCV,a menu task lets the others have their turn; its registers come back from its own stack
+C2822B,C2822B,XYCV,the same for a number of frames given in A

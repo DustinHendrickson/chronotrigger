@@ -1,0 +1,7 @@
+# Routines that end when a callee returns past them: the callee also pulls what the routine's jumper had pushed.
+# like: that callee.
+us,jp,like_us,like_jp,why
+C30F35,C30F76,C30F83,C30FC4,the first side of the four-cornered window
+C30F48,C30F89,C30F83,C30FC4,the second side
+C30F5B,C30F9C,C30F83,C30FC4,the third side
+C30F6E,C30FAF,C30F83,C30FC4,the fourth side

@@ -1,0 +1,50 @@
+# Routines that work on the direct page their caller has set, which differs from call to call: the C gives it as the parameter page. values: the pages it is entered with.
+us,jp,values,why
+C2F422,C2F56C,1800 1840 1880 18C0 1900 1940 1980 19C0,a face slot
+C2F69B,C2F7E5,1800 1840 1880 18C0 1900 1940 1980 19C0,a face slot
+C2F69D,C2F7E7,1800 1840 1880 18C0 1900 1940 1980 19C0,a face slot
+C2F6D4,C2F81E,1800 1840 1880 18C0 1900 1940 1980 19C0,a face slot
+C2F6E0,C2F82A,1800 1840 1880 18C0 1900 1940 1980 19C0,a face slot
+C2F6F7,C2F841,1800 1840 1880 18C0 1900 1940 1980 19C0,a face slot
+C2F75C,C2F8A6,1800 1840 1880 18C0 1900 1940 1980 19C0,a face slot
+C2F871,C2F9BB,1800 1840 1880 18C0 1900 1940 1980 19C0,a face slot
+C30AFF,C30B40,0A00 0B00,an object script task
+C30B03,C30B44,0A00 0B00,an object script task
+C30B95,C30BD6,0A00 0B00,an object script task
+C30B9F,C30BE0,0A00 0B00,an object script task
+C30BA6,C30BE7,0A00 0B00,an object script task
+C30BAB,C30BEC,0A00 0B00,an object script task
+C30BB1,C30BF2,0A00 0B00,an object script task
+C30BB5,C30BF6,0A00 0B00,an object script task
+C30BBC,C30BFD,0A00 0B00,an object script task
+C30BC4,C30C05,0A00 0B00,an object script task
+C30BCC,C30C0D,0A00 0B00,an object script task
+C30BD4,C30C15,0A00 0B00,an object script task
+C30C19,C30C5A,0A00 0B00,an object script task
+C30C28,C30C69,0A00 0B00,an object script task
+C30C2A,C30C6B,0A00 0B00,an object script task
+C30C41,C30C82,0A00 0B00,an object script task
+C30C51,C30C92,0A00 0B00,an object script task
+C30C5F,C30CA0,0A00 0B00,an object script task
+C30C7C,C30CBD,0A00 0B00,an object script task
+C30C85,C30CC6,0A00 0B00,an object script task
+C30C8C,C30CCD,0A00 0B00,an object script task
+C30C92,C30CD3,0A00 0B00,an object script task
+FFF9C4,FFF1F8,0000 0400,the save checks: menu or start-up
+FFFBD3,FFF407,0000 0400,the save checks: menu or start-up
+FFFBE7,FFF41B,0000 0400,the save checks: menu or start-up
+7E31BF,7E31BF,0000 0A00 0B00,the scene task that runs it
+7E33D6,7E33D6,0000 0A00 0B00,the scene task that runs it
+7E36AA,7E36AA,0000 0A00 0B00,the scene task that runs it
+7E37A6,7E37A6,0000 0A00 0B00,the scene task that runs it
+7E37F3,7E37F3,0A00 0B00,the scene task that runs it
+7E37FA,7E37FA,0000 0A00 0B00,the scene task that runs it
+7E3F59,7E3F59,0A00 0B00,the scene task that runs it
+7E5DA7,7E5D70,0A00 0B00,the scene task that runs it
+7E82F5,7E8285,0A00 0B00,the scene task that runs it
+7E831F,7E82AF,0A00 0B00,the scene task that runs it
+7E8790,7E8720,0A00 0B00,the scene task that runs it
+7E87CC,7E875C,0A00 0B00,the scene task that runs it
+7E8DF3,7E8D83,0A00 0B00,the scene task that runs it
+7E996F,7E98FF,0A00 0B00,the scene task that runs it
+7E87DD,7E876D,0A00 0B00,the scene task that jumps to it: it pulls the page they pushed

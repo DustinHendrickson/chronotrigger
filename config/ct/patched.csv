@@ -1,0 +1,4 @@
+# Bytes of instructions that the game writes over while it runs. of: the code the game writes itself they are in, blank for the scene program.
+# values: all that is ever put there, in hex as it lies in memory (blank: anything). goes: where the instruction can lead then besides its own ways (rts: it returns).
+us,jp,bytes,of,values,goes,why
+7E9691,7E9691,2,7E9690,,,the banks the menu's block move writes to and reads from

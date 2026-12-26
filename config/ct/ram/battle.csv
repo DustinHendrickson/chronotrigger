@@ -1,0 +1,363 @@
+us,type,count,name,meaning
+7E0000,u8,36,battle_work_first,"for the moment: count of bytes or fighters done, or where a record lies; also what the fields of a record are counted from"
+7E0001,u8,1,figure_page_byte,second byte of the place a list entry is copied from
+7E0002,u16,1,battle_work_fighter,"for the moment: the fighter, place in a list or table entry in hand"
+7E0004,u16,1,battle_work_record,"for the moment: where the record in hand lies, or the place in a list"
+7E0005,u16,1,saved_most_hit_points,offset in a saved record: most hit points
+7E0006,u16,1,battle_work_item,"for the moment: the item in hand, or a second record's place"
+7E0007,u8,1,known_count_to_bits,offset from a character's count of techniques to his byte of known ones
+7E0008,u16,1,battle_work_second,for the moment: a second count or place
+7E0009,u16,1,saved_most_magic_points,offset in a saved record: most magic points
+7E000A,u16,1,battle_work_third,"for the moment: a bit, an amount or a third place"
+7E000B,u8,1,saved_strength,"offset in a saved record: strength, first of the seven figures"
+7E000C,u16,1,battle_work_fourth,"for the moment: a bit, a count or a fourth place; as an offset, stamina in a saved record"
+7E000D,u8,1,saved_speed,offset in a saved record: speed
+7E000E,u16,1,battle_work_table,"for the moment: the fighter, an amount or a table's place; as an offset, magic in a saved record"
+7E000F,u8,1,saved_accuracy,offset in a saved record: accuracy
+7E0010,u16,1,battle_work_fifth,"for the moment: an item, count or place; as an offset, evasion in a saved record"
+7E0011,u8,1,saved_magic_defence,offset in a saved record: magic defence
+7E0012,u16,1,battle_work_sixth,"for the moment: the member's record or a number to keep; as an offset, level in a saved record"
+7E0013,u16,1,saved_experience,"offset in a saved record: experience, low word"
+7E0014,u8,1,partner_in_hand,member whose menu is taken away because a technique needs or used him
+7E0015,u8,1,saved_experience_high,"offset in a saved record: experience, third byte"
+7E0016,u16,1,attack_number_1,"first number of the attack's record: accuracy, row of states or share, as its kind takes it"
+7E0018,u16,1,attack_number_2,"second number of the attack's record: evasion, bits of states or power"
+7E001A,u16,1,attack_number_3,"third number of the attack's record: which points, or a chance"
+7E001C,u16,1,added_effect_value_1,first value of the added effect
+7E001D,u8,1,saved_states,"offset in a saved record: states, bit 7 for the fallen"
+7E001E,u16,1,added_effect_value_2,second value of the added effect
+7E0020,u16,1,added_effect_kept,kind of the added effect while another number is in its place
+7E0022,u8,1,attacker_to_answer,the enemy an answer to an attack is aimed at
+7E0024,u8,1,party_all_down,1 when nobody of the party stands any more; also a scratch byte
+7E0025,u8,1,draw_lowest,lowest number a random draw may give
+7E0026,u8,1,draw_place,place in the table of random numbers for the common draw
+7E0027,u8,1,battle_frame_counter,counts the frames of a battle; as a record's field the helmet
+7E0028,u16,1,battle_factor_or_dividend,"first number of the battle's product, or the number to be divided"
+7E0029,u8,1,record_weapon,offset in a fighter's record: weapon
+7E002A,u16,1,battle_factor_or_divisor,"second number of the battle's product, or the number to divide by"
+7E002B,u16,1,record_experience_wanted,offset in a record: experience still wanted for the next level
+7E002C,u16,1,battle_product_or_quotient,"lower half of the battle's product, or the quotient"
+7E002E,u16,1,battle_product_high,upper half of the battle's product; a division counts it to the dividend
+7E002F,u8,1,saved_first_strength,offset in a saved record: strength at level 1
+7E0030,u16,1,battle_kept_number,a product or sum kept for the next step; what is carried over while a share of a number is worked out
+7E0032,u16,1,battle_division_rest,rest of the battle's last division; also keeps a fighter's number
+7E0033,u8,1,saved_first_evasion,offset in a saved record: evasion at level 1
+7E0034,u8,1,saved_first_magic,offset in a saved record: magic at level 1
+7E0035,u8,1,saved_first_magic_defence,offset in a saved record: magic defence at level 1
+7E0036,u8,1,record_strength,"offset in a fighter's record: strength now, first of the figures the battle uses"
+7E0037,u8,1,record_stamina,offset in a fighter's record: stamina now
+7E0038,u8,1,record_speed,offset in a fighter's record: speed now
+7E0039,u8,1,record_magic,offset in a fighter's record: magic now
+7E003A,u8,1,target_spread_or_accuracy,"how far a member's action spreads; as an offset in a fighter's record, accuracy now"
+7E003B,u16,1,area_entry_or_evasion,"which entry of an action's list of areas is worked on; as an offset in a fighter's record, evasion now; also a character's first technique"
+7E003C,u8,1,record_magic_defence,offset in a fighter's record: magic defence now
+7E003D,u8,1,area_shape_or_attack,"the shape of the area worked on, or a byte of partners being taken apart; as an offset in a fighter's record, strength of a blow"
+7E003E,u8,1,record_defence,offset in a fighter's record: defence
+7E003F,u8,4,member_gear_bonus,field of a member's record: four figures the bonus of equipment goes to
+7E0040,u8,1,state_taken_mark,set when a state has been given
+7E0046,u8,7,double_tech_entry,the first double tech's entry in a member's list: 7 bytes
+7E0048,u8,1,record_armour_defence,offset in a fighter's record: defence of the armour
+7E004C,u8,1,record_accessory_switches,offset in a fighter's record: what the accessory does
+7E004D,u8,1,record_accessory_effect,offset in a fighter's record: the accessory's raise of figures
+7E0070,u8,1,record_helmet_defence,offset in a fighter's record: defence of the helmet
+7E007E,u8,7,triple_tech_entry,the triple tech's entry in a member's list: 7 bytes
+7E00A1,u8,1,menu_member,the member whose command menu or gauge a display service is about
+7E00FA,u8,1,drawn_side_first,where the choice of targets by chance starts for the one side; never set by the battle's rules
+7E00FB,u8,1,drawn_side_second,the same for the other side
+7E0200,u16,1,message_number,"number, member or technique the next message names"
+7E0201,u8,1,message_technique,technique a message after the battle names
+7E0202,u8,1,message_number_high,third byte of the number a message names
+7E0401,u8,1,play_time_digit,"a part of the playing time, which one attack's strength goes by"
+7E1580,u8,1280,battle_item_list,"the item menu of the battle: 256 entries of 5 bytes, the item and its count at the fourth"
+7E1A80,u8,420,technique_menu_records,"records of the party's techniques for the menu, 7 bytes each"
+7E2830,u8,7,techniques_counted,how many techniques each character knows
+7E283E,u8,24,group_techs_known,"techniques learnt together: a byte for each pair and three, bit 7 the first"
+7E2880,u8,1,battle_without_spoils,"not 0: the battle gives no money, experience or items"
+7E29AC,u8,1,fixed_orders_number,which table of ready orders a battle with given orders begins with
+7E29AD,u8,1,draw_place_between_battles,where the table of random numbers is read on in the next battle
+7E29C4,u8,96,battle_formation,"the enemies of the battle as the field gives them: 12 bytes each, with kind and flags first"
+7E5E0A,u8,11,fighter_wanted_moves,"how each fighter stands or walks, for the display; the enemies' part begins three bytes on"
+7E5E12,u8,1,enemy_leader_by_fighter,base by fighter number for the enemies' leaders that begin three bytes on
+7E5E15,u8,8,enemy_aims,the member each enemy walks toward
+7E5E2D,u8,1,fighter_record,first byte of the fighters' records: 128 bytes each
+7E5E2E,u8,1,fighter_element,"the fighter's own element, a bit"
+7E5E36,u16,1,fighter_most_magic_points,the most magic points he can have
+7E5E3F,u8,1,fighter_level,level
+7E5E43,u24,1,fighter_technique_points,all technique points he ever got
+7E5E46,u8,1,fighter_kind_bits,"in a fighter's record: what kind of being an enemy is, a bit each"
+7E5E47,u8,1,fighter_enemy_kind,marks of an enemy's kind
+7E5E48,u8,1,fighter_own_attack,which attack an enemy's own record gives him
+7E5E4C,u8,1,fighter_third_states,"in a fighter's record, third state byte"
+7E5E4D,u8,1,fighter_help_states,"in a fighter's record, fourth state byte: haste is bit 7"
+7E5E4E,u8,1,fighter_barrier_states,"in a fighter's record, fifth state byte: the barriers"
+7E5E4F,u8,1,fighter_guards_fallen,in a fighter's record: states of the first row he cannot get; bit 7 brings him back once
+7E5E50,u8,1,fighter_immunities,in a fighter's record: states he cannot get
+7E5E51,u8,1,fighter_guards_third,states of the third row he cannot get
+7E5E52,u8,1,fighter_gear_help,in a fighter's record: fourth state byte as equipment gives it for good
+7E5E53,u8,1,fighter_gear_barriers,in a fighter's record: fifth state byte as equipment gives it for good
+7E5E56,u8,1,fighter_weapon,weapon worn
+7E5E57,u8,1,fighter_accessory,accessory worn
+7E5E5A,u16,1,fighter_points_wanted,technique points still wanted for his next technique
+7E5E63,u8,1,fighter_strength,strength
+7E5E64,u8,1,fighter_stamina,stamina
+7E5E66,u8,1,fighter_magic_power,in a fighter's record: magic power
+7E5E67,u8,1,fighter_accuracy,accuracy
+7E5E6A,u8,1,fighter_attack,strength of a plain blow
+7E5E6C,u8,4,fighter_element_figures,"how he takes each of the four elements, 4 as usual"
+7E5E70,u8,1,fighter_weapon_power,power of the weapon
+7E5E72,u8,1,fighter_critical_chance,chance of a critical hit in hundredths
+7E5E73,u8,1,fighter_weapon_effect,in a fighter's record: added effect of the weapon
+7E5E74,u8,1,fighter_weapon_effect_value,in a fighter's record: value of the weapon's added effect
+7E5E76,u8,1,first_armour_effect,number of the effect of the first member's armour
+7E5E77,u8,1,first_armour_effect_kind,kind of that effect: 1 sets bits in the record
+7E5E78,u8,1,fighter_accessory_uses,what the accessory does in battle: bit 6 answers attacks
+7E5E79,u8,1,fighter_accessory_starts,what it does when the battle begins: bit 7 gives a state
+7E5E7A,u8,1,fighter_accessory_row,"row of the state it gives; for answers, bit 7 strike at once"
+7E5E7B,u8,1,fighter_accessory_value,bits of the state it gives or the chance of an answer
+7E5E9E,u8,1,first_helmet_effect,number of the effect of the first member's helmet
+7E5E9F,u8,1,first_helmet_effect_kind,kind of that effect
+7E5EAD,u8,1,second_member_record,first byte of the second member's record
+7E5EB0,u16,1,second_member_hp,hit points of the second member
+7E5EB2,u16,1,second_member_most_hit_points,the most hit points of the second member
+7E5EBF,u8,1,second_member_level,level of the second member
+7E5ED0,u8,1,second_member_guards_ill,states of the second row the second member cannot get
+7E5ED6,u8,1,second_member_weapon,weapon of the second member
+7E5EF6,u8,1,second_armour_effect,number of the effect of the second member's armour
+7E5EF7,u8,1,second_armour_effect_kind,kind of that effect
+7E5F1E,u8,1,second_helmet_effect,number of the effect of the second member's helmet
+7E5F1F,u8,1,second_helmet_effect_kind,kind of that effect
+7E5F2D,u8,1,third_member_record,first byte of the third member's record
+7E5F30,u16,1,third_member_hp,hit points of the third member
+7E5F32,u16,1,third_member_most_hit_points,the most hit points of the third member
+7E5F3F,u8,1,third_member_level,level of the third member
+7E5F50,u8,1,third_member_guards_ill,states of the second row the third member cannot get
+7E5F56,u8,1,third_member_weapon,weapon of the third member
+7E5F76,u8,1,third_armour_effect,number of the effect of the third member's armour
+7E5F77,u8,1,third_armour_effect_kind,kind of that effect
+7E5F9E,u8,1,third_helmet_effect,number of the effect of the third member's helmet
+7E5F9F,u8,1,third_helmet_effect_kind,kind of that effect
+7E5FAD,u8,1,enemy_kind,"kind of the enemy; first byte of the enemies' records, 128 bytes each"
+7E5FB0,u16,1,enemy_hit_points,hit points of an enemy
+7E5FB2,u16,1,enemy_most_hit_points,the most hit points of an enemy
+7E5FBF,u8,1,enemy_level,level of an enemy
+7E5FC6,u8,1,enemy_hard_to_fell,"three bytes that end an enemy's table entry; the first, bit 7: he cannot be felled at once"
+7E5FC7,u8,1,enemy_being_marks,marks of an enemy's kind
+7E5FCA,u8,1,enemy_states_fallen,an enemy's first row of states: bit 7 fallen
+7E5FCB,u8,1,enemy_states_ill,an enemy's second row of states
+7E5FCC,u8,1,enemy_states_third,an enemy's third row of states
+7E5FCD,u8,1,enemy_states_haste,an enemy's fourth row of states
+7E5FCE,u8,1,enemy_states_help,an enemy's fifth row of states
+7E5FCF,u8,3,enemy_guards,states of the first three rows an enemy cannot get
+7E5FD2,u8,1,enemy_lasting_haste,states of the fourth row an enemy always has
+7E5FD3,u8,1,enemy_lasting_help,states of the fifth row an enemy always has
+7E5FE4,u8,12,enemy_figures,"an enemy's figures: speed, magic, accuracy, evasion, defences, attack and elements"
+7E9826,u8,1,fighter_stands_watching,"not 0: a fighter who walks may break it off to act, by number of the fighter"
+7E986E,u8,1,distance_question,which question about places the display is asked
+7E986F,u8,1,distance_asker,the fighter the distances are measured from
+7E9870,u8,1,distance_other,the other fighter of the question
+7E9871,u8,1,distance_way_switches,what the question about a free way is to look out for
+7E9872,u8,1,distance_answer,"the answer, 0 or 255"
+7E9F2C,u8,8,enemy_kind_shown,set for an enemy whose kind lacks bit 1 of its marks
+7EA020,u8,8,enemy_kind_low_marks,bits 0 and 1 of the marks of each enemy's kind
+7EA09B,u8,3,member_sits_out,not 0: the member takes no part in this battle
+7EA0B5,u8,3,stolen_item_shown,1 when a member's stolen item is to be put into the menu
+7EA0B8,u8,24,items_picked,"the item each member has picked in the menu, 8 bytes each in the form of the menu's list"
+7EA10E,u8,1,defeat_shown,1 while the pictures of the defeat run
+7EA5A9,u8,1,victory_mark,"255 when all enemies are beaten, not read again"
+7EAD70,u8,4,shown_results_before,"the page before the first of the shown list, for pages counted from 1"
+7EAD89,u16,1,points_in_hand,the damage or gain being worked out
+7EAD8D,u8,1,targets_left,how many targets of the action are still to be dealt with
+7EAD8E,u8,11,turn_targets,"the targets of the action, $FF for none"
+7EAD9A,u8,1,fallen_partners,fallen members counted for an attack that grows with them
+7EAD9B,u8,1,shown_page,page of the list of numbers shown that is written to
+7EAD9C,u8,176,shown_points,"numbers to be shown, by page and fighter: points in two bytes and their kind"
+7EAE4C,u8,1,turn_cleared_byte,"cleared at the start of a turn, not seen read"
+7EAE4D,u8,1,attack_flags,"flags of the attack: bit 5 never misses, 4 ignores the kind of enemy, 2 gives a state, 1 steals"
+7EAE4E,u8,1,attack_switches_more,more of the same: bit 7 the attack has no added effect
+7EAE4F,u8,1,attack_cleared_byte,"cleared before each step of an attack, not seen read"
+7EAE51,u8,3,member_state_spare,"a mark of each member cleared when his states end, never set"
+7EAE55,u8,1,attack_answer_switches,byte of the action that says whether enemies answer it
+7EAE56,u8,1,strength_loop_spare,"cleared before the party's strength is worked out, read by nothing"
+7EAE57,u8,1,kept_step_effect,"the step's added effect, kept while targets are struck again and again"
+7EAE58,u16,1,shown_targets_together,all targets of both lists before one is taken off
+7EAE5A,u8,11,loot_marks_or_member_checked,"by the fighter's number what an enemy still has: bit 7 to be robbed of, bit 6 to be dropped; the first byte counts the members whose menus are looked at"
+7EAE5B,u16,1,payer_record_or_mp,"record of the one who pays for a tech, then the magic points he has"
+7EAE62,u8,1,kept_fall_mark_by_fighter,base by fighter number for the kept marks that begin three bytes on
+7EAE65,u8,8,kept_enemy_fall_marks,"the marks of enemies who fall, kept while others are shown"
+7EAE6D,u8,11,fighter_stand_in,who is struck in a fighter's place when he is gone
+7EAE78,u8,1,effect_number_kept,number of the added effect while the weapon's own effect acts
+7EAE79,u16,1,reserve_bits_left,bits of the known characters still to be looked at for experience
+7EAE7A,u8,1,confusion_seen_by_fighter,base by fighter number for the confusion bit as last looked at; only enemies have room there
+7EAE7B,u16,1,action_whole_damage,all the damage of the action so far
+7EAE7D,u8,8,enemy_spare_marks,"cleared at the start, read by nothing"
+7EAE82,u8,1,enemy_gone_by_fighter,base by fighter number for the marks that begin three bytes on
+7EAE85,u8,8,enemy_gone_marks,1 for an enemy whose fall was shown
+7EAE90,u8,1,action_order_start,"first byte of the order for the display, always 0"
+7EAE93,u8,1,action_number,"number of the attack, tech or item for the display"
+7EAE94,u8,1,action_attack_look,"how a plain attack looks, for the display; bit 6 is read"
+7EAE9B,u8,1,action_look_mark,cleared for a plain attack; the display reads its bit 7
+7EAEB0,u8,1,enemy_falls_by_fighter,base by fighter number for the marks that begin three bytes on
+7EAEB2,u8,1,any_enemy_falls,1 when the fall of an enemy is to be shown
+7EAEB3,u8,8,enemy_falls,1 for each enemy whose fall is to be shown
+7EAEBB,u8,1,script_place_kept,the entry of the enemies' order while an answer uses its place
+7EAEBD,u16,1,turn_spare_1,"cleared at the start, read by nothing"
+7EAEBF,u16,1,turn_spare_2,"cleared at the start, read by nothing"
+7EAEC1,u16,1,turn_spare_3,"cleared at the start, read by nothing"
+7EAEC3,u16,1,timer_bit,bit of the timer now being looked at
+7EAEC5,u8,1,party_counted,how many members are in the battle
+7EAEC6,u8,1,enemies_counted,"how many places for enemies there are, always 8"
+7EAEC7,u8,1,fighters_counted,both together
+7EAEC8,u8,1,acting_enemy,"the enemy whose script acts, 0 to 7"
+7EAEC9,u16,1,enemy_tested,which enemy a search goes through now
+7EAECB,u8,1,chosen_count,how many targets a script's choice found
+7EAECC,u8,11,chosen_targets,"the targets a script's choice found, $FF for none"
+7EAED8,u8,11,script_target_remembered,"the target a script has remembered, in the first byte"
+7EAEE3,u8,1,script_action_kind,"kind of the enemy's action: 1 attack, 2 tech"
+7EAEE4,u8,1,script_action_number,number of the enemy's attack or tech
+7EAEE5,u8,1,script_action_reach,code for the reach of the enemy's action
+7EAEE6,u8,12,attack_step,"the record of the attack's step in hand: kind, figures, effects"
+7EAEF7,u16,1,service_argument,item or amount an item or money service was asked for
+7EAEF9,u16,1,service_place_or_rest,"first empty place of the bag, or the money left"
+7EAEFB,u8,1,service_place_found,1 when an empty place of the bag was found
+7EAEFF,u8,11,who_stands,"by fighter: the character or kind of enemy who stands, $FF for nobody"
+7EAF0A,u8,11,who_takes_part,"by fighter: the character or kind of enemy in the battle, standing or not"
+7EAF12,u8,11,fighter_place_flags,"marks by the fighter's number: bit 7 kept back, bit 6 does not count; used for enemies only"
+7EAF15,u8,8,enemy_place_flags,bit 7: the enemy is held back and not yet in the battle
+7EAF1D,u8,1,show_spare_mark,"cleared when a show's party is made, read by nothing"
+7EAF1E,u8,1,member_asked,the member a search for states looks at
+7EAF1F,u8,1,states_asked,the bits of states a search looks for
+7EAF20,u8,1,decoys_found,how many of those found send enemies to others
+7EAF21,u8,1,favoured_found,how many of those found are to be aimed at first
+7EAF22,u8,1,member_turn_runs,1 while a member's turn is carried out
+7EAF23,u8,1,action_failed,not 0: the action finds no target or cannot be done
+7EAF24,u8,1,script_result,"how a script's condition or action came out: 0 done, 1 failed, 2 nothing more"
+7EAF25,u16,1,timers_held,not 0: the turn timers stand still
+7EAF27,u8,132,state_countdowns,"what is left of each fighter's states: 12 kinds, 11 fighters each"
+7EAFAB,u8,11,turn_waits,what each fighter still has to wait for his turn
+7EAFB6,u8,132,state_timer_marks,"which of the state countdowns run, twelve lists of 11: 1 runs, more when it ran out; the first list is for stop"
+7EAFC1,u8,11,poison_clock_marks,1 for a fighter whom poison hurts again and again
+7EAFCC,u8,11,slow_clock_marks,1 for a fighter whose slowness runs out
+7EAFD7,u8,11,haste_clock_marks,1 for a fighter whose haste runs out
+7EAFE2,u8,11,fourth_row_40_clock_marks,1 for a fighter whose state of bit 6 in the fourth row runs out
+7EAFED,u8,11,fifth_row_40_clock_marks,1 for a fighter whose state of bit 6 in the fifth row runs out
+7EB00E,u8,11,second_row_10_clock_marks,1 for a fighter whose state of bit 4 in the second row runs out
+7EB019,u8,11,fifth_row_20_clock_marks,1 for a fighter whose state of bit 5 in the fifth row runs out
+7EB024,u8,11,fifth_row_04_clock_marks,1 for a fighter whose state of bit 2 in the fifth row runs out
+7EB02F,u8,11,fourth_row_02_clock_marks,1 for a fighter whose state of bit 1 in the fourth row runs out
+7EB03A,u8,11,turn_clock_marks,not 0 for a fighter whose wait for a turn runs
+7EB045,u8,143,state_rounds_left,how many rounds each countdown still makes
+7EB0D4,u8,132,state_lengths,full length of each countdown
+7EB158,u8,11,usual_turn_waits,the whole wait of each fighter between two turns
+7EB163,u8,11,fighter_order_drawn,the drawn order in which timers and scripts go through the fighters
+7EB16E,u8,11,script_places,the order the scripts go by: who is in each place
+7EB179,u8,13,timer_next_fighter,for each timer the next place in the order
+7EB186,u16,1,timers_run_out,bits of the timers that ran out for a fighter
+7EB188,u8,3,member_ready,not 0 for a member who may choose: his menu is open or waits
+7EB18B,u8,1,turn_actor,the fighter whose action it is
+7EB18C,u8,1,turn_action,number of the tech or item of that action
+7EB18E,u8,4,attack_note,"what a target remembers of an attack: who and which way, its number, its element"
+7EB192,u8,44,last_attack_notes,that note for each fighter: 4 bytes each
+7EB1BE,u8,7,member_place_of,"by character: his place in the party, bit 7 for not there"
+7EB1CF,u8,1,second_condition_mark,"whether a script's part has a second condition, and whether its target is kept"
+7EB1D0,u16,1,script_part_start,where the part of an enemy's script being tested begins
+7EB1D2,u16,1,script_place,where an enemy's script is read
+7EB1D4,u16,8,script_next_actions,where each enemy's script goes on
+7EB1E4,u16,8,script_prepared_actions,the place of the action that was prepared for each enemy
+7EB1F4,u16,1,attacker_record,"the attacker's record, from the first"
+7EB1F6,u16,1,target_record,"the target's record, from the first"
+7EB1F8,u16,1,other_record,where a third fighter's record is
+7EB1FC,u8,1,attack_marks,marks of the attack in hand: bit 1 is a member's plain attack
+7EB1FD,u8,1,struck_fighter,the fighter being struck
+7EB200,u8,1,step_missed,how the last step came out: $80 for a miss
+7EB202,u8,1,points_kind,"what the points entered are: bit 7 a gain, bit 6 magic points"
+7EB203,u8,1,result_flags_entered,the same while they are entered in the list
+7EB239,u8,1,script_condition_code,the code of the script's condition being tested
+7EB23A,u8,8,enemy_search_order,the order in which enemies aim at the fighters
+7EB23F,u8,1,enemy_script_break_by_fighter,base by fighter number for the marks that begin three bytes on
+7EB242,u8,8,enemy_script_marks,$FF for an enemy whose script starts over
+7EB24A,u8,8,enemy_script_results,how each enemy's script came out last
+7EB252,u8,1,script_enemy,"the enemy whose script is read, 0 to 7"
+7EB253,u8,1,script_spare_mark,"cleared at the start, read by nothing"
+7EB263,u8,8,script_part_numbers,which part of its script each enemy is in
+7EB268,u8,1,confusion_target_by_fighter,base by fighter number: $FF makes a confused fighter choose anew; only enemies have room there
+7EB26B,u8,8,enemy_script_parts_begun,the part whose first action was already taken or $FF
+7EB273,u16,1,script_action_found,the place of the action just found
+7EB285,u16,1,growing_record,the saved record whose levels are worked out
+7EB287,u16,1,second_growing_record,the record of the second in the order
+7EB289,u16,1,third_growing_record,the record of the third in the order
+7EB28B,u8,1,level_reached,not 0: the experience was enough for a level
+7EB28C,u16,1,spoils_experience,experience of the battle
+7EB294,u16,1,growth_place,place of the character's growth in its table
+7EB29A,u8,11,states_given_marks,the states a step has given to each fighter
+7EB2A5,u16,1,spoils_money,money of the battle
+7EB2A7,u8,6,spoils_items,"items left by enemies: three by chance, three for certain"
+7EB2AE,u8,1,chosen_target,the fighter the actor aimed at
+7EB2AF,u8,1,spoils_to_tell,"what there is to tell: bit 7 experience, 6 money, 5 items, 4 technique points"
+7EB2B0,u8,3,member_level_news,bit 7: the member has reached a level
+7EB2B3,u8,3,member_tech_news,"techniques just learnt: bit 3 one's own, bit 2 of a pair, bit 1 of all three; also what the enemies' script marks are counted from"
+7EB2B6,u8,8,enemy_script_ready,"1 for an enemy whose script stands at an action, 0 when it is to be searched anew"
+7EB2BE,u16,1,random_spread,random part of the damage
+7EB2C0,u8,1,answers_due,not 0: enemies who were struck may answer
+7EB2C1,u16,1,tech_group_offset,where the characters of the tech stand in the table of groups
+7EB2C3,u16,1,tech_record_offset,where the record of the tech in hand begins
+7EB2C5,u16,1,step_record_offset,where the record of the step in hand begins
+7EB2C7,u8,1,attack_step_number,"which step of the attack is being done, 0 to 2"
+7EB2C8,u8,1,attack_step_record,the number of that step's record
+7EB2C9,u8,1,attack_step_count,"counts the steps along with the number, not seen read"
+7EB2CA,u8,1,tech_wide_flags,flags of the tech that go to each of its steps
+7EB2CB,u8,1,step_actor,who does the step
+7EB2CC,u8,1,step_effect,added effect of the step
+7EB2CD,u8,1,element_place,place of the element in the record's four figures
+7EB2CE,u8,1,element_figure,how the target takes that element
+7EB2CF,u8,1,element_divisor,what the figure counts as 1
+7EB2D0,u8,1,battle_count_in_hand,"a count for the moment: strikes still to come, the place in the group of the one who pays, the member whose techniques are looked at"
+7EB2D1,u8,1,learning_character,his character
+7EB2D2,u8,1,group_in_hand,which group of characters is looked at
+7EB2D3,u8,3,fighter_checked_or_character_bits,"the fighter whose standing is being looked at; while techniques are learnt, the bit of each member's character"
+7EB2D5,u8,1,walk_kept_for_answer,how an enemy walked before he answers a hit
+7EB2D6,u8,4,group_character_bits,the bits of the three pairs and of all three
+7EB2DA,u8,1,technique_learnt,0: the points were enough for the technique
+7EB2DB,u24,1,spoils_technique_points,technique points of the battle
+7EB2DE,u8,1,group_bits_in_hand,bits of the characters of the group in hand
+7EB2DF,u8,1,group_technique_bit,bit of the technique in the group's byte
+7EB2E0,u8,1,group_techniques_left,techniques of the group still to be looked at
+7EB2E1,u8,8,known_by_character,"how many techniques each character of the group knows, $FF for the others"
+7EB2E9,u8,1,group_knows_too_little,$FF: one of the group knows too little
+7EB2EA,u8,3,tech_characters,"the characters who take part in the tech, $FF for nobody"
+7EB2ED,u8,1,kept_target_count,"how many targets the attack has, for each of its steps"
+7EB304,u8,1,group_technique_number,number of the technique of two or three in hand
+7EB305,u8,10,pair_techniques_new,new techniques of pairs or $FF
+7EB30F,u8,1,pair_techniques_place,place in that list
+7EB310,u8,1,triple_technique_new,new technique of all three
+7EB311,u8,3,levels_reached,how many levels each member has reached
+7EB315,u8,1,struck_place,place in the list of fighters struck
+7EB316,u16,3,usual_most_hit_points,the most hit points of each member without his accessory
+7EB31E,u8,1,draw_highest,end of the range of a random draw
+7EB31F,u8,1,demonstration_kept,the switch of the demonstration battle while the battle is set up
+7EB320,u8,8,script_counters,a counter each enemy's script can use
+7EB328,u8,132,fighter_point_changes,"what each fighter loses or gains: 4 bytes each, 44 for each part of the action"
+7EB3AC,u8,11,fighters_struck,"the fighters the action was aimed at, kept for their answers"
+7EB3B7,u8,1,turn_attacker,who acted in the turn that is answered now
+7EB3B8,u8,1,script_next_step,"how a script goes on after an action: strike, show or read on"
+7EB3B9,u8,1,party_may_answer,1 when an enemy's action has given the party occasion to strike back
+7EB3BA,u8,3,member_accessories,"accessory of each member, for the saving of magic points"
+7EB3BD,u8,1,money_for_experience,how many wear what turns experience into money
+7EB3BE,u8,1,next_menu_member,member whose menu is looked at next
+7EB3BF,u8,1,theft_outcome,"how a theft ended: 0 none, $FE it failed, $FF nothing was left, 1 got the item, bit 1 it goes into the item menu"
+7EB3C0,u16,1,countdown_or_order_fighter,"the fighter whose countdown is stepped, or the member looked at while the order of waiting is set out"
+7EB3C2,u16,1,wait_order_spare,"cleared at the start, read by nothing"
+7EB3C4,u16,1,countdown_or_order_place,"place in the list of all countdowns, or in the list of waits"
+7EB3C7,u8,1,script_message,"message an action shows, 0 for none"
+7EB3C8,u8,1,tech_cannot_be_used,$FF when somebody has not the magic points or his techs are locked
+7EB3C9,u8,1,member_order_kind,"kind of the member's order: bit 7 attack, 6 item, 5 tech"
+7EB3CA,u16,1,action_place_kept,the place in an enemy's script while he answers a hit
+7EB3CC,u16,1,tech_news_place,place in the list of new techniques
+7EB3CE,u8,24,member_techniques_new,"new techniques of each member, 8 places each, $FF for none"
+7EB3E6,u8,1,second_draw_place,place in the table of random numbers for the second kind of draw
+7EB3E7,u8,3,members_to_withdraw,1 for each member whose order is taken back
+7EB3EA,u8,1,fighter_cannot_act,"answer of the look whether a fighter is down, asleep, confused or stopped"
+7EB3EB,u8,9,order_groups,"for each member himself and the partners of his order, $FF for nobody"
+7EB3F4,u8,1,last_member_to_act,the member whose order was carried out last
+7F01E0,u8,1,magic_taught,"a bit for each character who was taught magic, bit 0 the first"
+7F01EE,u8,1,enemies_fallen,"which enemies fell in the battle, for the field: a bit each, bit 0 the first"
+7F0200,u8,1,message_value,number the next message shows

@@ -1,0 +1,41 @@
+us,jp,m,x,why
+C0FF10,C0FF10,1,0,the NMI vector (FFEA): JML $000500
+C0FF14,C0FF14,1,0,the IRQ vector (FFEE): JML $000504
+C0FF18,C0FF18,1,0,the BRK and COP vectors (FFE6 and FFF4): a loop on itself
+,FDDE15,1,0,title and copyright NMI: STX $0501 at FD:EAFF
+,FDDE87,1,0,title and copyright IRQ: STX $0505 at FD:EB0A
+C024A7,C024A7,1,0,after JSL C3:0011 (it leaves through JMP ($F003))
+C0AF30,C0AF30,1,1,dead: nothing found calls it (after a BRL)
+C0ED14,C0ED14,1,0,dead: an RTS after the IRQ's RTI
+C10015,C10015,1,0,entry in the bank's jump table: nothing found calls it
+C10BB5,,1,0,dead: an RTS after a JMP
+C12328,C123AD,1,0,dead: an RTS after a JMP
+C12F1F,C12FA4,1,0,dead: a JMP after an RTS
+C14EF6,C14F7B,1,0,dead: an RTS after a JMP
+C15F57,C15FDC,1,0,dead: a BRA after a JMP
+C15F88,C1600D,1,0,dead: a BRA after a JMP
+C16C44,C16CC9,1,0,dead: an INC after a BRA
+C1995F,C1995F,1,0,dead: an RTS after a JMP
+C1B70D,C1B70D,1,0,dead: an RTS after an RTS
+C1C731,C1C731,1,0,dead: an RTS after an RTS
+C1CE36,C1CE36,1,0,dead: JSL FD:AEF2 after an RTS
+C1CF51,C1CF51,1,0,dead: an RTS after an RTS
+C1CF52,C1CF52,1,0,dead: nothing found calls it
+C1CFBE,C1CFBE,1,0,dead: JSR 8CF9 and RTS after an RTS
+C1D1A0,C1D1A0,1,0,dead: JSR D14F and RTS after an RTS
+C1D1CF,C1D1CF,1,0,dead: JSR D14F and RTS after an RTS
+C1D507,C1D507,1,0,dead: an RTS after an RTS
+C1E895,C1E895,1,0,dead: two calls after a BRA
+C1E8E1,C1E8E1,1,0,dead: an RTS after an RTS
+C1EA9C,C1EA9C,1,0,dead: an RTS after an RTS
+C1EFD3,C1EFD3,1,0,dead: nothing found calls it
+C1F9EA,C1F9EA,1,0,dead: an RTS after an RTS
+C70008,C70008,1,0,third entry of the sound code's jump table: nothing found calls it
+C7000C,C7000C,1,0,fourth entry of the sound code's jump table: nothing found calls it
+C6E583,C6E583,1,0,dead: a world map routine that no world script names
+C6E6D0,C6E6D0,1,0,dead: a world map routine that no world script names
+C6EE38,C6EE38,1,0,dead: a world map routine that no world script names (the last of them)
+C0F18B,C0F18B,1,0,dead: a whole routine left over from an earlier build
+FDD7AD,FDD7AD,1,0,dead: a whole routine left over from an earlier build
+FDD848,FDD848,1,0,dead: a whole routine left over from an earlier build
+C06F9A,C06F9A,1,1,nothing calls it; its loops are written for 8-bit index registers

@@ -1,0 +1,4 @@
+# WDM and WAI that the game really runs, met by code entered at another width.
+us,jp,why
+C1DE2D,C1DE2D,"WDM: a blow of no damage comes to C1:DE0A with A 16 bits wide, and the LDA before eats a byte of the STA"
+C1DE38,C1DE38,WAI: the same a few instructions on; the battle waits for the next interrupt there

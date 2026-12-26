@@ -1,0 +1,512 @@
+us,type,count,name,meaning
+C05D37,u8,25,own_script_gather_original,the little script in which a follower goes to the leader
+C05D50,u8,24,own_script_walk_original,the little script in which a member of the party walks to a tile and turns
+C05D68,u8,6,own_script_short_original,the last of the game's own little scripts
+C06EA0,u16,8,window_frame_addresses,where the frame tiles of the eight window designs lie
+C09BF5,u8,22,slope_shifts,"how flat each slanting wall is, as a shift; bit 7: it falls to the right"
+C09C0B,u8,22,slope_beginnings,"the height each slanting wall begins at, in quarters of a pixel"
+C09C21,u8,22,slope_sides,which side of each slanting wall is the second ground: 0 or $FF
+C0F300,u8,1024,quarter_directions,direction inside a quarter turn for two distances of 0 to 31
+C0F700,u8,256,facing_of_angle,"direction to face, 0 to 3, for each angle"
+C0F800,s8,256,sine_table,"a sine, 256 steps to the round, 127 at the highest"
+C0F900,u8,1024,fine_sine_table,"the sine without its sign, 1024 steps to a full turn; the routines make one half negative"
+C0FD00,u8,256,mirrored_bytes,every byte with its bits in the opposite order
+C0FE00,u8,256,random_numbers,every number from 0 to 255 in a mixed order
+C0FE01,u8,255,random_numbers_next,the same table from its second byte on
+C0FF20,u8,8,bit_masks,the bits 0 to 7
+C0FF28,u8,8,bit_clear_table,the other seven bits for each of the bits 0 to 7
+C0FF30,s16,64,small_wave_offsets,"a sine of 6 dots, 32 steps, twice"
+C1B947,u16,13,timer_mark_places,where the marks of each timer start
+C1FFFF,u8,1,test_button_switch,"not 0: a button of the second controller wins the battle, 0 in the game as sold"
+C20000,u8,1,menu_program_bank,start of the bank with the menus' program
+C20556,u16,3,world_big_tile_tables,where each layer's table of big tiles lies: four words a tile
+C2055C,u16,3,world_layer_maps,where each layer's stored map lies
+C20562,u16,3,world_layer_screens,where each layer's screen lies in video memory
+C20E0D,u8,16,world_sprite_high_bits,"the two high bits of a sprite, moved to the place of each of four in a byte"
+C22062,u8,64,world_fade_from_half,"0 for the first 32 counts of a colour fade, 1 for the others"
+C22509,u8,4,world_way_to_look,"the way the party looks when it comes back, for the way it went in"
+C2397F,u8,8,world_walking_pictures,"a character's walking pictures: two for each way, by the foot"
+C239AA,u8,4,world_standing_pictures,a character's standing picture for each way
+C24899,u16,8,world_epoch_speeds,"the Epoch's speed for each way: across, down"
+C248C5,u8,4,world_epoch_pictures_plain,"the Epoch's picture for each way, without wings"
+C248C9,u8,4,world_epoch_pictures_wings,"the Epoch's picture for each way, with wings"
+C25037,u16,8,world_dactyl_speeds,"the leader's Dactyl's speed for each way: across, down"
+C25047,u8,4,world_dactyl_pictures,the leader's Dactyl's picture for each way
+C2508F,u16,4,world_dactyl_shadow_places,"on the ground and in the air: pixels down from the Dactyl, picture"
+C2543C,u16,16,world_wing_places,"where the followers' Dactyls fly, for each way and each of the two: across, down"
+C2548C,u8,8,world_wing_pictures,the followers' Dactyls' pictures for each of the two and each way
+C257B0,u8,9,world_place_name_sprites,"how many sprites a place's name takes, by its letters"
+C257B9,u8,9,world_place_name_offsets,"how far left a place's name begins, by its letters"
+C257C2,u8,29,world_place_name_picture_source,animation and sprites of the place's name
+C25D03,u16,16,text_hex_digit_letters,letter for each of the sixteen digits
+C25FD8,u16,7,text_character_names,where the seven characters' names lie
+C25FE6,u16,1,text_columns_four_colours,"where each column of tiles begins in the letter room, for tiles of four colours"
+C25FE8,u16,1,text_columns_four_colours_next,the same table from the next column on
+C25FEA,u16,62,text_columns_four_colours_after,the same table from the second next column on
+C26066,u16,1,text_columns_sixteen_colours,"where each column of tiles begins in the letter room, for tiles of 16 colours"
+C26068,u16,1,text_columns_sixteen_colours_next,the same table from the next column on
+C2606A,u16,62,text_columns_sixteen_colours_after,the same table from the second next column on
+C260E6,u8,96,text_letter_widths,"width of each letter from $A0 on, in dots"
+C268E4,u16,8,era_map_name_places,"where the era's name begins across, for each world"
+C269F0,u8,8,era_map_names,number of the era's name for each world
+C26CB3,u16,7,epoch_dial_angles,the needle's angle for each era
+C26F2D,u8,6,epoch_needle_shape,the needle's three corners before it is turned
+C271DD,u8,1,epoch_sign_places,"where each sign of the dial is: across, then down"
+C271DE,u8,13,epoch_sign_places_down,"the same table, the bytes for down"
+C271EB,u8,1,epoch_sign_pictures,"for each sign the picture of it lighting up, then of it going dark"
+C271EC,u8,13,epoch_sign_pictures_going_dark,"the same table, the bytes for going dark"
+C27220,u16,1,epoch_dial_packed,"where each packed part of the dial's screen lies, and where it goes"
+C27222,u16,5,epoch_dial_packed_targets,"the same table, the words for where it goes"
+C272B8,u16,16,epoch_dial_map_copies,where in video memory each copy of the background's tiles begins
+C27C28,u8,32,world_dot_patterns,"four patterns of dots, thicker and thicker, eight rows each"
+C2808F,u8,7,menu_code_screens,which screen each code of the menu opens
+C28292,u16,16,screen_step_lists,the list of steps of each screen
+C284D0,u8,2,repeat_waits,"how long a held button waits, by the stage"
+C285D0,u8,6,play_time_limits,at which value each part of the playing time runs over
+C28771,u16,16,shading_scale_values,the shades of a window
+C288A7,u8,6,item_class_begins,first item of each class
+C2894F,u8,5,class_record_places,where in a record each class is worn
+C289DC,u8,1,wearable_first_items,"first item for each place of the equipment screen, two bytes a place"
+C289DD,u8,1,wearable_end_items,the item after the last for each place
+C28DDF,u8,4,nothing_worn_items,"the item that stands for nothing worn, for each class"
+C290F8,u8,4,number_first_columns,"how far left a number begins, by its first digit"
+C2A2C6,u8,7,member_elements,which picture of magic each character has
+C2A4AB,u8,4,equipment_record_places,where in a record each place of the equipment screen lies
+C2A642,u8,9,equip_compared_values,"the values compared when a thing is tried on, as places in the record"
+C2AC12,u8,5,sort_first_items,"first item of each class, in the order of the sorted bag"
+C2AC17,u8,5,sort_item_counts,items in each class
+C2AF3A,u16,4,strength_words,where the word for the strength of each class is
+C2B045,u16,3,item_figure_places,the places of the three figures in the item window
+C2B13D,u8,3,chance_limits,below which of a hundred each effect is drawn
+C2B315,u8,7,ability_gain_places,which count of gains belongs to the ability
+C2B519,u8,7,casting_pictures,the picture at which each character's pose for a technique is held
+C2BB1A,u8,3,tech_figure_lines,how far down the figures beside the three panels stand
+C2BD40,u8,38,tech_group_first,"the first technique of each group, and one entry more as the end of the last"
+C2BD65,u8,6,tech_kind_groups,for each kind of technique the first group and how many there are
+C2BF2F,u16,3,tech_target_places,where the figures of those to choose from stand on the screen
+C2C207,u8,8,layout_buttons,"the bits of the seven buttons that can be chosen, FF hex at the end"
+C2C2BD,u8,8,button_line_commands,which action each line of the button settings is for
+C2C2C5,u16,7,button_rivals_lists,for each action the list of those that may not share its button
+C2C41B,u16,10,setting_mark_places,where in the tile map each setting has its mark
+C2C42F,u8,10,setting_mark_turned,1 for a setting whose mark is shown the other way round
+C2C4F9,u8,12,setting_of_line,which setting each line of the screen shows
+C2C505,u8,12,setting_first_texts,the first text about each line's choices
+C2C5A7,u16,6,button_letter_places,where in the tile map the letter of each action is
+C2CDCB,u16,12,order_panel_places,where in the tile map the panels on the screen for the order are
+C2CE6E,u16,12,order_figure_places,where on the screen the figures beside them stand
+C2D2C7,u8,21,slot_number_pieces,Japanese version: the seven pieces of a slot's number: address and bank of each
+C2D329,u8,3,slot_number_shifts,"how often the number of each slot is moved by a dot, to stand in the middle"
+C2D4B4,u8,7,character_picture_tiles,first of the four tiles with each character's small picture
+C2DC74,u8,7,shop_figure_places,how far to the right each figure stands in the shop
+C2DE1D,u8,5,item_class_worn_places,which byte of a character's record each class of item is worn in
+C2DFC5,u16,5,item_class_windows,the window list with the facts of each class of item
+C2E1DC,u8,7,shop_compared_values,"which values of a record the shop compares, by their place in it"
+C2E9D9,u8,2,confirm_and_cancel_actions,which entries of the layout are confirm and cancel
+C2EEF5,u8,16,window_pattern,the four by four tiles that a window's inside is laid with
+C2EFD4,u16,16,text_code_routines,the routine of each text code
+C2F17A,u32,24,bit_values_decimal,"what each bit of a number is worth, in decimal digits"
+C2F27D,u8,16,hex_digit_tiles,tiles of the digits 0 to F
+C2F548,u16,8,figure_tile_words,"first tile, palette and priority of each figure's sprites"
+C2F55C,u16,3,figure_record_lists,the three lists of figures' records
+C2F562,u8,4,figure_widths,"widths of figures, four sprites each"
+C2F755,u8,7,figure_layout_bytes,length of a picture's layout by the figure's width
+C309D9,u16,8,copy_routine_rows,the order in which the copy routine takes the rows of tiles
+C3E000,u16,166,world_picture_scripts,addresses of the picture scripts of the world map
+C6EB23,u8,24,world_ground_tilts,"how much the distance grows from line pair to line pair, for each tilt"
+C6F540,u8,33,era_map_sprite_colours,the sprites' colours on the era's map
+C6F560,u16,32,era_map_sizes_across,the matrix number for the size across at each step of turning in
+C6F5A0,u16,32,era_map_sizes_down,the second word of each step of turning in
+C6F640,u16,1,world_chance_speeds,"sixteen speeds to pick by chance, four words each: across, down, fraction first"
+C6F642,u16,1,world_chance_speeds_across,"the same table, whole dots across"
+C6F644,u16,1,world_chance_speeds_down_fraction,"the same table, fraction down"
+C6F646,u16,61,world_chance_speeds_down,"the same table, whole dots down"
+C6F700,u8,1024,epoch_dial_background,"the dial's background, two dots a byte"
+C6FD00,u16,8,world_records,address of the record of each world
+C6FDF0,u24,16,world_packed_sprite_tiles,addresses of the packed sprite tiles
+C6FDF2,u8,1,world_packed_sprites_banks,the banks in the same list
+C6FE20,u24,42,world_packed_tiles,addresses of the packed tiles for the layers
+C6FE22,u8,1,world_packed_tiles_banks,the banks in the same list
+C6FEA0,u16,32,world_packed_colours,"where each block of the worlds' packed colours lies, three bytes each"
+C6FEA2,u8,1,world_packed_colours_banks,the banks in the same list
+C6FF00,u24,10,world_packed_big_tiles,addresses of the packed tables of big tiles
+C6FF20,u24,10,world_packed_maps,addresses of the packed maps of layers 1 and 2
+C6FF40,u24,21,world_packed_layer_3,"addresses of the packed blocks for layer 3, and of others that scripts unpack"
+C6FF42,u8,1,world_packed_second_list_banks,the banks in the same list
+C6FF80,u24,10,world_packed_tile_kinds,addresses of the packed kinds of ground
+C6FFA0,u24,10,world_packed_regions,addresses of the packed maps of regions
+C6FFC0,u24,10,world_packed_places,"addresses of the packed lists of exits, places and scripts"
+C6FFE0,u24,10,world_packed_scripts,addresses of the packed scripts
+C70010,u16,6,sound_boot_blocks,addresses of the six blocks sent at reset
+C7001C,u16,6,sound_boot_targets,where they go in the sound processor's memory
+C70A98,u16,32,sound_short_songs,"the full requests for commands 30 to 3F hex, four bytes each"
+C70AD8,u8,1,sound_songs_keeping_other,songs before which the one playing is kept aside; the list is empty
+C70AE9,u8,1,sound_song_count,how many songs there are
+C70AEA,u24,62,sound_sample_addresses,where each sample is
+C70BA4,u16,62,sound_sample_loops,how far into each sample it goes on after its end
+C70C20,u16,62,sound_sample_tunings,tuning of each sample
+C70C9C,u16,62,sound_sample_envelopes,envelope of each sample
+C70D18,u24,83,sound_song_addresses,where each song is
+C70E11,u16,1328,sound_song_samples,"the samples of each song, sixteen words a song"
+C7241D,u8,166,sound_song_settings,echo delay and volume of each song
+C740B4,u16,1,sound_fixed_samples,the samples that are always there; begins with their length
+C74309,u16,1,sound_effects_one,the first set of effects; begins with its length
+C75B0B,u16,1,sound_effects_two,the second set of effects; begins with its length
+CC0000,u8,560,battle_data_bank,"the seven characters' first records; also what whole addresses in the bank are counted from: scripts of enemies, items, pieces of equipment"
+CC0001,u8,1,item_entry_1,"second byte of an item's entry: price, or kind of effect"
+CC0002,u8,1,item_entry_2,third byte of an item's entry
+CC0003,u8,1,item_entry_3,fourth byte: who can use it
+CC0004,u8,1,item_entry_4,fifth byte: extras to the abilities
+CC0007,u8,1,tech_name_last_letter,"Japanese version: read with the place of a technique's name, its last letter"
+CC05CC,u8,216,item_effects,"what items do in battle: 4 bytes each, the state or points and their strength"
+CC06A7,u8,540,weapon_users,"weapons' records of 6 bytes, from the byte that says who can use it, bit 7 the first character"
+CC0ABC,u8,162,item_use_records,records of 3 bytes of the items to use: bit 7 of the first in battle
+CC1ACB,u8,234,tech_reach,"by tech: kind of reach and list of areas, 2 bytes"
+CC1BB5,u8,54,item_reach,by item: kind of reach
+CC1BEB,u8,1287,tech_data_records,"117 techs of 11 bytes: group of characters, flags, steps, costs, effects"
+CC213F,u8,864,attack_step_records,"72 steps of attacks, 12 bytes each"
+CC2140,u8,1,tech_effect_amounts,twelve bytes for each technique: how many times the strength
+CC2141,u8,1,tech_effect_kinds,"the byte behind: hit points, magic points"
+CC249F,u8,156,tech_groups,"52 groups of three characters, $FF for nobody"
+CC24B3,u8,45,pair_members,"the two characters of each pair, after a byte FF hex"
+CC253B,u8,72,tech_costs,the magic points each technique costs
+CC2583,u8,7,plain_attack_tech,by character: the tech a plain attack counts as
+CC258A,u8,56,hit_point_growth,"hit points gained by level: pairs of last level and points, four for each character"
+CC25C2,u8,56,magic_point_growth,magic points gained by level in the same form
+CC2632,u16,100,experience_for_level,experience wanted for each level
+CC26FA,u16,56,points_for_technique,"technique points wanted for each technique, 8 for each character"
+CC276A,u8,14,first_technique_numbers,"number before each character's first technique, every second byte"
+CC28DB,u8,90,pair_tech_needs,what each of a pair must know for each of their three techniques
+CC2935,u8,45,triple_tech_needs,what each of the three must know for each triple technique
+CC2963,u8,37,tech_group_members,"the characters of each group with techniques, a bit each"
+CC29D7,u16,1,ability_extras,bits of the abilities and what is added to them
+CC2A05,u8,192,added_effect_records,"added effects, 3 bytes each: kind and two values"
+CC2AB0,u16,1,area_lists,where each list of areas is
+CC2BDC,u8,15,two_member_waits,"extra wait in tenths after a tech, for the first and second, a half of the byte each"
+CC2BEB,u8,15,third_member_waits,"extra wait in tenths after a tech, for the third"
+CC2C6D,u16,24,shop_wares_lists,where the wares of each shop are
+CC2D69,u16,99,bare_hand_attack,"the attack without a weapon, by level"
+CC2E31,u8,128,wait_added_by_speed,what is added to a wait: 16 speeds for each battle speed
+CC4700,u8,5888,enemy_figure_records,"figures of each kind of enemy, 23 bytes each"
+CC5E00,u8,1792,enemy_loot_records,"what each kind leaves, 7 bytes: experience, money, item left, item to steal, technique points"
+CC6500,u8,2816,enemy_names,names of the enemies: 11 letters each
+CC6FCA,u8,2805,enemy_technique_records,"the enemies' techniques, 11 bytes each"
+CC7AC9,u8,3072,enemy_technique_attacks,"attacks the enemies' techniques are made of, 12 bytes each"
+CC86C9,u8,512,enemy_tech_reach,"by enemy tech: kind of reach and list of areas, 2 bytes"
+CC88CA,u8,242,enemy_attack_records,"the enemies' plain attacks, 11 bytes each"
+CC89C6,u8,264,enemy_plain_attacks,"attacks the plain attacks are made of, 12 bytes each"
+CC8B08,u16,256,enemy_script_places,where the script of each kind of enemy begins
+CCF383,u8,3,tech_part_first_rows,the first row of each part the tech list is made in: Japanese version
+CCF386,u8,3,tech_part_end_rows,the row each of those parts ends before
+CCF389,u8,3,tech_part_first_techs,the first entry of each of those parts
+CCF38C,u8,3,tech_list_starts,where each member's tech list begins
+CCF38F,u16,3,tech_part_cells,where in the list's tile map each of those parts begins
+CCF395,u16,3,tech_record_starts,where each member's tech records begin
+CCF39B,u16,3,tech_line_cells,where each line of the tech window begins in its tile map
+CCF3A1,u8,21,tech_record_offsets,places of 21 records of 7 bytes
+CCF3C2,u8,72,picture_row_sizes,"tiles in a row and rows of the parts of a picture, by its size class"
+CCF40A,u16,5,picture_list_sizes,"bytes of the list of one picture, by its size class"
+CCF414,u8,32,turn_way,by the turn's number: the way back that is closed after it
+CCF434,u8,32,turn_facing,by the turn's number: how the fighter faces
+CCF454,u8,32,turn_squares,for each of the four ways: the square straight on and the two aside
+CCF474,u8,32,needle_cut_corners,for each of the four ways: the corners that are cut
+CCF494,u8,256,hop_way_x,"way across of each step of a hop, eight steps a hop"
+CCF4BC,u8,8,speed_dots,dots of a step for the eight speeds
+CCF4C4,u8,4,sprite_x_bit_by_place,high x bit for each of the four sprites in a high table byte
+CCF4CC,u8,4,sprite_keep_bits_by_place,the byte's other bits
+CCF4FC,u8,5,picture_sprite_counts,"how many sprites a picture has, by its size class"
+CCF505,u8,8,first_place_marks_by_size,first value of a place variable by the enemy's size
+CCF50A,u8,1,figure_sprite_counts,"how many sprites a figure has by its size kind, every second byte"
+CCF544,u8,16,walk_pause_by_speed,frames an enemy rests by its step length and period
+CCF594,u8,256,hop_way_y,"way down of each step of a hop, eight steps a hop"
+CCF5BC,u8,8,speed_delays,frames between two steps for the eight speeds
+CCF5C4,u8,16,digit_columns,by the number of empty places: where the four digits stand
+CCF5FD,u8,7,state_mark_delays,"frames each picture stays, for the seven marks of a state"
+CCF604,u8,16,member_marker_sprites,"the four sprites of the marker over the active member: place, tile and marks"
+CCF63C,u8,8,character_strikes_near,not 0 for the characters who go up to the target to strike
+CCF644,u8,16,field_middle_squares,one row of the battle field with its two edges
+CCF67C,u16,11,path_map_offsets,where each fighter's path map begins
+CCF694,u8,48,field_edge_squares,rows of the battle field that are all edge
+CCF6D4,u8,128,state_mark_sprites,"sprites of the marks for a battler's state: place, tile and attributes of each picture"
+CCF754,u16,11,glow_colour_places,where the colours of each state's glow begin
+CCF77B,u16,2,state_figure_colours,two colours a member's figure takes in one of its states
+CCF77F,u8,65,state_looks,"which state shows how: the byte it is in, its bits, the way it shows, the pose; $80 or more ends it"
+CCF7C0,u16,48,layout_offsets,where each layout of the effect sprites begins
+CCF820,u8,8,layout_cells,places of eight sprites in a row or column
+CCF829,u8,8,number_set_offsets,where the numbers of each of six hits begin
+CCF82F,u8,8,enemy_frame_places,where each enemy's 8 pictures and times begin
+CCF837,u8,7,name_row_offsets,offset of each name in the tile rows
+CCF83F,u8,7,name_letter_offsets,offset of each name in the letters
+CCF846,u8,8,character_name_offsets,offset of each character's name in the save data
+CCF84D,u16,23,figure_tile_places,"where each figure's sprite tiles are, counted from number 12"
+CCF8ED,u16,11,battler_record_places,where each battler's record begins
+CCF903,u8,10,digit_tiles,the tiles of the digits 0 to 9
+CCF90D,u8,10,panel_digit_tiles,the tiles of the digits 0 to 9 for a number of four digits
+CCF917,u16,11,figure_offset_places,where each figure's sprite offsets begin
+CCF92D,u8,11,battler_pointer_places,where each battler's 24-bit pointers begin
+CCF939,u8,8,enemy_record_offsets,offset of each enemy's record
+CCF941,u16,11,figure_build_places,where in work RAM each figure's tiles are built
+CCF957,u16,4,figure_set_first_source,the four sets of figure tiles: where the first piece is
+CCF95F,u16,4,figure_set_second_source,where the second piece is
+CCF967,u16,4,figure_set_first_vram,the first piece's place in video RAM
+CCF96F,u16,4,figure_set_second_vram,the second piece's place in video RAM
+CCF977,u16,4,figure_set_first_size,bytes of the first piece
+CCF97F,u16,4,figure_set_second_size,bytes of the second piece or 0
+CCF987,u16,11,picture_upper_buffer_table,first value of the upper picture buffers
+CCF99D,u16,11,picture_lower_buffer_table,first value of the lower picture buffers
+CCF9B3,u16,11,picture_upper_vram_table,first value of the upper rows' places in video RAM
+CCF9C9,u16,11,picture_lower_vram_table,first value of the lower rows' places in video RAM
+CCF9DF,u16,5,picture_upper_size_table,bytes of the upper row by size class
+CCF9E9,u16,5,picture_lower_size_table,bytes of the lower row by size class
+CCF9FB,u8,8,member_bits,"a bit for each character, the first the highest"
+CCFA23,u16,3,name_cells_with_gauge,where the members' names are written with the first way of showing gauges
+CCFA29,u16,3,name_cells,where the members' names are written otherwise
+CCFA2F,u16,3,hit_point_cells,where the members' hit points are written without a gauge
+CCFA35,u16,3,hit_point_cells_with_gauge,the same with the first way of showing gauges
+CCFA3B,u16,3,hit_point_cells_with_frame,the same with the second way
+CCFA41,u8,42,command_window_text,the words of the command window
+CCFA6B,u8,42,command_window_combo_text,the same with the word for combined techs
+CCFA95,u8,72,tech_window_side,the right side of the tech window
+CCFADD,u16,3,command_hand_cells,where the hand stands for each command
+CCFAE3,u16,3,tech_hand_cells,where the hand stands for each line of the tech window
+CCFAE9,u16,3,item_hand_cells,where the hand stands for each line of the item window
+CCFAF0,u8,3,member_order_starts,where each member's order begins
+CCFAF3,u8,88,battler_sprite_tiles,tile and marks of the four sprites of each battler
+CCFB4B,u8,36,tech_headings,the headings for double and triple techs
+CCFB6F,u8,16,small_squares,the squares of 0 to 15
+CCFB7F,u8,14,point_shares,pairs of shares in eighths for a point between two
+CCFB8D,u8,4,sprite_near_masks,take the high position bit of one of the first four sprites away
+CCFB91,u8,26,enemy_move_kinds,which part of its animation an enemy shows for each way of moving
+CCFBAB,u8,26,enemy_move_routines,by the way of moving: which routine moves the enemy
+CCFBC5,u8,3,gauge_style_by_setting,the kind of time gauge for each setting
+CCFBC8,u8,6,other_members,for each member the two others
+CCFBCE,u8,80,enemy_time_fifths,"a fifth of each time, for the enemies' animation"
+CCFC1E,u16,7,character_record_places,where each character's record begins
+CD0000,u8,4,enemy_animation_bank,what whole addresses in the bank are counted from: the enemies' animation scripts and the lists of colours
+CD019D,u8,8,message_times,"frames a message stays, by the player's setting"
+CD05FF,u16,4,effect_map_places,where in video RAM a tile map can go
+CD06B2,u8,2,empty_word,a 0 to fill the message band with
+CD1300,u16,4,tile_plane_masks,masks for the bit planes a tile keeps
+CD1308,u16,6,sprite_set_addresses,where in video memory each sprite tile set goes
+CD1C5B,u16,4,path_circle_sizes,two pairs of sizes for a layer that goes in a circle
+CD26B0,u16,8,saved_triangle_offsets,offsets of the eight places for saved triangles
+CD2A42,u8,8,colour_change_offsets,"offsets of the records for colour changes, from the last to the first"
+CD38AA,u16,4,line_table_places,where the line table of each frame and window lies
+CD3FFF,u8,1,full_brightness_in_effects,0: full screen effects show half the brightness
+CD4000,u8,7,attack_scripts_near,script of each character's attack on somebody he walks up to
+CD4007,u8,7,attack_scripts_far,script of each character's attack from where he stands
+CD400E,u8,7,critical_scripts,script of each character's critical hit
+CD4015,u8,1425,weapon_looks,for 95 weapons three times five numbers: pictures and layouts and colours and frames
+CD45A6,u8,896,party_tech_looks,for 128 techs: script and pictures and layouts and colours and frames and layer effect
+CD4926,u8,1536,enemy_attack_looks,for 256 kinds of enemy: script and look of the first attack
+CD4F26,u8,1536,enemy_second_attack_looks,the same for the second attack
+CD5526,u8,1792,enemy_tech_looks,for 256 enemy techs: script and look and layer effect
+CD5C26,u8,672,item_looks,for 96 items: script and look and layer effect
+CD5EC6,u16,21,attack_script_pointers,scripts of the characters' attacks
+CD5EF0,u16,128,party_tech_script_pointers,scripts of the party's techs
+CD5FF0,u16,256,enemy_attack_script_pointers,scripts of the enemies' attacks
+CD61F0,u16,256,enemy_tech_script_pointers,scripts of the enemies' techs
+CD63F0,u16,96,item_script_pointers,scripts of the items
+CD64B0,u16,95,weapon_frame_pointers,lists of frames for the weapons
+CD656E,u16,128,party_tech_frame_pointers,lists of frames for the party's techs and items
+CD666E,u16,256,enemy_frame_pointers,lists of frames for the enemies' acts
+CD686E,u16,95,weapon_colour_list_pointers,lists of colours for the weapons
+CD692C,u16,128,party_tech_colour_list_pointers,lists of colours for the party's techs
+CD6A2C,u16,256,enemy_colour_list_pointers,lists of colours for the enemies' acts
+CD6C2C,u16,96,item_colour_list_pointers,lists of colours for the items
+CD6CEC,u8,96,weapon_colour_sets,colour set of each weapon
+CD6D4C,u8,96,weapon_first_sounds,first sound of each weapon
+CD6DAC,u8,96,weapon_second_sounds,second sound of each weapon
+CE0000,u8,4,party_animation_bank,the party's animation scripts and the lists of frames: at its beginning the pointers of the common pieces
+CE0100,u16,128,glow_colours,colours of the members' glows
+CEEFE0,u8,10,dissolve_colour_change,the colour change that goes with a dissolve
+CEEFEA,u8,8,dissolve_steps,distances between the points that vanish
+CEEFF2,u16,4,effect_tile_places,where in video RAM the four tile sets go
+CEEFFA,u8,4,scene_fade_kinds,kind of the scene's fade
+CEEFFE,u8,8,scene_fades_out,fades that darken the scene; 16 bytes for each case
+CEF006,u8,56,scene_fades_back,fades that bring its colours back
+CEF03E,u8,8,battle_bit_masks,"the bits 0 to 7, as the battle's drawing has them once more"
+CEF046,u8,32,map_columns,"offset of each column in a tile map's row, from left and from right"
+CEF0E6,u8,64,flash_background,last eight bytes of the background's flash by its kind; 16 bytes a kind
+CEF0EE,u8,56,flash_sprites,last eight bytes of the sprites' flash by its kind; 16 bytes a kind
+CEF126,u8,32,flash_colour_ranges,first colour and number of colours of a flash: two bytes for each of the two records
+CEF146,u8,16,flash_paces,pace of a flash for each of the two records
+CEF156,u16,8,dissolve_picture_sizes,bytes of a picture by size class
+CEF166,u16,11,dissolve_picture_places,where each battler's picture lies in work RAM
+CEF17C,u16,11,dissolve_picture_vram,where it goes in video RAM
+CEF192,u16,24,dissolve_picture_pieces,"offset and tiles of the two pieces, by size class"
+CEF1C2,u16,8,dissolve_masks,masks that clear one column of a tile's row
+CEF1D2,s8,124,fall_curve,"steps of a fall or a bounce, frame by frame"
+CEF24E,u16,32,layout_record_places,where each screen layout has its record
+CEF28E,u16,256,screen_edge_points,"256 points round the edge of the screen, across and down"
+CEF48E,u8,256,sine_sizes,"a sine without its sign, 256 to the circle"
+CEF58E,u16,9,layout_records,places of a layout's nine line tables; records of ten words
+CEF5A0,u16,1,layout_scene_table,tenth word of a record: the second background's table for the last battle
+CF0000,u8,57344,effect_tile_graphics,tiles of the screen effects: 16 bytes each
+CFE000,u16,256,sprite_set_plane_fields,for each sprite tile set: which planes its four groups take
+CFE200,u8,256,effect_tile_colour_bits,a bit for each tile of the effects: takes the second colours
+CFFFFD,u8,1,test_plain_switch,0 in the game: not 0 would make every action a plain one
+CFFFFE,u8,1,test_second_script_switch,0 in the game: not 0 would show the second set of every script
+CFFFFF,u8,1,test_critical_switch,0 in the game: not 0 would make every action a critical hit
+D00000,u8,57344,effect_sprite_graphics,"tiles of the effects' sprites, 16 bytes each"
+D0E000,u24,32,scene_maps,the packed tile maps of the last battle's pictures
+D0FA00,u16,240,scene_palettes,palettes of the last battle's pictures
+D0FBE2,u16,126,scene_colour_sets,the sets of fourteen running colours
+D0FD00,u16,48,scene_other_palettes,palettes of the last battle's other picture
+D10000,u16,48,weapon_layout_pointers,packed sprite layouts for the weapons
+D10060,u16,256,effect_layout_pointers,packed sprite layouts for techs and items and the enemies' acts
+D138F2,u8,6,window_colours_a,three colours for the sixth background palette half
+D138FA,u8,6,window_colours_b,three colours for the seventh
+D13900,u8,2048,effect_tiles_whole,64 sprite tiles every battle needs
+D14100,u8,768,small_colour_sets,sets of 3 colours
+D14400,u8,1792,large_colour_sets,sets of 7 colours
+D14B00,u8,384,weapon_colours,sets of 3 colours by weapon
+D14C80,u8,256,effect_tiles_two_planes,16 sprite tiles of two planes
+D14D80,u8,16,window_colour_source,colours for the windows
+D14D90,u8,768,fighter_colour_sets,sets of twelve colours a fighter takes on in an effect
+D150A2,u8,96,single_sprite_records,tile and attributes of sixteen single sprites: six bytes apart
+D15800,u8,384,lower_window_map_source,first tile map of the lower window
+D15980,u16,62,pointer_colours,colours the pointer runs through
+D159FC,u8,84,command_window_frame,tile map of the frame of a command window
+D15A50,u8,384,tech_window_frame,tile map of the lower window with the frame of the techs
+D15BD0,u8,384,item_window_frame,tile map of the lower window with the frame of the items
+D15D50,u8,192,panel_window_map_source,first tile map of the panel
+D15E10,u8,57,number_bounce_steps,"heights of the damage numbers' bounce, for a battler with its shadow off or on"
+D15E49,u8,57,number_bounce_steps_other,heights of the damage numbers' other bounce
+D15E82,u8,64,panel_tiles_lower,four tiles of two planes for the panel
+D15EC2,u8,64,panel_tiles_upper,four more of them
+D15F02,u8,64,empty_tiles,empty tiles
+D15F42,u8,28,fallen_pictures,picture of a fallen member by character and the way he faces
+D16002,u8,574,effect_colour_table,"colours of the screen effects, 8 bytes a set"
+D16240,u8,556,effect_table,for each screen effect: two scripts and two colour sets
+D1646C,u16,148,screen_script_addresses,where each screen script begins
+D1A233,u16,417,effect_records,"three words for each screen effect: tile sets, tile maps, frames"
+D1A575,u16,512,packed_map_pointers,where each packed tile map lies
+D1E9EF,u16,9,scene_colour_set_places,where each set of running colours begins
+D1EA21,u8,14,scene_start_first,"where in the set the first palette begins, by the step"
+D1EA2F,u8,14,scene_start_second,"where in the set the second palette begins, by the step"
+D1EA3D,u8,14,scene_start_third,"where in the set the third palette begins, by the step"
+D1EC5F,u8,112,triangle_models,"corners of models in space, four bytes each: across, down, depth"
+D1ECCF,u16,6,scene_palette_places,where each picture's palettes begin
+D1ECDB,u8,24,scene_sheets,"four sheets of tiles for each picture, $FF for none"
+D1EE99,u8,64,message_sounds,"sound that goes with a battle message, $FF for none"
+D1F69C,u8,8,shake_way_frames,frames between two new ways of a shake
+D1F6A4,u8,8,shake_strength_frames,frames between two changes of its strength
+D1F6AC,u8,4,shake_layers_across,which layers shake sideways
+D1F6B0,u8,4,shake_layers_down,which layers shake up and down
+D20000,u8,32,object_tiles_bank_1,first of the four banks with tiles of objects; its first tile is empty and is copied to clear others
+D30000,u8,32,object_tiles_bank_2,second of the four banks with tiles of objects
+D40000,u8,32,object_tiles_bank_3,third of the four banks with tiles of objects
+D50000,u8,32,object_tiles_bank_4,last of the four banks with tiles of objects
+DEFA00,u16,128,text_common_words,addresses of the common words in texts
+E1DE00,u16,20,special_enemy_table,pairs: enemy kind and what it asks of the battle's pictures
+E1DE80,u8,256,enemy_named_by_figure,not 0: the help line gets $FF for this enemy instead of its place
+E40000,u8,8192,pose_data,times and pictures of the poses of all bodies
+E42000,u24,256,figure_tiles_table,where the tiles of each body lie
+E42300,u24,256,figure_layouts_table,where the layouts of tiles each body's poses are made of lie
+E42600,u16,256,figure_movements_table,where each body's animations begin: which pose at each step
+E42800,u16,256,figure_durations_table,where the times of those steps begin
+E4F000,u8,35,character_looks,"what the seven characters look like: tiles, poses, colours, animations, size"
+E4F023,u8,1280,person_looks,"what the people and things look like: tiles, poses, colours, animations, size"
+E4F600,u8,2560,enemy_kind_records,body and size and marks of each kind of enemy: 10 bytes each
+E4FFE0,u16,1,figure_tiles_list,where the list of tiles is; the addresses of the other lists follow
+E4FFE2,u16,1,figure_layouts_list,where the list of layouts is
+E4FFE4,u16,1,figure_movements_list,where the list of movements is
+E4FFE6,u16,1,figure_durations_list,where the list of durations is
+E4FFE8,u16,1,figure_colours_list,where the list of colours is
+E50000,u8,1,map_exit_records,"the exits: 512 offsets of each place's first, then records of 7 bytes: column"
+E50001,u8,1,exit_record_row,row
+E50002,u8,1,exit_record_size,length less 1; bit 7: downwards
+E50003,u8,1,exit_record_place,low byte of the place it leads to
+E50004,u8,1,exit_record_facing,bit 0: the place's ninth bit; bits 1 to 4: facing; bit 7
+E50005,u8,1,exit_record_to_column,the column it leads to
+E50006,u8,1,exit_record_to_row,the row
+EBCDEF,u8,1,break_trap_mark,a byte read over and over when the game has run into a software break
+F50000,u16,1,chest_positions,"the chests: column and row, 4 bytes each; before them where each place's begin"
+F50002,u16,1,chest_contents,the chests: item or money
+F5F000,u16,513,place_chest_offsets,where each place's treasures begin
+F60000,u8,1,place_records,a record of 14 bytes for each place: its song first; also what the pictures of moving colours in the bank are counted from
+F60001,u8,1,place_tile_set_number,place records: number of the set of tiles; the low 6 bits also choose the moving tiles
+F60002,u8,1,place_layer_3_set_number,place records: number of the set of tiles of layer 3; $FF: none
+F60003,u8,1,place_colours_number,"place records: number of the set of colours, which also chooses the script of moving colours"
+F60004,u16,1,place_record_layout,in a place's record: number of its tile layout
+F60008,u16,1,place_script_number,place records: number of the event script
+F6000A,u8,1,place_limit_left,place records: first tile column that may be seen; bit 7: the whole of layer 1
+F6000B,u8,1,place_limit_top,place records: first tile row that may be seen
+F6000C,u8,1,place_limit_right,place records: last tile column that may be seen
+F6000D,u8,1,place_limit_bottom,place records: last tile row that may be seen
+F61E00,u24,1,map_layout_pointers,"where each packed tile layout is, three bytes each"
+F62100,u16,1,tile_set_addresses,"where the packed tile sets are, 3 bytes each"
+F62102,u8,1,tile_set_banks,the bank of each
+F621C0,u16,1,layer_3_set_addresses,"where the packed tile sets of the third layer are, 3 bytes each"
+F621C2,u8,1,layer_3_set_banks,the bank of each
+F62220,u24,256,packed_sheet_addresses,"where the packed sheets of background tiles are, 3 bytes each"
+F62222,u8,1,packed_sheet_banks,the bank of each
+F624C0,u8,210,place_colour_sets,sets of colours for places: seven palettes of 15 colours each
+FCF9F0,u16,1,scripts_address,3-byte pointers to the packed event scripts: the address
+FCF9F2,u8,1,scripts_bank,3-byte pointers to the packed event scripts: the bank
+FD0000,u8,1,extra_layer_3_tiles,packed set of tiles that a script can put in place of layer 3's; also what whole addresses in the bank are counted from
+FDA000,u8,1,staff_names,the text of the credits; a slash ends a line
+FDA80B,u16,11,fighter_record_places,where each fighter's record is
+FDA849,u16,3,member_order_places,where each member's order is
+FDA84F,u16,3,member_tech_list_places,where each member's list of techs is
+FDA89D,u8,8,character_tech_ranges,"by character: his first tech, the next one's ends it"
+FDB957,u16,1,fixed_order_places,where the ready orders of each numbered battle are
+FDB99C,u16,8,show_party_lists,where the party's hit and magic points for each show lie
+FDBA4A,u8,23,script_action_lengths,how many bytes each action of the scripts takes
+FDBA61,u8,256,battle_random_numbers,the battle's table of random numbers
+FDDD96,u8,31,tunnel_window_sizes,the round window's radius in each frame while it grows
+FDDDB5,u8,64,tunnel_star_sprites,the sixteen sprites of the star
+FDDDF5,u8,32,tunnel_flicker_levels,the brightness that the flickering flight goes round
+FDED79,u8,8,tunnel_dot_bits,the bit of each of a line's eight dots
+FDED81,u8,8,tunnel_dot_masks,all bits but that one
+FDF001,u16,64,tunnel_ground_reds,the red added to each of the ground's 64 colours
+FDF081,u16,64,tunnel_ground_blues,the blue of each of the ground's 64 colours
+FDF101,u16,16,tunnel_star_blues,the star's 16 steps of blue
+FDF181,u16,32,tunnel_tint_shades,how strong the tint is on 32 colours of the ground's waves
+FDF290,u16,64,moving_tile_script_offsets,for each set of tiles where its script of moving tiles begins
+FDF310,u8,1719,moving_tile_scripts,the scripts of moving tiles
+FDF9C7,u16,88,moving_colour_script_offsets,for each script of moving colours where it begins
+FDFA77,u8,1390,moving_colour_scripts,the scripts of moving colours
+FE0000,u24,73,scene_data_table,addresses of the scenes' packed data; the second is the scene program's
+FF0000,u8,1,menu_data,start of the bank with the menus' data
+FF8C60,u8,4096,battle_font,font and window tiles
+FF9260,u8,64,window_pointer_tiles,four small tiles that lie before the dialogue's letters
+FF9C68,u8,8,window_palette_a,four colours of the windows
+FF9C70,u8,8,window_palette_b,four more of them
+FF9CF0,u8,64,small_sprite_1_upper,"tiles of the first small sprite, upper half"
+FF9D30,u8,64,small_sprite_1_lower,"tiles of the first small sprite, lower half"
+FF9D70,u8,64,small_sprite_2_upper,"tiles of the second small sprite, upper half"
+FF9DB0,u8,64,small_sprite_2_lower,"tiles of the second small sprite, lower half"
+FF9E0A,u8,6,panel_colours,three colours of the panel
+FFB212,u8,16,window_design_colours,"colours of the eight window designs, 16 bytes each, without their first"
+FFB310,u16,256,item_kind_words,where the word for each item's kind is
+FFBD18,u16,11,window_command_lengths,"length of each window command, less one"
+FFBD5E,u8,22,choice_picture_tiles,"tiles of the pictures of the six choices, four bytes a sprite"
+FFC457,u16,64,menu_texts,where each of the menus' fixed texts is
+FFC9AC,u8,192,name_letters,the letters of the table for a name; in the Japanese version two pages of 96
+FFCAFC,u8,160,small_digits,"the ten digits as the shop's numbers are made of them, 16 bytes each"
+FFCB9C,u8,8,number_colours,colours of the numbers that jump up
+FFCE70,u8,8,face_first_tiles,first tile of each character's face
+FFCE78,u16,7,face_colours,where the colours of each character's face are
+FFCE88,u16,5,element_tiles,first tile of each picture of magic
+FFCE92,u16,5,element_colours,where its colours are
+FFCEBA,u8,74,number_heights,"heights of the jumping numbers, a list for each kind"
+FFCF0E,u16,5,item_general_tables,where the table with price and users of each class is
+FFCF18,u8,5,item_general_lengths,how long its entries are
+FFCF1D,u16,5,item_effect_tables,where the table with the effects of each class is
+FFCF27,u8,5,item_effect_lengths,how long its entries are
+FFCF2B,u8,1,ability_numbers_base,"the abilities in the order of the bits, counted from 1"
+FFCF2C,u8,7,ability_numbers,the abilities in the order of the bits of an extra
+FFCF32,u8,1,ability_limits_base,"the most each can be, counted from 1"
+FFCF33,u8,8,number_limits,from which value on two marks are written instead of a number
+FFD024,u8,26,chapter_story_starts,how far the story has come when each chapter begins
+FFD296,u8,256,place_eras,"the era of each place, half a byte for one"
+FFD554,u16,7,button_letter_tiles,the tile with the letter of each button
+FFD562,u16,12,setting_picture_tiles,first of the four tiles with the picture of each line of the settings
+FFF6F2,u16,6,save_band_tiles,first tile of each band of the picture behind the save screen
+FFF759,u16,64,save_wave_table,a sine wave for the picture behind the save screen
+FFF951,u8,7,untaught_tech_limits,how many techniques each character learns before he is taught magic
+FFF9BB,u8,9,bit_masks_high_first,"the bit of each character or technique, bit 7 first"
+FFFBCF,u8,4,gear_places,where in a character's record his four pieces of gear are
+FFFBE1,u16,3,save_slot_addresses,where each save slot begins
+FFFC57,u8,16,name_screen_light,the light added or taken away from line to line on the screen for a name

@@ -1,0 +1,6 @@
+# Code that runs from work RAM. packed 1: unpacked there by UnpackData. bytes: not in the ROM, the game writes these there itself (@name: rom.py makes them the way the game does).
+name,us,jp,packed,run,size,bytes,why
+scene,C31313,C31313,1,7E3000,,,the packed scene program: unpacked by C3:006F and entered by JML $7E3000
+mover,7E9690,7E9690,,7E9690,4,547E7E6B,a block move (MVN) whose banks the menu writes into it before each JSL
+copier_us,7EB574,,,7EB574,5153,@copier,"an unrolled copy of 1024 words from $7F into the direct page, written by C3:09E9 over the end of the staff roll"
+copier_jp,,7EB48C,,7EB48C,5153,@copier,"the same in the Japanese version"

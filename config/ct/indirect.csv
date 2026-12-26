@@ -1,0 +1,2 @@
+us,jp,targets,back,why
+C28203,C28203,pointers@C28249,no,"menu tasks: JMP ($00) with a stack of their own, so nothing comes back from it"

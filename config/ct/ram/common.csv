@@ -1,0 +1,118 @@
+us,type,count,name,meaning
+7E0002,u16,1,pad_buttons,the buttons as they were read in this frame
+7E0008,u16,1,frame_count,counts the frames; some tasks start it over
+7E0011,u16,1,sprite_list_next,the next free place in the sprite list
+7E0013,u16,1,sprite_bits_next,the place in the sprites' size and ninth bits that is being filled
+7E0015,u16,1,sprite_offset_x,added to the columns of the sprites being drawn
+7E0017,u16,1,sprite_offset_y,added to the lines of the sprites being drawn
+7E0019,u8,1,sprites_left,sprites of a list still to be drawn
+7E0023,u16,1,scaler_picture,the scaler: where the picture lies; the whirl: the sine with the other sign
+7E0025,u16,1,scaler_lines,the scaler: lines still to be made; the whirl: the cosine times the scale
+7E0027,u16,1,scaler_scale,"the scaler: how small the picture becomes; the whirl: the point it turns about, across"
+7E0029,u16,1,scaler_step,"the scaler: step from dot to dot, twice the scale; the whirl: the point it turns about, down"
+7E002B,u16,1,scaler_size,the scaler: bytes to be sent; the whirl: scroll across
+7E00F0,u8,2,pad_pressed,"buttons newly pressed, as the pad has them, and directions"
+7E00F2,u8,2,pad_held,"buttons held, as the pad has them, and directions"
+7E00F6,u8,6,action_pressed,the same three by what the buttons are set to do
+7E0100,u16,1,place_number,the place or world the party is in
+7E0105,u16,1,left_place_number,the place come from
+7E0107,u8,1,left_x,map tile column where that place was left
+7E0108,u8,1,left_y,map tile row where that place was left
+7E0109,u8,1,left_facing,the way to face on going back there
+7E020C,u8,1,text_number,the text the text program writes
+7E020D,u24,1,text_list_pointer,the list of texts the text is in
+7E020F,u8,1,text_list_bank,the bank of that list
+7E0210,u24,1,text_letters_pointer,where the drawn letters go
+7E0212,u8,1,text_letters_pointer_bank,the bank they go to
+7E0213,u8,1,text_letters_per_call,how many letters the text program draws in one turn
+7E0214,u8,1,text_manner,"how the text program draws its letters: lines in the low half, bit 7 no margin; 0 for the dialogue window"
+7E0215,u8,1,text_stop,"why the text program stopped: 0 the end of the text, 5 the end of a line, 16 more to come"
+7E0216,u8,1,text_pause_length,how long the text asks to stand
+7E0217,u8,1,text_letters_in_line,"letters, in the US version tiles, drawn in this line so far"
+7E02AE,u8,1,world_song,the song that plays on the world map
+7E0300,u16,1,unpack_source,where the packed data to unpack lies
+7E0302,u8,1,unpack_source_bank,bank of the packed data to unpack
+7E0303,u16,1,unpack_target,"where unpacked data goes, low word"
+7E0305,u8,1,unpack_target_bank,"where unpacked data goes, bank"
+7E0306,u16,1,unpacked_size,bytes that the last unpacking gave
+7E0350,u24,1,window_shape_work_50,parameters of the window shapes: middle across; which way a wipe goes; where a line table lies
+7E0351,u16,1,window_shape_work_51,"parameters of the window shapes: how far a wipe is, 0 when it is over"
+7E0352,u16,1,window_shape_work_52,"parameters of the window shapes: line of the middle; where the line tables lie, or their bank"
+7E0354,u16,1,window_shape_work_54,parameters of the window shapes: radius; bank of the line tables
+7E0356,u16,1,round_window_table,the round window: where its line table lies
+7E0358,u8,1,round_window_bank,the round window: the bank of its line table
+7E0384,u16,1,scene_number,"which scene is shown, and flags for how"
+7E0386,u16,1,scene_random,the scene program's last random number
+7E0388,u16,1,scene_without_sound,set while the scene runs without sound
+7E0389,u8,1,scene_music_started,the music the scenes have started last
+7E038A,u8,1,scene_music,the music to go on with after the scene
+7E038C,u8,1,line_table_channels,the channels that feed line tables to the screen
+7E038D,u8,1,screen_brightness,how bright the scene's screen is
+7E0390,u16,1,scene_can_pause,set while the start button may stop the scene
+7E0392,u16,1,scene_paused,set while the start button holds the scene
+7E0394,u16,1,pause_button_down,set until the start button is let go
+7E0396,u8,1,reset_by_buttons_off,set while the four buttons do not start the game over
+7E0407,u8,1,play_time_stopped,not 0: the playing time stands still
+7E0500,u8,4,blank_interrupt_jump,"a long jump to the vertical blank's handler, or a return"
+7E0504,u8,4,line_interrupt_jump,"a long jump to the line interrupt's handler, or a return"
+7E0700,u8,512,sprite_table,the sprites sent to the picture unit: x y tile and marks of 128
+7E0900,u8,32,sprite_high_table,the sprites' high x bit and size: two bits each
+7E0920,u16,16,frame_tasks,the tasks that run each frame
+7E0940,u16,8,vblank_tasks,the tasks that run in each vertical blank
+7E0950,u16,16,frame_tasks_running,the copy of the frame tasks that is gone through
+7E1C48,u8,15,party_equipment,"five bytes for each member: the weapon first, in the form of the item menu's list"
+7E1E00,u8,1,sound_command,the order to the sound program
+7E1E01,u8,1,sound_value_1,the order's first number
+7E1E02,u8,1,sound_value_2,the order's second number
+7E1E03,u8,1,sound_value_3,the order's third number
+7E2000,u8,512,screen_palettes,the colours as they should be; fades and flashes work from them
+7E2200,u8,512,shown_palettes,the colours as effects change them: sent every frame
+7E2400,u8,256,bag_items,"the bag: the item in each place, 0 for none"
+7E2500,u8,256,bag_counts,the bag: how many of it
+7E2600,u8,560,member_records,"the seven characters' records, 80 bytes each"
+7E2837,u8,37,techs_known,"techniques learnt: a byte for each character, pair and triple, bit 7 the first"
+7E2980,u8,9,party_members,"the characters of the party: leader, second and third, then those who wait; bit 7: nobody"
+7E2989,u8,1,battle_setup_flags,how the field wants the battle: bit 2 leaves the party's squares free
+7E2990,u8,3,game_settings,"the player's settings in three bytes: battle speed in the low three bits, window kind, cursor memory"
+7E29AE,u8,1,song_playing,the song that plays
+7E29AF,u8,1,members_joined,"a bit for each character who has joined, bit 7 the first"
+7E29B0,u8,15,battle_party_places,place and direction of each member as the field gives them: 5 bytes each
+7E29BF,u8,96,battle_enemy_records,the enemies of the battle as the field gives them: 12 bytes each
+7E2A1F,u8,1,battle_options,"how the field wants the battle: bit 7 the party stays apart, bit 6 the music plays on after it, bit 5 it may be lost"
+7E2A23,u8,512,battle_square_walls,bit 7 marks squares of the battle field that cannot be used: two layers of 256
+7E2C53,u24,1,party_money,"the party's money, at most 9999999"
+7E5E2F,u8,1,fighter_marks,in a fighter's record: bit 0 is few hit points
+7E5E30,u16,1,fighter_hp,in a fighter's record: hit points; the records are 128 bytes apart
+7E5E32,u16,1,fighter_max_hp,in a fighter's record: most hit points
+7E5E34,u16,1,fighter_mp,in a fighter's record: magic points
+7E5E4A,u8,1,fighter_down_state,"in a fighter's record, first state byte: bit 7 is down"
+7E5E4B,u8,1,fighter_ailments,"in a fighter's record, second state byte: asleep, confused, locked, slow, poisoned, stopped"
+7E5EB4,u16,1,second_member_mp,magic points of the second member
+7E5ED7,u8,1,second_member_accessory,accessory of the second member
+7E5F34,u16,1,third_member_mp,magic points of the third member
+7E5F57,u8,1,third_member_accessory,accessory of the third member
+7E93EE,u8,21,member_menu_entries,"each member's order, 7 bytes: whether open or given, kind, command, target, free, partners, tech or item"
+7E9604,u8,5,search_area_figures,"figures of the area the display is to search: side, places, size"
+7E96F1,u32,1,battle_frames,"the battle's clock, a frame at a time"
+7E9829,u8,8,enemy_stands_watching,not 0: the enemy has stopped near the fighter it watches
+7E9873,u8,2,found_fighter,the fighter that was found
+7E99C0,u8,12,area_fighters_found,"the fighters who can be targets, or were found in an area, ended by $FF"
+7E99CC,u8,1,search_area_shape,the shape of the area the display is to search
+7E99CD,u16,1,escape_effort,not 0: the party got away
+7E99D4,u8,4,command_queue,"members whose orders wait to be carried out, or $FF"
+7E99D8,u8,1,command_queue_length,how many members wait in that queue
+7E99DD,u8,3,gauge_wait_shown,the wait of each member as the time gauge shows it
+7E99E0,u8,1,battle_waits,not 0: the enemies stand still while the player chooses
+7E9F22,u8,3,gauge_length_shown,the whole wait of each member the time gauge is drawn against
+7E9F34,u8,1,enemy_life_shown,a member's accessory lets the menu show the enemies' life
+7EA0D1,u8,3,member_techs_locked,1 for a member who cannot use techniques
+7EAE91,u8,1,action_actor,the battler who acts
+7EAE92,u8,1,action_kind,0 nothing; 1 attack; 2 tech; 3 item
+7EAE95,u16,1,action_main_target,bit of the battler aimed at first
+7EAE97,u8,2,action_partners,the battlers who act along or $FF
+7EAE99,u16,1,action_all_targets,bits of all battlers aimed at
+7F0000,u8,512,story_progress,"what has happened so far, a bit each; the first byte is how far the story has come; also what places in the second bank are counted from"
+7F01EC,u8,1,battle_result,how the battle ended
+7F01ED,u8,1,battle_song_off,not 0: battles keep the place's song
+7E0000,u8,1,by_address,"the beginning of a bank, for an index that holds a whole address"
+300000,u8,1,saved_game,"a saved game in the cartridge's RAM; the index holds where it begins"

@@ -1,0 +1,11 @@
+us,jp,why
+C28292-C282B1,C28292-C282B1,"the step tables' addresses, by screen"
+C285D0-C285D5,C285CC-C285D1,"the play-time limits: frames, seconds, minutes, hours"
+C2FE0C-C2FFFF,C2FEEB-C2FFFF,"the end of the bank as older builds left it: copies of C2:FDA0-FE09 and of C2:E9xx-FE09 code at other places, cut into one another; nothing names it"
+FFFC57-FFFFFF,FFF48B-FFFFFF,"the end of the bank as older builds left it: copies of FF:F548-FC56 at other places, cut into one another; nothing names it"
+C2808F-C28095,C2808F-C28095,the screen to open by the caller's number: read by C2:8079
+C2A4AB-C2A4AE,C2A46F-C2A472,bytes read by C2:A481
+C2BB1A-C2BB1E,C2BB27-C2BB2B,bytes read by C2:BB11
+C2C548-C2C54E,C2C61A-C2C620,a transfer order for C2:8385
+C2CE6E-C2CE85,C2CF07-C2CF1E,12 words read by C2:CDB8 and C2:CE62
+C2BF2F-C2BF34,C2C00D-C2C012,3 words in front of screen $04's step table

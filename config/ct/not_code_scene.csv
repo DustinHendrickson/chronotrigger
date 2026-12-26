@@ -1,0 +1,51 @@
+us,jp,why
+C30E36-C30EF9,C30E77-C30F3A,text: who made the bike race
+,C30077-C300B7,text
+C30F85-C30F85,C30FC6-C30FC6,the last byte of LDA #$FF00: keeps the wrong width out
+C310C0-C3FFFF,C31101-C3FFFF,filler; packed data
+7E3043-7E3062,7E3043-7E3062,the scene table
+7E350A-7E350D,7E350A-7E350D,bytes
+7E355F-7E357A,7E355F-7E357A,line tables of the matrix (7E:357B writes the rows they point at)
+7E3689-7E3690,7E3689-7E3690,four BRA instructions 7E:7A10 puts one of into 7E:3634
+7E3A7D-7E3A91,7E3A7D-7E3A91,number sprites
+7E3D45-7E3D71,7E3D45-7E3D71,HDMA channels and their line tables
+7E3F14-7E3F58,7E3F14-7E3F58,object scripts
+7E3F66-7E416C,7E3F66-7E416C,object scripts and 7E:3F66's table of two
+7E41A6-7E424C,7E41A6-7E424C,object scripts
+7E4319-7E4338,7E4319-7E4338,pad button words
+7E451F-7E45AF,7E451F-7E45AF,line tables of the matrix
+7E4772-7E4787,7E4772-7E4787,race distances
+7E51B1-7E51D0,7E51B1-7E51D0,sprite table
+7E528B-7E53BA,7E528B-7E53BA,sprites of the race
+7E552A-7E55F8,7E552A-7E55F8,object scripts
+7E5604-7E563F,7E5604-7E563F,object scripts
+7E56FD-7E5769,7E56FD-7E5769,a sprite
+7E58F8-7E5977,7E58F8-7E5977,arc tangent table
+7E5B05-7E5B98,7E5B05-7E5B8C,object scripts
+7E5D5D-7E5D70,7E5D26-7E5D39,sprite pointers and offsets
+7E603F-7E6211,7E6008-7E61A1,sprites
+7E633D-7E63D4,7E62CD-7E6364,object scripts
+7E6640-7E66AF,7E65D0-7E663F,sprites and the text of the bad ending
+7E685E-7E69AE,7E67EE-7E693E,HDMA channels; line tables and object scripts
+7E6CAC-7E6E41,7E6C3C-7E6DD1,names of the staff
+7E7157-7E7192,7E70E7-7E7122,object scripts
+7E71A5-7E7285,7E7135-7E7215,object scripts
+7E729C-7E72FE,7E722C-7E728E,a table of four scripts and the scripts
+7E7354-7E737D,7E72E4-7E730D,HDMA channels and their line tables
+7E7642-7E7648,7E75D2-7E75D8,bytes
+7E771D-7E7720,7E76AD-7E76B0,bytes
+7E7B9C-7E7BF1,7E7B2C-7E7B81,HDMA channels and their line tables
+7E7C30-7E7ED0,7E7BC0-7E7E60,line tables; object scripts and a list of frame tasks
+7E7EDC-7E7EE7,7E7E6C-7E7E77,a list of frame tasks
+7E80E1-7E81C3,7E8071-7E8153,sprites
+7E82B0-7E82D0,7E8240-7E8260,a sprite
+7E838B-7E8537,7E831B-7E84C7,sprites and their order
+7E88B9-7E891A,7E8849-7E88AA,sprites
+7E8FEA-7E907F,7E8F7A-7E900F,HDMA channels and their line tables
+7E90CF-7E96FA,7E905F-7E968A,object scripts
+7E970F-7E9896,7E969F-7E9826,object scripts
+7E9C4E-7E9C57,7E9BDE-7E9BE7,pointers
+7E9D25-7E9D44,7E9CB5-7E9CD4,table of the flyer's pictures
+7E9E7A-7E9E7A,7E9E0A-7E9E0A,a space: what 7E:8F6F fills the names' map with
+7EA00C-7EA03C,7E9F9C-7E9FCC,line tables
+7EA099-7EB57E,7EA029-7EB496,sprites; the staff roll and other data to the end of the program; the end from 7E:B574 is written over with the made copy loop

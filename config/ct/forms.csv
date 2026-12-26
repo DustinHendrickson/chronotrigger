@@ -1,0 +1,4 @@
+# Routines that act another way at another width though none of their own instructions takes a register of it: a PLP cuts the
+# index registers for the callers with 8-bit ones only. m, x: the other width.
+us,jp,m,x,why
+C2EA27,C2EB59,1,0,X comes back whole

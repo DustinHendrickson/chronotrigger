@@ -1,0 +1,280 @@
+us,type,count,name,meaning
+7E0000,u16,1,world_argument_1,"for the moment: what a routine is given first: tile column, character, layer of the map, or signs being gathered; slot +0: the object's routine, 0 for a free slot; sprite record +0: the one before"
+7E0001,u16,1,world_argument_2,"for the moment: what a routine is given second: tile row, pixels to scroll, or number of a picture"
+7E0002,u8,1,world_object_state,"slot +2: the object's state, which picks its handler; sprite record +2: the next one; for the moment also the lower edge of a box or a distance"
+7E0003,u16,1,world_object_frames,slot +3: frames since the state began; for the moment also numbers for the test before landing
+7E0004,u16,1,world_sprite_x_or_work_word,"record +4 of the sprite list: the sprite's x; for the moment also a small tile, a place in a stored map, a distance or two ends of a box"
+7E0005,u8,1,world_try_x,"for the moment: tile column of the walker whose way is tried; slot +5: where a script goes on after a call (16 bits), or the step of a colour fade"
+7E0006,u8,1,world_try_y,"for the moment: tile row of the walker whose way is tried, the answer of the test before landing, a direction; sprite record +6: the sprite's y (16 bits)"
+7E0007,u16,1,world_object_script,slot +7: where the object's script goes on; for the moment also the tile a try has to reach
+7E0008,u16,1,world_look_x,"for the moment: x of the place looked at, in pixels, then in tiles; also a distance, an angle or a colour; sprite record +8: how the sprite looks"
+7E0009,u8,1,world_object_script_bank,slot +9: bank of the object's script; for the moment also the party's tile column
+7E000A,u16,1,world_look_y_or_script_wait,"for the moment: y of the place looked at, in pixels, then in tiles. Slot +10: frames the script still waits"
+7E000B,u16,1,world_object_animation,slot +11: where the object's animation goes on; for the moment also the party's tile row
+7E000C,u16,1,world_other_x,"for the moment: x of the second place of a comparison; also steps left to scroll, and x while a picture is laid out"
+7E000D,u8,1,world_object_animation_bank,slot +13: bank of the object's animation
+7E000E,u16,1,world_other_y_or_animation_wait,"for the moment: y of the second place of a comparison, or which ways are blocked. Slot +14: frames the animation still waits"
+7E000F,u8,1,world_object_look,slot +15: attributes of the object's sprites: priority and palette
+7E0010,u16,1,world_object_tiles,slot +16: what is added to the tile numbers of the object's sprites; for the moment also the address of a map or a box
+7E0011,u8,1,world_object_tiles_high,slot +17: high byte of what is added to the sprites' tile numbers
+7E0012,u16,1,world_object_x_fraction,slot +18: fraction of the object's x; for the moment also the bank of a map or a box
+7E0013,u16,1,world_tile_kinds_pointer,"for the moment: address of the tiles' properties, or of the second box of a comparison"
+7E0014,u16,1,world_object_x,"slot +20: the object's x on the map, in pixels"
+7E0015,u8,1,world_tile_kinds_bank,"for the moment: bank of the tiles' properties, or of the second box of a comparison"
+7E0016,u16,1,world_object_y_fraction,slot +22: fraction of the object's y; for the moment also the places on the trail left to try
+7E0017,u8,1,world_step_high,for the moment: high byte of the tilt's step from line to line
+7E0018,u16,1,world_object_y,"slot +24: the object's y on the map, in pixels"
+7E0019,u16,1,world_trail_try,"for the moment: tiles left to build of a strip, or the address of the colour being faded; also a try on the trail"
+7E001A,u16,1,world_object_x_speed_fraction,slot +26: fraction of the object's speed across
+7E001B,u8,1,world_work_1b,slot +27: high byte of the speed's fraction across; for the moment also the bank of a colour being faded or an answer kept
+7E001C,u16,1,world_object_x_speed,"slot +28: the object's speed across, in pixels a frame; on its own: the copy of the screen's brightness"
+7E001D,u8,1,world_screen_blank,bit 7 keeps the screen dark; joined with the brightness each frame
+7E001E,u16,1,world_object_y_speed_fraction,slot +30: fraction of the object's speed down; the byte is also the screen mode for the register
+7E001F,u8,1,world_mosaic,copy of the register for the blocks of the mosaic
+7E0020,u16,1,world_object_y_speed,"slot +32: the object's speed down, in pixels a frame; also where layer 1 is scrolled to across, for the screen"
+7E0021,u8,1,world_layer_1_x_high,high byte of where layer 1 is scrolled to across
+7E0022,u8,2,world_object_tiles_above,"slot +34: properties of the two tiles above the object's place, left and right; on its own: the copy of layer 2's scroll across; slot: an effect's first own bytes"
+7E0023,u8,1,world_layer_2_x_high,high byte of where layer 2 is scrolled to across
+7E0024,u8,2,world_object_member_or_tiles,"slot +36: which follower or which Dactyl the object is; for who looks tiles up, properties of the two tiles at its place; on its own: the copy of layer 3's scroll across; slot: an effect's own bytes"
+7E0025,u8,1,world_layer_3_x_high,high byte of where layer 3 is scrolled to across
+7E0026,u8,1,world_object_foot_or_limit,"slot +38: which foot a walker starts with; for the Epoch, frames that rising or sinking takes; also where layer 1 is scrolled to down, for the screen"
+7E0027,u8,1,world_object_old_way,slot +39: the way the object looked before; also the high byte of where layer 1 is scrolled to down
+7E0028,u8,1,world_object_way,"slot +40: the way the object looks: 0 up, 1 down, 2 left, 3 right, bit 7 walking; also where layer 2 is scrolled to down, for the screen"
+7E0029,u8,1,world_object_plan,slot +41: what a follower means to do; also the high byte of where layer 2 is scrolled to down
+7E002A,u16,1,world_object_target_x,"slot +42: x the object goes to; also where layer 3 is scrolled to down, for the screen"
+7E002B,u8,1,world_layer_3_y_high,high byte of where layer 3 is scrolled to down
+7E002C,u16,1,world_object_target_y,"slot +44: y the object goes to; also the first number of the turning matrix, for the screen"
+7E002D,u8,1,world_matrix_a_high,high byte of the copy of the mode 7 matrix number A
+7E002E,u16,1,world_object_x_distance_or_tiles,"slot +46: a follower's way left across; for a craft, properties of the two tiles below its place; also the second number of the turning matrix, for the screen"
+7E002F,u8,1,world_matrix_b_high,"high byte of the turning matrix, second number"
+7E0030,u16,1,world_object_y_distance,"slot +48: a follower's way left down; also the third number of the turning matrix, for the screen"
+7E0031,u8,1,world_matrix_c_high,"high byte of the turning matrix, third number"
+7E0032,u16,1,world_matrix_d_or_command_state,"copy of the mode 7 matrix number D; slot +50: what the script command that runs keeps, 0 when it starts"
+7E0033,u8,1,world_matrix_d_high,"high byte of the turning matrix, fourth number; also slot +51"
+7E0034,u16,1,world_middle_x_or_object_goal,"copy of the mode 7 middle point's column; slot +52: the x or y a script command moves to, or the frames for each step of a colour fade"
+7E0035,u16,1,world_object_new_colours,"slot +53: address of the colours to fade to, while the fade is being started; also the high byte of the middle of turning across"
+7E0036,u16,1,world_middle_y,copy of the mode 7 middle point's row
+7E0037,u8,1,world_object_new_colours_bank,slot +55: bank of the colours to fade to; also the high byte of the middle of turning down
+7E0038,u8,1,world_window_layers_1_2,copy of the register that says how layers 1 and 2 take the windows
+7E0039,u8,1,world_window_layers_3_4,copy of the register that says how layers 3 and 4 take the windows
+7E003A,u8,1,world_window_sprites_colour,copy of the register that says how sprites and the colour maths take the windows
+7E003B,u8,1,world_window_1_left,left edge of the first window
+7E003C,u8,1,world_window_1_right,right edge of the first window
+7E003D,u8,1,world_window_2_left,left edge of the second window
+7E003E,u8,1,world_window_2_right,right edge of the second window
+7E003F,u8,1,world_window_logic_layers,how the two windows are joined for the layers
+7E0040,u8,1,world_window_logic_sprites,how the two windows are joined for the sprites and the colour maths
+7E0041,u8,1,world_main_screen,which layers the main screen shows
+7E0042,u8,1,world_sub_screen,which layers the second screen shows
+7E0043,u8,1,world_window_main,copy of the register that says which layers windows cut on the main screen
+7E0044,u8,1,world_window_sub,copy of the register that says which layers windows cut on the sub screen
+7E0045,u8,1,world_colour_maths_where,copy of the register that says where on the screen and with what colours are added
+7E0046,u8,1,world_colour_maths_layers,"copy of the register that says which layers take part in the colour maths, and how"
+7E0047,u8,1,world_fixed_blue,blue of the fixed colour; red and green follow
+7E0048,u8,1,world_fixed_red,red of the colour that is added everywhere
+7E0049,u8,1,world_fixed_green,green of the colour that is added everywhere
+7E004A,u8,1,world_line_channels,"the channels that write to the picture line by line, a bit each"
+7E004B,u8,1,world_frame_count,goes up at every vertical blank
+7E004C,u8,1,world_picture_flags,"what the next vertical blank is to do; bit 0: a picture is ready, bit 1: the colours changed"
+7E004D,u16,1,world_sprites_used,how many of the 128 hardware sprites this frame has used
+7E004E,u16,1,world_current_object,slot of the object that is running
+7E0050,u16,1,world_object_routine,address of the routine of the object that is running
+7E0052,u24,1,world_picture_step,where the picture script of the running object is read
+7E0055,u24,1,world_picture,"address of the picture to show or to lay out: how many sprites, then four bytes for each"
+7E0058,u24,1,world_script,where the script of the running object is read
+7E005B,u24,1,world_script_routine,address of the routine a script asks for; its bank counts only for one in another bank
+7E005E,u8,1,world_transfers_being_listed,not 0 while the list of transfers to video memory is written
+7E005F,u8,1,world_transfers_end,where the next entry of the list of transfers goes
+7E0060,u8,128,world_transfers,"list of transfers to video memory, 8 bytes each: source with bank, target, length, step"
+7E00E0,u24,1,world_strip_pointer,where the next strip of the map is built before it is sent
+7E00E2,u8,1,world_strip_pointer_bank,bank of the same
+7E00E3,u16,2,world_layer_columns,"the small tile column at the picture's left edge, for layers 1 and 2"
+7E00E5,u16,1,world_layer2_column,tile column of layer 2 at the screen's left edge
+7E00E7,u16,2,world_layer_rows,"the small tile row at the picture's top edge, for layers 1 and 2"
+7E00E9,u16,1,world_layer2_row,tile row of layer 2 at the screen's top
+7E00EB,u8,1,world_region,"the region of the world the party is in, for the music; 255 none yet"
+7E00ED,u24,1,world_record,address of the record that says what the world is made of
+7E00F6,u16,1,world_pad_new,buttons pressed since the frame before
+7E00F8,u16,1,world_pad,"buttons held, as the world map reads them"
+7E0102,u8,1,party_tile_x,"tile column of the party, also where it will come out"
+7E0103,u8,1,party_tile_y,"tile row of the party, also where it will come out"
+7E0104,u8,1,party_way,"the way the party looks, in the low two bits"
+7E01BE,u16,1,world_line_list_last,no place of its own: added to a list's place it gives the last of its 224 words
+7E0230,u8,1,text_reads_from,"where the reader is: 0 the text, 1 a common word, 2 digits, 3 finished digits"
+7E0231,u24,1,text_pointer,where the text goes on
+7E0234,u8,1,text_pixel_x,"where in the line the next letter goes, in pixels"
+7E0235,u16,1,text_letter,the letter to draw
+7E0237,u24,1,text_word_pointer,where the common word or the digits go on
+7E0239,u8,1,text_word_bank,bank of the common word or the digits
+7E023A,u8,1,text_word_left,letters left in the word or the number
+7E023B,u8,1,text_word_code,the code the word was asked for with
+7E023D,u24,1,text_inserts,where the next number to put in lies
+7E0240,u8,8,text_digits,the digits of a number as they are drawn
+7E0260,u8,8,text_digits_made,the digits as they come out of the division
+7E0261,u8,1,text_letter_row_high,high byte of a letter's row while it is drawn; else the second digit made
+7E0262,u8,1,text_letter_low,"low byte of the letter's number, whose lowest bit picks a half of the font's right part"
+7E0263,u16,1,text_dots_over,dots of a row that were shifted into the next tile
+7E0265,u16,1,text_digit_found,the digit a division of a number with up to four digits gives
+7E0268,u16,1,text_insert_value,the number to put in
+7E026A,u16,1,text_insert_value_high,third byte of the number to put in; also counts the hexadecimal digits
+7E026B,u16,1,text_long_digit_found,the digit a division of a longer number gives
+7E026C,u24,1,text_long_step,"the power of ten, shifted, that a longer number is compared with; for the moment also eight times a letter's number"
+7E026E,u16,1,text_tile_index,"the column of tiles a letter goes to, times 2"
+7E0273,u24,1,text_draw_place,where the next row of a letter is drawn
+7E0276,u24,1,text_font_wide_part,the letter's left eight dots in the font
+7E0279,u24,1,text_font_narrow_part,"the letter's right four dots in the font, two letters to a byte"
+7E027C,u8,1,world_main_state,state of the world map's main loop
+7E027D,u8,1,world_spare_state,set to 0 when a world is loaded; no reader found in the routines beside it
+7E027E,u8,1,world_travel_by,"who has the pad: 0 on foot, 2 the Epoch, 3 the Dactyls, 4 getting on, 5 getting off"
+7E027F,u8,1,world_travel_by_before,the same a frame ago
+7E0280,u8,1,world_guidance,"who leads the party: 0 the pad, 1 a script"
+7E0281,u8,1,world_guidance_before,the same a frame ago
+7E0282,u8,1,world_place_signs,"bit 0: look for exits and events, bit 1: on a marked place"
+7E0283,u16,6,world_walker_places,"x and y of the leader, who stands for the party, and of the two followers"
+7E028F,u8,1,world_craft_kind,"the craft got on or off: 2 the Epoch, 3 the Dactyls"
+7E0290,u16,1,world_epoch_x,x of the Epoch
+7E0292,u16,1,world_epoch_y,y of the Epoch
+7E0294,u8,1,world_epoch_status,"bits 0 and 1 how many aboard, 2 visit asked for, 3 place below, 4 in time, 5 can fly, 6 under way, 7 there at all"
+7E029A,u16,1,world_dactyl_x,x of the leader's Dactyl
+7E029C,u16,1,world_dactyl_y,y of the leader's Dactyl
+7E029E,u8,1,world_dactyl_status,"bits 0 and 1 how many are up, 5 coming down, 6 under way, 7 the party has them"
+7E029F,u16,1,world_of_epoch,number of the world the Epoch is in
+7E02A1,u8,1,text_numbers_in_hex,not 0: numbers in texts are shown in base 16
+7E02A2,u16,1,world_air_place_x,x of the place that is visited from the air
+7E02A4,u16,1,world_air_place_y,y of the place that is visited from the air
+7E02A6,u16,1,world_first_wing_x,x of the first follower's Dactyl
+7E02A8,u16,1,world_first_wing_y,y of the first follower's Dactyl
+7E02AA,u16,1,world_second_wing_x,x of the second follower's Dactyl
+7E02AC,u16,1,world_second_wing_y,y of the second follower's Dactyl
+7E02AF,u16,1,world_chosen_time,"where the Epoch goes: a map number, 0 nothing chosen yet, negative stay"
+7E02B1,u8,3,world_idle_frames,how long the leader and the two followers have stood
+7E04FC,u16,1,world_return_number,"the world the party left, kept a second time"
+7E04FE,u8,1,world_return_x,"tile column in the world the party left, kept a second time"
+7E04FF,u8,1,world_return_y,"tile row in the world the party left, kept a second time"
+7E0920,u8,256,world_colours,"copy of the 256 colours, which is sent to colour memory"
+7E0A20,u8,34,world_sprite_colours_era_map,"the sprites' first colours in the copy, as the era's map sets them"
+7E0B20,u8,32,world_colour_fades,"how many objects are fading each line of 16 colours, one word a line"
+7E1B30,u8,1,world_chance_place,where in the table of chance numbers the next one is read
+7E1B31,u8,1,world_chance_spare,set to 0 with the place in the chance numbers; nothing else uses it here
+7E1B32,u16,1,world_exit_found,"entry of the exit underfoot, negative if none"
+7E1B34,u16,1,world_event_found,"entry of the event underfoot, negative if none"
+7E1B36,u16,1,world_mark_found,"entry of the third kind of mark underfoot, negative if none"
+7E1B38,u8,1,world_exit_count,how many exits the world has
+7E1B39,u8,1,world_event_count,how many places of the world start an event
+7E1B3A,u8,1,world_mark_count,how many places of the third kind the world has
+7E1B3B,u16,3,world_walker_scripts,"the scripts a world script has given the leader and the followers, 0 none yet"
+7E1B41,u16,1,world_last_character_script,"the script a world script has given the last of the characters, in the party or not"
+7E1B43,u8,1,world_event_over,the event's script is over and the pad leads again
+7E1B44,u8,1,world_found_signs,"what is underfoot: bit 0 an exit, 1 a mark, 2 an event"
+7E1B45,u16,1,world_event_script,address of the event's script
+7E1B46,u8,1,world_event_script_high,high byte of the event's script
+7E1B47,u8,1,world_mark_value,the byte the third kind of mark underfoot holds
+7E1B48,u8,1,world_era_map_closing,not 0: the era's map is being closed and its marks end
+7E1B58,u8,1,world_place_name,"number of the place's name to show, 0 none"
+7E1B59,u8,1,world_place_name_again,the name is to be drawn anew
+7E1B5A,u8,1,world_trail_at,"where the trail goes on, times 2"
+7E1B5B,u16,16,world_trail_x,x of the last sixteen tiles the leader stood on
+7E1B7B,u16,16,world_trail_y,y of the last sixteen tiles the leader stood on
+7E1B9B,u8,11,world_region_songs,the song of each region of the world
+7E1BA3,u8,3,world_party_kept,"the party's three members, kept for a while"
+7E1BA6,u8,1,world_story_point,"how far the story has come, copied when the world map starts"
+7E1BA7,u8,16,world_event_flags,copy of the event flags that the world's scripts look at
+7E1BA9,u8,1,world_story_number_bits,copy of a story byte whose bits 2 to 5 are a number scripts ask for
+7E1BAD,u8,1,world_era_name_known,copy of a story byte; bit 0: the second world's name is known
+7E1BB7,u8,1,epoch_dial_era,the era the dial's needle rests on
+7E1BB8,u8,6,epoch_needle_corners,"the needle's three corners, a byte across and a byte down each"
+7E1BC4,u16,3,epoch_needle_side_runs,for each side of the needle: not 0 while the line drawn meets it
+7E1BCA,u16,3,epoch_needle_side_step,"for each side: its step across from line to line, 8.8 bits"
+7E1BD0,u16,3,epoch_needle_side_top,"for each side: its first line, in the high byte"
+7E1BD6,u16,3,epoch_needle_side_bottom,"for each side: its last line, in the high byte"
+7E1BDC,u16,3,epoch_needle_side_across,"for each side: where it is across, 8.8 bits"
+7E1BE2,u16,3,epoch_needle_side_lines,for each side: lines left
+7E1BE8,u8,1,world_sound_order,what the sound program is asked to do
+7E1BE9,u8,1,world_sound_order_song,the song or sound of the order
+7E1BEA,u8,1,world_sound_order_volume,the volume of the order
+7E1BEB,u8,1,world_sound_order_balance,the balance between left and right of the order
+7E1BEC,u8,1,world_sound_waiting,"1 a sound order waits, 255 it is just being handed over, 0 none"
+7E1BED,u8,1,world_sound_order_rank,"how important the order is, against the one still waiting"
+7E1BEE,u8,1,world_sound_waiting_rank,how important the waiting sound order is
+7E1BEF,u8,1,world_epoch_is_up,the Epoch is up in the air
+7E1BF0,u8,1,world_dactyl_is_up,the leader's Dactyl is up in the air
+7E1BF1,u16,1,world_moved_x,"pixels the party moved across this frame, for effects that go along"
+7E1BF3,u16,1,world_moved_y,"pixels the party moved down this frame, for effects that go along"
+7E1BF5,u16,1,world_line_lists_shown,"which of two lists the picture is made from: bit 0 the needle or the tilted ground, another for the ripple"
+7E1BF6,u8,1,world_screen_fades,"which way the screen is fading: a bit for dark, a bit for light"
+7E1BF7,u8,1,world_step_flag,set to 0 at every step; no reader found
+7E7E00,u8,896,world_exits,"the world's exits, 7 bytes each: place with bit 7 while there, then the map and the place there"
+7E7E02,u8,1,world_exit_names,in an exit's record: number of the place's name
+7E8180,u8,384,world_marks,"the world's places of the third kind, 3 bytes each: place with bit 7 while there, what it is for"
+7E8183,u8,1,world_mark_values,in the third kind of mark's record: the byte it holds
+7E8300,u8,384,world_events,"the world's events, 3 bytes each: place with bit 7 while there, number of the script"
+7E8302,u8,1,world_event_numbers,in an event place's record: number of the script
+7E8480,u16,192,world_event_scripts,addresses of the scripts that exits and events start
+7E8481,u8,1,world_event_scripts_high,high byte in the list of the events' scripts
+7E8600,u8,29,world_place_name_picture,animation and sprites of the place's name
+7E8621,u8,1024,world_place_name_letters,the drawn letters of the place's name
+7E8A21,u16,1,world_lines_upper_1,list that channel 1 writes from in the upper 112 lines; the words of the other channels follow
+7E8A23,u16,1,world_lines_lower_1,list that channel 1 writes from in the lower 112 lines
+7E8A25,u16,1,world_lines_upper_2,list that channel 2 writes from in the upper 112 lines
+7E8A27,u16,1,world_lines_lower_2,list that channel 2 writes from in the lower 112 lines
+7E8A29,u16,1,world_lines_upper_3,list that channel 3 writes from in the upper 112 lines
+7E8A2B,u16,1,world_lines_lower_3,list that channel 3 writes from in the lower 112 lines
+7E8A2D,u16,1,world_lines_upper_4,list that channel 4 writes from in the upper 112 lines
+7E8A2F,u16,1,world_lines_lower_4,list that channel 4 writes from in the lower 112 lines
+7E8A31,u16,1,world_lines_upper_5,list that channel 5 writes from in the upper 112 lines
+7E8A33,u16,1,world_lines_lower_5,list that channel 5 writes from in the lower 112 lines
+7E8A35,u8,1,world_channel_1_upper_lines,channel 1's table: how many lines the first list is for
+7E8A36,u8,13,world_line_table_1,first table read line by line that the words go into
+7E8A38,u8,1,world_channel_1_lower_lines,channel 1's table: how many lines the second list is for
+7E8A3B,u8,1,world_channel_1_end,"channel 1's table: 0, the end"
+7E8A42,u8,1,world_channel_2_upper_lines,channel 2's table: how many lines the first list is for
+7E8A43,u8,13,world_line_table_2,second table read line by line that the words go into
+7E8A45,u8,1,world_channel_2_lower_lines,channel 2's table: how many lines the second list is for
+7E8A48,u8,1,world_channel_2_end,"channel 2's table: 0, the end"
+7E8A4F,u8,1,world_channel_3_upper_lines,channel 3's table: how many lines the first list is for
+7E8A50,u8,13,world_line_table_3,third table read line by line that the words go into
+7E8A52,u8,1,world_channel_3_lower_lines,channel 3's table: how many lines the second list is for
+7E8A55,u8,1,world_channel_3_end,"channel 3's table: 0, the end"
+7E8A5C,u8,1,world_channel_4_upper_lines,channel 4's table: how many lines the first list is for
+7E8A5D,u8,13,world_line_table_4,fourth table read line by line that the words go into
+7E8A5F,u8,1,world_channel_4_lower_lines,channel 4's table: how many lines the second list is for
+7E8A62,u8,1,world_channel_4_end,"channel 4's table: 0, the end"
+7E8A69,u8,1,world_channel_5_upper_lines,channel 5's table: how many lines the first list is for
+7E8A6A,u8,13,world_line_table_5,fifth table read line by line that the words go into
+7E8A6C,u8,1,world_channel_5_lower_lines,channel 5's table: how many lines the second list is for
+7E8A6F,u8,1,world_channel_5_end,"channel 5's table: 0, the end"
+7E8B56,u8,672,world_line_list_1a,"what channel 1 writes line by line, first list; the light's list goes on through both"
+7E8B57,u8,1,world_line_list_1a_right,in a list of window edges: the right edge
+7E8D26,u8,224,world_light_list_dark,the part of the light's list without light
+7E8DF6,u8,672,world_line_list_1b,"what channel 1 writes line by line, second list"
+7E9176,u8,1344,world_line_lists_2,"what channel 2 writes line by line, two lists of 672 bytes each"
+7E91E6,u8,112,world_ground_light_lower,the light's list for the lower half of the screen
+7E9796,u8,1344,world_line_lists_3,"what channel 3 writes line by line, two lists of 672 bytes each"
+7E9DB6,u8,1344,world_line_lists_4,"what channel 4 writes line by line, two lists of 672 bytes each"
+7EA3D6,u8,1344,world_line_lists_5,"what channel 5 writes line by line, two lists of 672 bytes each"
+7EA916,u16,1,world_wave_list,where layer 3's wave list lies
+7EA918,u8,1,world_wave_lines_1,table for layer 3's wave: how many lines the first part is for
+7EA919,u8,12,world_line_value_entries,"entries of that table, 3 bytes each: the address goes into four of them"
+7EA91B,u8,1,world_wave_lines_2,table for layer 3's wave: how many lines the second part is for
+7EA91E,u8,1,world_wave_lines_3,table for layer 3's wave: how many lines the third part is for
+7EA921,u8,1,world_wave_lines_4,table for layer 3's wave: how many lines the last part is for
+7EA924,u8,1,world_wave_end,"table for layer 3's wave: 0, the end"
+7EAB25,u8,896,world_tile_colours,the colour each tile of the world stands for in the small picture
+7EF000,u8,1024,era_map_buffer,room in which strips of the era's map are made
+7F0020,u8,32,unpacked_object_tiles_next,the same for the tile next to it
+7F0062,u8,1,world_shared_byte_cleared,set to 0 by a world script and by code that runs in work RAM; what it is for is not seen there
+7F00AA,u8,1,story_flags_world_script_a,story byte whose bit 0 a world script sets
+7F00CC,u8,1,story_flags_epoch_arrival,story flag set when the Epoch without wings goes to one of the worlds
+7F00CD,u8,1,story_byte_epoch_arrival,story byte set to 0 when the Epoch comes out at a fixed place; world scripts set it too
+7F00CE,u8,1,story_byte_world_script_a,story byte a world script writes a number to
+7F00DA,u8,1,story_byte_world_script_b,another story byte a world script writes a number to
+7F00F7,u8,1,story_flags_world_script_ask,story byte whose bit 1 a world script asks for
+7F019A,u8,1,story_flags_world_script_b,story byte whose bit 3 a world script sets
+7F01F4,u8,2,world_stays_closed_flags,event flags; three of them keep the world from coming back after the screen for time travel
+7F01F5,u8,1,story_flags_world_song,story byte; bit 1: the world map starts without its song
+7F0200,u16,1,text_item,the item a text names
+7F0400,u8,9216,world_scripts,"the world's scripts; before they are unpacked, its lists of places"
+7F8D00,u16,4,world_text_colours,"the four colours of the texts, among the world's unpacked colours"
+7F8DA2,u16,1,epoch_dial_colour_209,"one of the dial's unpacked colours, set to white"
+7F9000,u8,256,unpacked_dot_patterns,eight tiles for patterns of dots; also where the small picture of the world begins
+7F9100,u8,64,unpacked_full_tiles,two tiles filled with ones

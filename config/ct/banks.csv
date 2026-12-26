@@ -1,0 +1,23 @@
+# Routines that read through the data bank their caller has set, which differs from call to call: the C gives it as the parameter bank.
+# values: the banks there are, where only some occur.
+us,jp,why,values
+C2EF7E,C2F0B0,reads a text
+C2EFBE,C2F0EC,hands it on to the text codes
+C2F005,C2F133,a text code: reads the text
+C2F011,C2F13F,a text code: reads the text
+C2F022,C2F150,a text code: reads the text
+C2F036,C2F164,a text code: reads the text
+C2F068,C2F196,a text code: reads the text
+C2F071,C2F19F,a text code: reads the text
+C2F08D,C2F1BB,a text code: reads the text
+C2F0A2,C2F1D0,a text code: reads the text
+C2F0B8,C2F1E6,a text code: reads the text
+C2F0C1,C2F1EF,a text code: reads the text
+C2F0D1,C2F1FF,a text code: reads the text
+C2F13F,C2F289,reads the number to be written out
+C301C6,C30207,closes lines of the window table in the bank its caller has set
+C301CA,C3020B,closes lines of the window table in the bank its caller has set
+7E3443,7E3443,stirs what lies at the counters' addresses in the bank its caller has set,00 7E
+C302DD,C3031E,stirs what lies at the counters' addresses in the bank its caller has set,00 7E
+7E37FA,7E37FA,keeps the word at the multiplier's address in the bank its caller has set,00 7E
+CD09CE,CD09CE,sends the colours by the registers' addresses in the bank its caller has set,00 7E

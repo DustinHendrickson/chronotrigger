@@ -1,0 +1,28 @@
+us,jp,why
+C05D37-C05D6D,C05D37-C05D6D,event script bytes copied to RAM by C0:5CEE
+C06EA0-C06EAF,C06EA0-C06EAF,a word table read at C0:6E6A
+C09BF5-C09C36,C09BF5-C09C36,byte tables read at C0:9AF9 to 9B37
+C0F170-C0F18A,C0F170-C0F18A,"left over from an earlier build of the bank's end, cut off"
+C0F1EB-C0F2EF,C0F1EB-C0F2EF,"left over from an earlier build of the bank's end, cut off"
+C0F2F0-C0FEFF,C0F2F0-C0FEFF,filler and byte tables
+C0FF07-C0FF0F,C0FF07-C0FF0F,filler
+C0FF1E-C0FFFF,C0FF1E-C0FFFF,bit masks and the cartridge header
+C17C3D-C17FFF,C17CC2-C17FFF,left over from earlier builds: the tables before it at other addresses
+C1FDD3-C1FFFF,C1FDD3-C1FFFF,left over from earlier builds of the bank's end
+C70010-C70037,C70010-C70037,the sound program's block addresses
+C70AE9-C7FFFF,C70AE9-C7FFFF,songs and sound data and the S-SMP program
+CF0000-CFE2FF,CF0000-CFE2FF,graphics and filler
+CFFE85-CFFFFF,CFFE85-CFFFFF,filler
+FD0000-FDA8A4,FD0000-FDA8A4,packed data and staff text and tables
+FDB957-FDBFFF,FDB957-FDBFFF,tables
+FDD5D4-FDD7AC,FDD5D4-FDD7AC,"left over from an earlier build of the code at FD:D2CD to D5D3, cut off"
+FDD8E3-FDD9FF,FDD8E3-FDD9FF,"left over from an earlier build of the code at FD:D2CD to D5D3, cut off"
+FDDD96-FDDE14,FDDD96-FDDE14,tables
+FDED79-FDED88,FDED79-FDED88,bit masks
+FDF001-FDF122,FDF001-FDF122,curve tables
+FDF181-FDF1C0,FDF181-FDF1C0,a curve table
+FDF290-FDFFE4,FDF290-FDFFE4,tables
+C60000-C6DFFF,C60000-C6DFFF,packed world graphics
+C6EB23-C6EB3A,C6EB23-C6EB3A,a curve table after the word table at C6:EB1B
+C6EE43-C6FFFF,C6EE43-C6FFFF,place names (Japanese) and the world maps' pointer tables
+C1B947-C1B960,C1B947-C1B960,the RAM addresses of the 13 battle timers ($AFB6 and on) read at C1:82C5

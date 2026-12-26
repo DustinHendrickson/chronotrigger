@@ -1,0 +1,47 @@
+us,jp,bytes,of,values,goes,why
+7E3024,7E3024,2,,,,operand of the JSR in the main loop (indirect_scene.csv)
+7E360B,7E360B,2,,,,operand of LDA #: the step of cos
+7E3616,7E3616,2,,8000 8004,,"BRA over EOR #$FFFF, INC or on: the whole instruction"
+7E3623,7E3623,2,,,,operand of LDA #: the step of sin
+7E362B,7E362B,2,,84F4 FEF0,,operand of STA abs;Y: $F484 or $F0FE
+7E3632,7E3632,2,,FEF0 84F4,,operand of STA abs;Y: $F0FE or $F484
+7E3634,7E3634,2,,E8EA EAE8 E8E8 CACA 802C 8036,7E3662/7E3662 7E366C/7E366C,"the whole instruction: X goes on by one (INX NOP or NOP INX), by two (INX INX), back by two (DEX DEX), or a branch to 7E:3662 or 7E:366C"
+7E3637,7E3637,2,,8003 1803 C001,,operand of CPY #: where the line table ends
+7E35FD,7E35FD,2,,,,operand of the JSR (indirect_scene.csv)
+7E3731,7E3731,1,,,,operand of LDA #
+7E3735,7E3735,1,,,,operand of LDA #
+7E373B,7E373B,1,,,,operand of LDA #
+7E373F,7E373F,1,,,,operand of LDA #
+7E4259,7E4259,1,,02 01,,operand of LDA #: 2 or 1
+7E46CE,7E46CE,2,,0020 0060,,operand of CMP #: $2000 or $6000
+7E46E4,7E46E4,2,,0060 0020,,operand of CMP #: $6000 or $2000
+7E4F74,7E4F74,1,,B8 D8,,low byte of LDA #$00B8: $D8 when flag $44 is set
+7E50DA,7E50DA,1,,B8 D8,,low byte of LDA #$00B8: $D8 when flag $44 is set
+7E510D,7E510D,1,,A5 60,rts,"the opcode: LDA dp, or RTS ($60): the routine then does nothing"
+7E5171,7E5171,2,,,,operand of LDA #: a countdown
+7E582E,7E582E,2,,3004 8000,,"the whole instruction: BMI +4, or BRA +0: goes on in any case"
+7E5E44,7E5E0D,2,,,,operand of the JSR (indirect_scene.csv)
+7E5E4A,7E5E13,1,,10 30,,low byte of ADC #$0010: $30
+7E643E,7E63CE,1,,0F 1F,,operand of AND #: $1F
+7E64D6,7E6466,1,,,,operand of LDA #: the column text starts at
+7E64DA,7E646A,1,,,,operand of LDA #: the line text starts at
+7E6525,7E64B5,1,,3E 3F,,operand of LDA #: $3F
+7E6A5F,7E69EF,1,,01 06,,operand of LDA #: 6
+7E6A82,7E6A12,1,,04 08,,operand of LDA #: 8
+7E6AAB,7E6A3B,1,,03 08,,operand of LDA #: 8
+7E6EAC,7E6E3C,2,,,,operand of ADC #: low word of a picture address
+7E6EB4,7E6E44,1,,,,source bank of the block move
+7E6EBA,7E6E4A,2,,,,operand of ADC #: low word of a picture address
+7E6EC3,7E6E53,1,,,,low byte of PEA: the data bank
+7E7035,7E6FC5,2,,,,operand of LDA #: first tile
+7E7442,7E73D2,1,,1B 1C,,low byte of LDA #$001B: $1C
+7E749E,7E742E,2,,,,operand of ADC #
+7E74A7,7E7437,2,,,,operand of ADC #
+7E74B0,7E7440,2,,,,operand of ADC #
+7E74BB,7E744B,2,,,,operand of ADC #
+7E7841,7E77D1,2,,0060 0000,,operand of LDX #: 0
+7E9EE3,7E9E73,1,,90 B0,,"the opcode: BCC, or BCS ($B0)"
+7E9F23,7E9EB3,1,,10 12,,low byte of STA $2110: $2112
+7E9F28,7E9EB8,1,,10 12,,low byte of STA $2110: $2112
+7EA074,7EA004,2,,B0D8 EAEA,,"the whole instruction: BCS 7E:A04E, or nothing (NOP NOP)"
+7EA090,7EA020,2,,A9E0 C9E0,,the whole instruction: LDA #$E0 or CMP #$E0; nothing reaches it

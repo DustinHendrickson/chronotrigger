@@ -1,0 +1,16 @@
+name,address,size,kind,what
+TransferModes,1544,16,words,the routine that takes each kind of transfer block
+TrackCommands,1554,120,words,the routine of each sequence command $C4 to $FF
+TrackCommandLengths,15CC,60,bytes,how many bytes follow each sequence command
+PeekCommands,1608,120,words,what the look-ahead does at each sequence command; 0 steps over it
+SongCommands,1680,32,words,the routine of each command $10 to $1F
+SongChecks,16A0,32,words,what runs before that routine; 0 nothing
+ControlCommands,16C0,64,words,the routine of each command $80 to $8F and $F0 to $FF
+DspShadowRegisters,1700,17,registers,the DSP registers written every timer tick; the last first
+DspShadowSources,1711,17,direct,the direct page byte each is written from
+NoteFrequencies,1D6D,26,bytes,DSP pitch of the twelve semitones and of the next octave's first
+VibratoRanges,1D87,12,bytes,how much higher a pitch is one to twelve semitones up in 1/256; 0 for twice
+EchoFilters,1D93,32,bytes,four echo filters of eight taps
+NoteLengths,1DB3,14,bytes,the fourteen note lengths in ticks
+StoppedTrack,1DC1,1,bytes,a sequence that is only its end
+PulseWave,1DC2,45,bytes,"the pulse wave as a sample: a silent block, then the loop of four; StepPulseWave turns its first 32 samples round one by one"

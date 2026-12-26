@@ -1,0 +1,9 @@
+us,type,count,name,meaning
+JP:7E4E1E,u16,14,item_window_shift_left,Japanese version: shifts of the columns if the item window stands on the left
+JP:7E5E0D,u8,2,dot_tile_routine_jp,written over: the routine that sends one tile dot by dot
+JP:7E5E13,u8,1,dot_tile_step_jp,"written over: the step to the next tile, less 16"
+JP:7E76AD,u8,4,circle_looks_jp,the way a figure looks in each quarter of its circle
+JP:7E9E73,u8,1,roll_field_branch_jp,written over: the branch that lets the staff roll move in one of two fields
+JP:7E9EB3,u8,1,roll_scroll_register_1_jp,"written over: which layer the staff roll scrolls, first byte"
+JP:7E9EB8,u8,1,roll_scroll_register_2_jp,"written over: which layer the staff roll scrolls, second byte"
+JP:7EA7E5,u8,82,shown_list_map_right_jp,the right half of the shown list's tile map

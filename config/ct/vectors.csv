@@ -1,0 +1,4 @@
+# The interrupts jump into work RAM (ram), where the parts of the game write a long jump to their own handler, or a return. goes_us and goes_jp: the handlers written there.
+us,jp,ram,goes_us,goes_jp
+C0FF10,C0FF10,0500,C0EA63 C2015E C2840E C30548 C308B3 C308C9 D1E77C D1F4C0 FDDE15,C0EA63 C2015E C2840E C30589 C308F4 C3090A D1E77C D1F4C0 FDDE15
+C0FF14,C0FF14,0504,C0ECCC C20345 C28472 C30529 D1FE97 FDDE87,C0ECCC C20345 C2846E C3056A D1FE97 FDDE87

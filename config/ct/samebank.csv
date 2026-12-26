@@ -1,0 +1,5 @@
+# Routines that hand back the data bank and the direct page as they got them, by a stack the code alone does not show.
+us,jp,why
+C28000,C28000,the menus: they save both on the way in and restore them when the menu ends
+C28002,C28002,the same
+C28004,C28004,the same

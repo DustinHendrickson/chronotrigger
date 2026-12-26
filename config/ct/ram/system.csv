@@ -1,0 +1,30 @@
+us,type,count,name,meaning
+7E0000,u16,1,scene_over,set when the scene is to end
+7E001F,u16,1,scaler_blocks,the scaler: blocks in a row; the whirl: a turning number of its map
+7E002D,u16,1,scaler_target,the scaler: where the picture goes; the whirl: scroll down
+7E002F,u16,1,scaler_target_next,"the scaler: where the next tile goes; the whirl: where the map's row begins, down"
+7E0031,u16,1,scaler_line_drawn,the scaler: the picture's line that was drawn last
+7E0033,u16,1,scaler_line_sum,"the scaler: how far down the picture it is, with 7 bits of fraction"
+7E0035,u16,1,scaler_blocks_left,the scaler: pairs of blocks still to be drawn in this line
+7E0037,u16,1,scaler_end_before,the scaler: where the picture drawn before this one ended
+7E003B,u8,9,scaler_points,the scaler: eight points that are being taken apart into planes
+7E00F0,u8,16,system_scene_scratch,"scratch words of the scene program: factors, quotients, products"
+7E0309,u16,1,unpack_part_end,the unpacker: where the part being unpacked ends
+7E030B,u8,1,unpack_pieces_left,the unpacker: pieces left in this group
+7E030D,u8,1,unpack_flags,the unpacker: which of the pieces still to come are runs
+7E030F,u16,1,unpack_run_length,"the unpacker: the length of a run, less one"
+7E0315,u16,1,unpack_run_back,"the unpacker: how far back a run lies, then the place in the packed data"
+7E0353,u16,1,corner_side_from_x,the four-cornered window: column where the side being drawn starts
+7E0355,u24,1,window_shape_work_55,parameters of the window shapes: line where a side of the four corners starts; where a wipe's next random number lies
+7E0357,u16,1,corner_side_to_x,the four-cornered window: column where the side being drawn ends
+7E0359,u16,1,corner_side_to_y,the four-cornered window: line where the side being drawn ends
+7E0360,u8,8,window_corners,"the four corners of the window, column and line in turn"
+7E0368,u16,1,corner_window_top,the four-cornered window: line of its topmost corner
+7E036A,u16,1,corner_window_bottom,the four-cornered window: line where its other edge begins
+7E03F0,u8,14,window_scratch,"scratch of the window routines: counts, line places, error terms, speeds"
+7F0000,u8,1,system_second_bank_start,"start of the second bank of work RAM, what places in it are counted from"
+7E0A00,u16,16,object_script_words,in an object's page: the sixteen words its script counts with
+7E0A20,u16,1,object_script_at,in an object's page: where it is in its script
+7E0A22,u16,7,object_script_counters,in an object's page: the script's loop counters
+7E0A30,u16,1,object_script_return,in an object's page: the place in the script to return to
+7E0AF0,u16,1,object_script_command,"in an object's page: the command, or which of the sixteen words is meant"

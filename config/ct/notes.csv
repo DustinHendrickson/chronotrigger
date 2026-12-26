@@ -1,0 +1,4 @@
+us,note
+C1DE0A,"A blow of no damage comes here from C1:DDDF with A still 16 bits wide (the form _a16). The bytes then read: tdc / lda.16 $AD8D / dec.16 / tax / lda.16 $AD8E,x / tax / tdc / sta.16 $B03A,x / cpx #$0003 / bcs END / stz.16 $B03A,x / tdc / tay / ldx $0E / LOOP: txa / cmp.16 $5E15,y / bne NEXT / lda.16 #$99FF / wdm (nothing) / NEXT: iny / cpy #$0008 / bcc LOOP / END: lda.16 #$8D01 / wai (waits for an interrupt) / ldx $1F80 / and on at C1:DE3C (sep #$20 / ldx #$270F ...). Write that in the C of the form, WAITS: the next interrupt."
+C28C36,"The operators numbered 6, 7 and 10 come back with A and X 16 bits wide, the others with 8: after those three go on with fn_C28C4D_a16x16(the whole A), after the others with fn_C28C4D."
+C2826F,"PER pushes the address of C2:826C, one less: when the step ends with RTS the loop goes on there. In the C: call jmp_C2828E, then go on with fn_C2826C()."

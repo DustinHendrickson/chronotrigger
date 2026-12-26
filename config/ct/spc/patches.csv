@@ -1,0 +1,13 @@
+name,address,what
+Triples1,109B,where the first of three bytes goes
+Triples2,10A3,where the second goes
+Triples3,10A9,where the third goes
+Playing1,110B,where the first of three bytes goes while the music plays
+Playing2,1113,where the second goes
+Playing3,1119,where the third goes
+Words1,1180,where the first of two bytes goes
+Words2,1188,where the second goes
+MovePagesFrom,122D,where whole pages are moved from
+MovePagesTo,1230,where they are moved to
+MoveRestFrom,125B,where the rest is moved from less one
+MoveRestTo,125E,where it is moved to less one

@@ -1,0 +1,9 @@
+us,jp,m,x,why
+D1F4C0,D1F4C0,1,0,battle animation NMI: STX $0501 at CD:0420
+D1E77C,D1E77C,1,0,NMI: STX $0501 at D1:F1C6
+D1FE97,D1FE97,1,0,IRQ: STX $0505 at D1:F1CC
+CEE1C7,CEE1C7,0,0,head of the unrolled HDMA table copy: JMP ($4B) at CE:E7CC enters it at any of its 257 steps
+CCE290,CCE290,1,0,nothing found calls it: DMA of two fills to VRAM; after the RTS of CC:E268
+CD000F,CD000F,1,0,entry 05 of the bank's jump table: nothing found calls it; goes to CD:0516
+CD001E,CD001E,1,0,entry 0A of the bank's jump table: nothing found calls it; goes to CD:0215 (shows a battle message)
+CD3E21,CD3E21,1,1,nothing found calls it: 8 x 8 bit multiply through $4202

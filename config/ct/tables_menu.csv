@@ -1,0 +1,22 @@
+us,jp,count,m,x,why,unused
+C299CA,C299BB,2,1,0,"menu screen $00's steps: read through ($16),Y by the main task, C2:8285",
+C29C29,C29C1A,4,1,0,"menu screen $01's steps: read through ($16),Y by the main task, C2:8285",
+C2AA34,C2AA07,6,1,0,"menu screen $02's steps: read through ($16),Y by the main task, C2:8285",
+C2B353,C2B356,5,1,0,"menu screen $03's steps: read through ($16),Y by the main task, C2:8285",
+C2BF35,C2C013,4,1,0,"menu screen $04's steps: read through ($16),Y by the main task, C2:8285",
+C2C621,C2C6F3,3,1,0,"menu screen $05's steps: read through ($16),Y by the main task, C2:8285",
+C2CED4,C2CF6D,4,1,0,"menu screen $06's steps: read through ($16),Y by the main task, C2:8285",
+C2C7A6,C2C878,3,1,0,"menu screen $07's steps: read through ($16),Y by the main task, C2:8285",
+C2D4F0,C2D599,4,1,0,"menu screen $0B's steps: read through ($16),Y by the main task, C2:8285",
+C2D519,C2D5C2,9,1,0,"menu screen $0C's steps: read through ($16),Y by the main task, C2:8285",
+C2E1E3,C2E28E,5,1,0,"menu screen $0D's steps: read through ($16),Y by the main task, C2:8285",
+C2E60B,C2E768,4,1,0,"menu screen $0E's steps: read through ($16),Y by the main task, C2:8285",
+C2FE0A,C2FEE9,1,1,0,"menu screen $0F's steps: read through ($16),Y by the main task, C2:8285",
+C2EFD4,C2F102,16,0,0,text codes $00 to $0F: JMP ($008A) at C2:EFD0; 0 and the last three are an RTS,
+C2F6D8,C2F822,4,,,,
+C2342D,C2342D,6,,,,
+C29B65,C29B56,6,,,screen redraw by $0411,
+C29B83,C29B74,6,,,,
+C2ED59,C2EE8B,11,,,window commands: read from the lists in bank FF by C2:ED31,
+C2345D,C2345D,8,,,,3 7
+C23B58,C23B58,8,,,,7

@@ -1,0 +1,413 @@
+us,type,count,name,meaning
+307FE0,u8,1,saved_last_slot,the slot written last
+307FE1,u8,1,saved_rounds,"the count that finished games are compared with; goes up when such a game is saved, cleared with the first new game"
+307FE2,u8,1,saved_new_game_plus,"not 0: a game was played to its end and is still saved, so a new one can start with its things"
+307FF0,u16,3,saved_sums,"sum of each slot, to see that it is whole"
+307FF8,u16,3,saved_marks,E41B hex for each slot that was written
+7DFFC0,u8,2,text_row_above,"the row of the tile map above the letter being written, by the letter's own place"
+7E0000,u8,12,menu_work,"twelve work bytes of the menus, for whatever a routine needs for a moment"
+7E0010,u16,1,menu_work_plane_3,for the moment; also the offset of a tile's third plane from its first line
+7E0011,u8,1,menu_work_plane_4,for the moment; also the offset of a tile's fourth plane from its first line
+7E0016,u24,1,menu_work_pointer,"work pointer of the menus: a screen's steps, the needs of techniques, a character's first gear; also where in the amounts of healing the kind shown begins"
+7E0018,u8,1,screen_steps_bank,"bank of the list with a screen's steps, or the byte kept behind its address"
+7E0019,u16,1,heal_figure_offset,twice the figure whose number is drawn
+7E0022,u16,3,menu_work_22,for the moment: a row or member; hit points each of the three gets back; shifts and heights of a glide; hours and minutes shown
+7E0024,u16,1,glide_second_shift,"the second shift, or the second strip's height, while a window glides"
+7E0026,u16,1,menu_work_26,"for the moment: the step of a glide, or where the line with a setting's name ended"
+7E0028,u16,3,menu_work_28,"for the moment: magic points each of the three gets back, or tiles a setting's name took"
+7E002A,u8,1,record_accessory,in a character's record: the accessory worn
+7E002F,u8,1,record_gains,in a character's record: how often the abilities were raised by items
+7E0036,u8,4,shop_quotient,"the shop's division: the amount going out, the quotient coming in"
+7E003A,u8,4,shop_division_rest,the shop's division: what is left
+7E003E,u8,4,shop_product,the shop's multiplication: the result
+7E003F,u16,1,record_most_hit_points,in a character's record: the most hit points with what is worn; also the row below in a tile map
+7E0040,u16,1,row_below_or_product_middle,in a tile map the first tile of the row below; in the shop the middle of the product
+7E0042,u16,1,tile_row_below_second,in a tile map: the second tile of the row below
+7E0051,u16,1,menu_zero,always 0 in the menus: clears an index in one instruction
+7E0054,u8,2,menu_cursor,the cursor's place among those of the screen
+7E0056,u8,1,cursor_mirrored,not 0: the hand is drawn the other way round
+7E0057,u8,1,list_can_scroll,"highest first row of the list the cursor is in, 0 if it fits its window"
+7E0058,u16,1,cursor_tile,tile and attributes of the hand
+7E005A,u8,1,pressed_directions,the directions newly pressed or repeating
+7E005B,u8,6,window_command,the numbers of the window command being done
+7E0061,u16,1,tile_map_place,the place in the tile map that is worked on
+7E0063,u16,1,block_place,where a block of tiles or a window begins
+7E0065,u16,1,second_block_place,"where the other block of tiles is, or the row being drawn"
+7E0067,u8,1,menu_screen,number of the screen that is on
+7E0068,u8,1,menu_step,the screen's step that is done each frame
+7E006E,u8,1,task_running,slot of the task that is running
+7E006F,u16,1,member_record_place,where the record of the character worked on is
+7E0071,u16,1,member_row,row of the character worked on
+7E0073,u8,1,party_count,characters in the active party
+7E0075,u8,1,members_count,"characters with the party, active and waiting"
+7E0077,u8,1,equipment_place,"place on the equipment screen: weapon, armour, helmet, accessory"
+7E0078,u8,1,member_is_waiting,bit 7: the character worked on is not in the active party
+7E0079,u8,1,save_slot,"the save slot worked with, 0 to 2"
+7E007B,u16,1,save_slot_address,where that slot begins in the cartridge's memory
+7E007D,u8,1,text_tile,low byte of the tile a stretch is filled with
+7E007E,u8,1,letter_attributes,"palette, priority and mirroring of the letters being written"
+7E007F,u8,1,list_scroll_first,"a list's scroll on the first screen, cleared with each choice"
+7E0080,u8,1,order_list_scroll,how far the characters who wait are scrolled
+7E0081,u8,1,cursor_before,the cursor's place in the last frame
+7E0083,u8,1,member_before,the character's row in the last frame
+7E0084,u8,1,place_and_member_before,what the list drawn last was made for
+7E0085,u16,1,members_shown_count,characters the screens show; only the active party while the story wants it
+7E0086,u8,1,tech_member_shown,"the one it shows, by his place in the list"
+7E0087,u8,1,text_length_left,letters that may still be written before the text is cut off
+7E0088,u8,1,text_mode,bit 7: letters without the row above them
+7E008A,u16,1,block_width,width of the block of tiles or window; in the text codes the routine to jump to
+7E008C,u16,1,block_height,rows of it that are left
+7E008E,u8,1,number_length,bytes of the number to be written; then its present byte as the bits go out
+7E008F,u8,1,number_format,"how a number is written: zeros in front or blanks, how many digits"
+7E0090,u16,1,number_place,where in the tile map the number goes
+7E0092,u16,1,number_count,bits of the number that are left to turn into decimals
+7E009E,u8,4,frame_row_below,"in a row of the tile map: the two tiles of the row below, with their attributes"
+7E00AF,u8,1,order_shown,cleared when a panel is left
+7E00B0,u8,64,menu_tasks,"the menu's eight tasks: state, frames to wait, stack and more, eight bytes each"
+7E00F4,u8,2,pad_repeating,"buttons newly pressed or repeating, and directions"
+7E00FC,u8,1,button_repeat_next,frames the next wait for a held button takes
+7E00FD,u8,1,button_repeat_wait,frames until a held button counts again
+7E00FE,u16,1,pad_held_before,what was held in the last frame
+7E0234,u8,1,letter_dots_drawn,dots drawn in this line so far
+7E0294,u8,1,saving_forbidden_1,bit 6: the game cannot be saved here
+7E0299,u8,1,saving_forbidden_2,bit 6: the game cannot be saved here
+7E029E,u8,1,saving_forbidden_3,bit 6: the game cannot be saved here
+7E03F6,u8,1,accessory_marks_base,"marks of the accessories the leaving sets, counted from the item number"
+7E0400,u8,7,play_time,"the playing time: frames, seconds, minutes and hours, digit by digit"
+7E0408,u8,9,button_settings_field,"what the buttons do, as the field has it"
+7E0411,u8,1,main_choice,"the choice on the first screen, 0 to 5"
+7E0412,u8,1,member_cursor,row of the character on the equipment screen
+7E0413,u8,1,member_scroll,how far the characters are scrolled there
+7E0414,u8,1,last_save_slot,the slot the game was saved in last
+7E0415,u8,1,bag_cursor,the cursor's place in the bag's list
+7E0416,u8,1,bag_scroll,first row of the bag that is shown
+7E0417,u8,1,tech_cursor,the cursor's place in the list of techniques
+7E0418,u8,1,tech_kind,"0 single, 1 dual, 2 triple techniques"
+7E0419,u8,1,tech_member_cursor,row of the character on the technique screen
+7E041A,u8,1,tech_member_scroll,how far the characters are scrolled there
+7E041B,u16,1,weapon_looked_up,the weapon whose colours are looked for
+7E041F,u16,1,second_pad,the second joypad as it was read
+7E0479,u8,1,save_tested,number of the saved game that is tested
+7E04A0,u8,1,triple_tested,which triple technique is being tested
+7E04A1,u8,1,triple_members_left,members of it still to be tested
+7E04A2,u8,1,triple_need,the technique it needs of a member
+7E04A3,u8,1,absent_members,a bit for each character who is not with the party
+7E04A4,u8,5,triples_usable,1 for each of the last five triple techniques that can be used
+7E04C0,u8,1,job_member,the character a job of the field is about
+7E04C1,u16,1,job_answer,the answer of a job while the party is brought up to date; its second byte also how many places are looked at
+7E04C2,u8,1,order_places,places of the marching order to look at
+7E04C3,u16,1,job_record,where the record of the character is who gets an item
+7E04C5,u8,1,job_item,the item he gets
+7E04C7,u16,1,bag_place_found,place in the bag where an item was found
+7E04C9,u8,1,item_chosen,the item a job or a purchase is about
+7E04CA,u8,1,item_count_shown,"how many of it there are, for the text"
+7E04CB,u8,1,pieces_chosen,how many pieces are bought or sold
+7E04CC,u16,1,item_class,"the item's class: weapon, armour, helmet, accessory, other"
+7E04CE,u16,1,item_in_class,its number within the class
+7E04FB,u8,1,song_volume,"volume the song goes back to, 0 for the full one"
+7E0800,u8,256,figure_sprites,"the sprites of the little figures: across, down, tile word"
+7E0910,u8,16,figure_sprites_high,"their ninth bits across and sizes, four sprites a byte"
+7E0920,u16,1,menu_caller_stack,stack pointer of the program that opened the menu
+7E0A00,u8,1,menu_code,which screen the menu was opened with
+7E0A01,u8,2,menu_argument,"what was given with it, for example the shop's number"
+7E0D00,u8,1,menu_frame_count,counts the frames
+7E0D01,u8,1,menu_frame_ready,set by the vertical blank: the tasks may go on
+7E0D06,u16,1,layer_1_scroll_down,"scroll of layer 1, down"
+7E0D0A,u16,1,layer_2_scroll_down,"scroll of layer 2, down"
+7E0D0C,u16,1,save_drift,how far the picture behind the save screen has drifted
+7E0D0E,u16,1,layer_3_scroll_down,"scroll of layer 3, down"
+7E0D10,u8,1,menu_brightness,"brightness, as the register takes it"
+7E0D11,u16,1,transfer_queue_bytes,bytes used of the queue of transfers
+7E0D13,u8,1,line_table_marks,which transfers from line to line run; bit 7: copy the new table over the screen's
+7E0D15,u16,1,palettes_changed,not 0: the palettes are to be sent
+7E0D17,u8,1,step_before,the screen's step in the last frame; buttons count only from the second frame on
+7E0D18,u8,1,repeat_afresh,not 0: the waits of held buttons begin anew; bit 7: a list jumps and does not glide
+7E0D19,u16,1,repeat_stage,which wait of the table is next for a held button
+7E0D1D,u8,1,menu_buttons,"bit 7 confirm, bit 6 cancel, bits 1 and 0 the page buttons"
+7E0D1E,u8,1,direction_number,"the direction pressed as a number: 0 right, 1 left, 2 down, 3 up, 80 hex none"
+7E0D1F,u8,1,cursor_stays,not 0: directions do not move the cursor in this frame
+7E0D20,u8,1,fade_step,what the brightness changes by
+7E0D21,u8,1,fade_frames,frames between two steps
+7E0D22,u16,1,slide_step,"lines a sliding list or window goes on in a frame, negative upwards"
+7E0D24,u16,1,slide_frames,frames it still slides
+7E0D25,u8,1,glide_frame_change,from which frame on the chosen window glides or stands
+7E0D26,u16,1,place_in_record_or_bag,where the chosen place lies in a character's record; on the item screen the place in the bag
+7E0D27,u8,1,place_in_record_high,its high byte
+7E0D28,u16,1,item_general_entry,where the item's entry with price and users is
+7E0D2A,u16,1,item_effect_entry,where the item's entry with its effect is
+7E0D2C,u16,1,figure_slot_offset,offset of the slot of the figure looked for
+7E0D2E,u16,1,figures_offset_x,moves all figures across
+7E0D30,u16,1,figures_offset_y,moves all figures down
+7E0D32,u16,1,not_on_world_map,not 0: the party is not on a world map
+7E0D34,u16,1,no_shelter_here,"not 0: no save point and no world map, the item for resting cannot be used"
+7E0D36,u16,1,active_members_only,not 0: only the active members are shown and exchanged; also what the list of low hit points is counted from
+7E0D38,u16,7,low_hit_points,a tenth of each character's most hit points
+7E0D46,u8,1,face_character,whose face is drawn
+7E0D47,u8,1,frame_first_tile,first tile of the window frame's design
+7E0D48,u8,1,frame_attributes,attributes of the window's tiles
+7E0D49,u8,3,save_slots_used,"for each slot, not 0: it holds a game that is whole"
+7E0D4C,u8,1,new_game_allowed,not 0: the place for a new game counts as one with a game
+7E0D4D,u8,16,text_values,numbers and looks the texts of a window take up
+7E0D57,u8,1,hit_points_look,"look of the most hit points: the same, better, worse"
+7E0D5D,u16,1,hit_points_palette,4 if the character has few hit points left
+7E0D5F,u8,9,member_list,"who is with the party, without gaps, $FF at the end"
+7E0D68,u8,9,member_places,the place of each in the marching order
+7E0D71,u8,1,item_users,a bit for each character who can use the item
+7E0D72,u8,1,figure_tiles_word,"the byte below the count of tiles, read with it to have it 256 times"
+7E0D73,u8,1,figure_tiles_sent,tile blocks of figures on their way in this frame
+7E0D75,u8,1,figure_tiles_limit,how many may go in a frame
+7E0D76,u8,1,effect_pause,frames until the next sound effect may be played
+7E0D77,u8,1,help_text_shown,"number of the text at the bottom of the screen, or of the setting shown"
+7E0D78,u8,1,help_text_part,bit 7: write the text anew; on the settings screen the choice's text that is shown
+7E0D79,u8,3,save_slot_colours,the window colour kept in each saved game
+7E0D7C,u16,1,things_taken_away,not 0: the story keeps the party's things from them
+7E0D7E,u16,1,bag_hidden,not 0: and the bag is shown empty
+7E0D82,u8,1,wearers_count,how many characters wear the item in the shop
+7E0D83,u8,1,leave_button_held,not 0: the way out was asked for with two buttons held
+7E0D84,u16,1,finished_game_asked,not 0: a finished game is being chosen for a new game with its things
+7E0D86,u8,1,setting_1,setting from bit 3 of the first saved byte
+7E0D87,u8,1,setting_2,setting from bit 4
+7E0D88,u8,1,setting_cursors_kept,not 0: the cursors stay where they were
+7E0D89,u8,1,setting_4,setting from bit 6
+7E0D8A,u8,1,setting_5,"setting from the third saved byte, 0 to 3"
+7E0D8B,u8,1,setting_6,setting from bits 0 to 2 of the first saved byte
+7E0D8C,u8,1,window_design_chosen,the window design chosen in the settings
+7E0D8D,u8,1,setting_8,setting from bit 6 of the second saved byte
+7E0D8E,u8,1,setting_9,setting from bit 7 of the second saved byte
+7E0D8F,u8,1,setting_10,setting from bit 7 of the first saved byte
+7E0D90,u8,1,setting_11,setting from bits 3 to 5 of the second saved byte
+7E0D92,u8,1,scroll_bar_column,"where the scroll arrows stand, across"
+7E0D93,u8,1,scroll_bar_line,first line of the scroll arrows
+7E0D94,u8,1,scroll_bar_end,the list's last position
+7E0D95,u16,1,scroll_bar_position,the list's position
+7E0D96,u8,1,scroll_bar_clock,frames until the arrows appear or vanish
+7E0D97,u8,1,scroll_bar_shown,bit 0: the arrows are shown
+7E0D98,u8,1,scroll_bar_step_fraction,256ths of a line for each position
+7E0D99,u8,1,scroll_bar_step,lines for each position
+7E0D9A,u8,1,scroll_bar_off,not 0: no arrows
+7E0D9B,u8,1,cursor_hidden,not 0: the hand is not drawn
+7E0D9C,u8,1,second_hand_row,the cursor's place at which the second hand stays
+7E0D9D,u8,1,second_hand_scroll,the list's scroll when it was left there
+7E0D9E,u16,1,second_hand_shift,lines the hand moves with a gliding list
+7E0DA0,u8,1,second_hand_blink,the blinking: a bit for each hand
+7E0DA1,u16,1,second_hand_look,tile and attributes of the second hand
+7E0DA3,u8,3,second_hand_clocks,frames until each hand appears or vanishes
+7E0DA6,u16,1,second_hand_speed,bits of the count that are cut off: how fast it blinks
+7E0DA8,u8,1,second_hand_list_scroll,scroll of the waiting characters when the hand was left
+7E0DA9,u8,1,slide_first_entry,where in the kept line table the sliding list begins
+7E0DAA,u8,1,slide_rows,rows of the list that slides
+7E0DAB,u16,1,slide_distance,"lines the list has slid, signed"
+7E0DAD,u8,1,worn_place,the place whose thing is counted in
+7E0DAE,u8,7,worn_abilities,what the things worn add to each ability
+7E0DB5,u8,1,worn_attack,the weapon's strength
+7E0DB6,u8,1,worn_defence,strength of armour and helmet together
+7E0DBB,u8,1,target_first_row,the cursor's place of the first character to choose from
+7E0DBC,u8,1,target_can_use,"bit 0 magic points, bit 1 hit points or ability: the thing would do something; an unused routine takes the bits as sound effects asked for"
+7E0DBD,u8,1,effect_kind,"what is done: bit 7 hit points, 6 magic points, 3 for all; or which ability rises"
+7E0DBE,u16,1,target_row,row of the character it is for
+7E0DBF,u8,1,effect_strength,strength of the healing; bit 7: always the same
+7E0DC0,u8,1,effect_amount,"how many times the strength; bit 6 everything, bit 7 less instead of more"
+7E0DC1,u16,1,help_line_place,place in the line of tiles of a drawn text; in the American version where the line begins
+7E0DC3,u16,1,help_tiles_shown,tiles or letters of the line that are entered already
+7E0DC5,u16,1,help_line,the line of the tile map a drawn text goes to
+7E0DC7,u16,1,help_tile,"the next tile of a drawn text, as a tile word"
+7E0DC9,u16,1,help_speed,letters drawn in a frame
+7E0DCC,u16,1,help_line_target,where in video memory the line goes
+7E0DCE,u8,1,setting_name_text,the text with the name of the setting under the cursor
+7E0DCF,u8,1,setting_choice_text,the text with what its present choice means
+7E0DD0,u16,1,help_line_bytes,length of the line in bytes
+7E0DD2,u16,1,help_dots_or_list_rows,dots of the help line that are entered already; Japanese version: rows of a list on the screen
+7E0DD3,u8,1,list_top_jp,Japanese version: first row shown
+7E0DD4,u16,1,help_target_or_list_last_top,where in video memory the drawn letters of the help line go; Japanese version: the last row of a list that can be the first shown
+7E0DD5,u8,1,list_first_cursor_jp,Japanese version: the cursor's place of the first row
+7E0DD6,u16,1,help_letters_or_list_last_cursor,where the drawn letters of the help line are in work RAM; Japanese version: the cursor's place of a list's last row
+7E0DD8,u8,1,list_rows_shown,rows of a list on the screen
+7E0DD9,u8,1,list_top,first row shown
+7E0DDA,u8,1,list_last_top,the last row that can be the first shown
+7E0DDB,u8,1,list_first_cursor,the cursor's place of the first row
+7E0DDC,u8,1,list_last_cursor,the cursor's place of the last row
+7E0EFF,u8,1,name_last_letter,read with the length of the name: its last letter
+7E0F00,u8,98,screen_work,"each screen's own work: techniques listed, new button layout, the place chosen first, the name entered, what can be worn, the item chosen"
+7E0F01,u8,1,exchange_second_place,the place chosen second for the exchange; on the settings screen the button of the second action
+7E0F02,u8,9,order_screen_places,"the places of the screen for the order: bit 7 nobody, bit 6 has to stay, else the place in the party"
+7E0F06,u16,1,name_length_or_button,letters of the name entered so far; on the settings screen the button of the action before the last
+7E0F07,u8,1,last_action_button,on the settings screen the button of the last action
+7E0F08,u8,1,name_letter_column,column of the letter under the cursor
+7E0F09,u8,10,settings_shown_or_letter_row,the ten settings as their marks are drawn; when a name is entered the row of the letter
+7E0F0A,u16,1,setting_shown_or_letter_line,mark of the second setting; when a name is entered the cursor's line in 256ths
+7E0F0B,u8,1,setting_shown_or_movable_active,mark of the third setting; on the screen for the order how many active members can be moved
+7E0F0C,u16,1,setting_shown_or_movable_reserve,mark of the fourth setting; how many of the reserve can be moved; where the entered name belongs
+7E0F0D,u8,1,gauge_chosen_or_order_place,not 0: the gauge is being set; on the screen for the order the place under the cursor
+7E0F0E,u8,1,speed_chosen_or_song_before,not 0: a speed is being chosen; on the exchange screen the song that played
+7E0F0F,u8,1,colour_chosen_or_song_changed,not 0: the window colour is being chosen; on the exchange screen that the song was changed
+7E0F10,u8,1,save_wave_place,where in the sine table the waves of the save screen are
+7E0F11,u8,1,save_wave_turns,turns of the waves
+7E0F12,u8,12,setting_shown_or_line_table,mark of the last setting; on the exchange screen the line table that moves the picture
+7E0F30,u8,24,tech_list_groups,the group of each technique in the list
+7E0F48,u8,1,tech_first_cursor,the cursor's place in the list of techniques when it is opened
+7E0F49,u8,1,techs_listed,how many techniques are in the list
+7E0F4A,u8,1,tech_list_scroll,first technique of the list that is shown
+7E0F4C,u8,1,tech_chosen,number of the technique under the cursor
+7E0F4D,u8,1,tech_user_row,row of the character who uses it
+7E0F4E,u8,1,tech_second_user,"set to $FF, nobody, for a technique of one character"
+7E0F4F,u8,1,tech_cost,what it costs in magic points
+7E0F51,u16,1,tech_partners,the second and third who take part in the technique
+7E0F53,u16,1,numbers_shown_count,figures that get a number
+7E0F57,u8,1,number_figure_line,line of the figure a number is over; two bytes a figure
+7E0F58,u8,1,number_figure_column,column of that figure
+7E0F5D,u16,1,number_kinds,"which numbers are there: bit 0 hit points, bit 1 magic points"
+7E0F60,u8,1,number_height_step,where in the list of heights the numbers are
+7E0F61,u16,1,number_last_digit,"number of a number's first digit, 3 or 1"
+7E0F62,u8,98,wearable_counts,how many there are of each thing that can be worn
+7E0F63,u16,3,shown_hit_points,"the hit points given back, three characters; then their digits"
+7E0F69,u16,3,shown_magic_points,the same for the magic points
+7E0F6F,u8,3,tech_partner_techs,the technique each of them uses for it
+7E0F73,u16,1,tech_text_unread,set to the address behind it when a technique is explained; nothing seen to read it
+7E0FC4,u8,1,member_last_scroll,how far the characters can be scrolled
+7E0FC5,u8,1,equipment_place_before,the place on the equipment screen in the last frame
+7E0FC6,u8,1,wearable_count,how many things are in the list
+7E0FC8,u8,2,wearable_scroll,first row of the list that is shown
+7E1000,u8,32,shop_wares,"what the shop sells, 0 for none"
+7E1020,u8,32,shop_wares_owned,how many of each ware the party has
+7E1040,u8,1,buy_cursor,the cursor's place in the list of wares
+7E1041,u8,1,buy_scroll,first ware shown
+7E1042,u8,1,sell_cursor,the cursor's place in the list of things to sell
+7E1043,u8,1,sell_scroll,first thing to sell that is shown
+7E1044,u24,1,trade_sum,what the chosen pieces cost or bring
+7E1047,u16,1,piece_price,what one piece costs or brings
+7E1049,u8,1,sell_count,how many things can be sold
+7E104A,u8,1,ware_count,how many wares there are
+7E104D,u8,9,shop_members,the characters the shop shows
+7E1056,u8,9,shop_member_wears,1 for each who wears the item already
+7E1607,u8,1,member_part_techs,read with 64 times the character and the number of a dual or triple technique: his own technique it needs
+7E1640,u8,448,group_tech_needs,"for each character, 64 bytes: his technique that each pair's and triple's one needs"
+7E1800,u8,1,figure_slot_character,"in a figure's slot: the character, FF hex for none"
+7E180E,u16,1,figure_place,in a figure's slot: its place on the screen
+7E1811,u8,1,figure_pose,in a figure's slot: the pose wanted
+7E1818,u8,1,figure_hidden,"in a figure's slot: not 0, it is not drawn"
+7E181A,u16,1,figure_colours,in a figure's slot: its palette
+7E1980,u8,1,last_order_figure,the last figure slot of the screen for the order
+7E1991,u8,1,last_order_figure_pose,its pose
+7E1998,u8,1,last_order_figure_hidden,whether it is not drawn
+7E19C0,u8,1,casting_figure,the figure of the one who uses a technique
+7E19C1,u8,1,casting_figure_kind,which list the figure under the cursor or the one who uses a technique is from
+7E19CE,u16,1,casting_figure_place,his place on the screen
+7E19D1,u8,1,casting_figure_pose,his pose
+7E19D8,u8,1,casting_figure_hidden,not 0: he is not drawn
+7E19DA,u8,1,casting_figure_colours,his palette
+7E19E1,u8,1,casting_figure_picture,the picture the pose is held at
+7E1A18,u8,1,tech_figure_hidden,the same mark for the last figure
+7E1DFE,u16,1,interrupted_stack,stack pointer when the vertical blank came
+7E21BA,u8,96,party_weapon_colours,"colours for each of the party by the weapon, 32 bytes apart"
+7E27A9,u8,1,accessory_worn_base,"marks for the special accessories worn, counted from the item number"
+7E2857,u8,5,accessories_worn,"which of the special accessories somebody wears, bit 7"
+7E297F,u8,1,marching_order_word,"the byte before the marching order, read with a place to have it 256 times"
+7E2993,u8,8,button_settings,which button does each of the eight actions
+7E299C,u16,1,times_saved,how often the game was saved
+7E299E,u8,1,rounds_finished,how often the game was played to its end
+7E299F,u8,1,game_begun,0 until the first name of a new game is entered
+7E29AD,u8,1,new_game_number,the frame count when the game was begun
+7E2C23,u8,48,member_names,"the names, six bytes each"
+7E2C7C,u8,30,saved_place_data,cleared for a new game
+7E2E00,u8,2048,layer_1_map,"tile map of layer 1, left screen"
+7E3600,u8,2048,layer_1_map_right,"tile map of layer 1, right screen"
+7E3E00,u8,2048,layer_2_map,"tile map of layer 2, left screen"
+7E4E00,u8,2048,text_lines_map,tile map of help texts and of the picture behind the save screen
+7E5600,u8,256,sell_items,"the things that can be sold, 0 at the end"
+7E5700,u8,256,sell_item_counts,how many the party has of each
+7E5780,u16,1,box_top_left,tile map of the character's box: upper left corner
+7E5782,u16,14,box_top,its upper edge
+7E579E,u16,1,box_top_right,its upper right corner
+7E57C0,u16,1,box_left,its left edge
+7E57C2,u16,14,box_middle,its inside
+7E57DE,u16,1,box_right,its right edge
+7E58C0,u16,1,box_bottom_left,its lower left corner
+7E58C2,u16,14,box_bottom,its lower edge
+7E58DE,u16,1,box_bottom_right,its lower right corner
+7E5CC2,u16,12,column_shifts_across,"shifts of the columns with a gliding window, first row"
+7E5D40,u16,1,column_shifts_line,the whole second row of column shifts begins here
+7E5D42,u16,28,column_shifts_down,"shifts of the columns, second row"
+7E5DC2,u16,12,column_shifts_rest,"the row behind it, cleared to $FFFF"
+7E5DE0,u16,12,tech_info_line,line with who takes part in a technique
+7E5E00,u8,1024,text_letters_drawn,letters drawn for the help texts and the question about a finished game
+7E6E00,u16,256,shop_prices_or_name_lines,price of each item in the shop; on the screen where a name is entered its line table
+7E7700,u8,256,item_or_tech_flags,"marks of each item, or of each technique: bit 7 can be used in the menu, bit 6 comes next; for items bit 1 used in the menu, bit 3 one of the story"
+7E7800,u16,256,item_values,value of each item; the shop pays half
+7E7A00,u8,256,item_wearers,a bit for each character who can use the item
+7E7B00,u8,256,item_ability_extras,which entry of extras to the abilities the item has
+7E7C00,u8,256,item_strengths,attack or defence of each item to wear
+7E7D00,u16,256,item_names,where each item's name is
+7E7F00,u8,37,techs_shown,techniques the screen shows: those known and the next ones
+7E8800,u8,641,window_pattern_tiles,the pattern of the window design shown in the settings
+7E9240,u16,16,save_wave_lines,scroll values of the waving picture behind the save screen
+7E9380,u8,1,cursor_place_column,the hand's place for each cursor place: column; two bytes each
+7E9381,u8,1,cursor_place_line,and line
+7E9382,u8,1,cursor_place_up,the place it goes to by up
+7E9383,u8,1,cursor_place_down,the place it goes to by down
+7E9384,u8,1,cursor_place_left,the place it goes to by left
+7E9385,u8,1,cursor_place_right,the place it goes to by right
+7E9386,u8,1,second_place_column,column of the second cursor place
+7E938C,u8,1,third_place_column,column of the third cursor place
+7E9392,u8,1,new_game_column,"column of the cursor's place at the new game, which has two choices"
+7E93A4,u16,1,button_setting_place,where the hand stands for the settings of the buttons
+7E93CC,u8,1,last_member_goes_down,where down leads from the shop's last member
+7E93CD,u8,1,last_member_goes_left,where left leads from him: back to the first
+7E940A,u8,1,target_column_1,column of the hand at the first character of the item window
+7E9410,u8,1,target_column_2,the same at the second
+7E9416,u8,1,target_column_3,the same at the third
+7E9480,u16,256,menu_colours,all colours of the menus as they are sent
+7E9680,u8,16,window_registers,values for the picture unit's window and mixing registers
+7E9690,u8,4,block_move_code,"block move and return, written here with the banks wanted: opcode, bank to, bank from, return"
+7E9694,u16,1,line_table_source,the table the vertical blank copies over the screen's
+7E9696,u16,1,line_table_target,the line table the screen uses
+7E9698,u16,1,line_table_bytes,its length
+7E969A,u8,118,slide_table,"line table of a sliding list: lines and scroll value, three bytes each"
+7E9710,u8,64,slide_table_before,the screen's line table as it was before the list slid
+7E9790,u8,48,slide_table_kept,"entries of the list's rows at rest, with one more at each end"
+7E9890,u8,256,menu_work_block,"for the moment: a transfer to video memory, a figure's record or layout, a list of blocks to move"
+7E9990,u8,256,sorted_counts,"while the bag is sorted, how many of each item; for the facts of an item the word for its strength"
+7E9A88,u8,8,figure_transfer,"a figure's transfer to video memory: target, source with bank, length"
+7E9A90,u8,80,member_copy,copy of a character's record the menus work on
+7E9AE0,u8,5,member_copy_name,the name put into the copy of a record
+7E9AE6,u8,1,new_values_base,"the values worked out, counted like those in the record"
+7E9B1C,u8,7,new_abilities,the seven abilities with what is worn
+7E9B23,u8,1,new_attack,attack with what is worn
+7E9B24,u8,1,new_defence,defence with what is worn
+7E9B25,u16,1,new_most_hit_points,most hit points with what is worn
+7E9B76,u8,32,blank_letters,blanks to write over a line with
+7E9B96,u8,512,bag_put_by,the bag while an empty one is shown
+7E9D96,u16,1,money_shown,"the money as the screen shows it, low word"
+7E9D98,u8,1,money_shown_high,and its high byte
+7E9D99,u8,80,shading_plan,the parts of the screen from top to bottom: gaps and windows with their heights
+7E9DE9,u16,16,shading_scale,shades of a window from top to bottom
+7E9E19,u8,512,shading_tables,"two line tables with the windows' shading, one shown while the other is made"
+7EA019,u16,1,shading_strip_height,"sixteenth of a window's height, in 256ths of a line"
+7EA01B,u16,1,shading_height_sum,the sum of those; its high byte the lines
+7EA01D,u16,1,shading_table_shown,which of the two tables was made last
+7EB000,u8,3200,help_number_tiles,"tiles with the numbers 0 to 99, 32 bytes each"
+7EBDC0,u8,960,hundreds_tiles,tiles with the hundreds and the left part of the tens
+7F0061,u8,1,game_in_memory,"0 no game yet, 1 a new one begun, 2 there are saved games"
+7F00B4,u8,6,weapon_change_marks,cleared when a character gets another weapon
+7F00BA,u16,1,story_marks,bit 0: the party's things are taken away; bit 1: the bag is shown anyway
+7F01CD,u16,1,shop_price_factor,"what the shop's prices are multiplied by, in 256ths"
+7F01CE,u16,1,place_marks,bit 15: resting is allowed here
+7F01CF,u8,1,story_song_flags,story byte; bit 6: the screen for exchanging members keeps the song
+7F01DF,u8,1,members_who_stay,a bit for each character whom the story does not let leave the party
+7E1801,u8,1,figure_slot_list,"in a figure's slot: which list of figures, 0 the characters"
+7E1802,u8,1,figure_slot_width,in a figure's slot: four sprites for each one of these
+7E1803,u8,1,figure_slot_picture_shown,in a figure's slot: the picture whose tiles are in video memory
+7E1804,u24,1,figure_slot_tiles,in a figure's slot: where its tiles are
+7E1807,u24,1,figure_slot_layouts,in a figure's slot: how a picture is put together of them
+7E180A,u16,1,figure_slot_movements,in a figure's slot: the pictures of its movements
+7E180C,u16,1,figure_slot_durations,in a figure's slot: the frames each lasts
+7E1812,u8,1,figure_slot_movement_shown,in a figure's slot: the movement it is in
+7E1813,u8,1,figure_slot_frames_left,in a figure's slot: frames the picture still stays
+7E1814,u16,1,figure_slot_turn_bytes,in a figure's slot: bytes of the movements for one direction
+7E1816,u8,1,figure_slot_step,in a figure's slot: the step of the movement
+7E1817,u8,1,figure_slot_direction,in a figure's slot: the way it looks
+7E1819,u8,1,figure_slot_first_tile,"in a figure's slot: its first tile in video memory; the second byte has palette and priority"
+7E181B,u24,1,figure_slot_steps,in a figure's slot: the pictures of the present movement
+7E181E,u24,1,figure_slot_step_times,in a figure's slot: how long each of them stays
+7E1821,u8,1,figure_slot_step_after,in a figure's slot: the step to go on from after a movement done once
+7E1822,u8,30,figure_slot_sprite_places,"in a figure's slot: where each sprite stands, across and down; the first word is also a length for a moment"
+7E1840,u8,512,figure_slots_after_first,the eight slots after the first one

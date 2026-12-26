@@ -1,0 +1,21 @@
+# Indexed operands that are not the place their own number says: the index holds a whole address and the operand is how far
+# from there, or it begins a few bytes before what it goes through. index: x or y; from, to: bytes from the name.
+us,index,name,from,to
+C2D19F,y,by_address,0,15
+C2D306,x,by_address,0,511
+C2F75C,y,by_address,0,31
+C30557,x,by_address,0,7
+C70038,x,sound_command,-1,-1
+C701A1,x,sound_needed_samples,-2,-1
+C701A1,y,sound_needed_samples,-2,-1
+CD253B,y,wave_offsets,-4,-3
+CEE1C7,x,by_address,0,1023
+CEE1C7,y,by_address,0,1023
+CFEB94,x,by_address,0,127
+CFEB94,y,by_address,0,127
+FDE4E8,x,screen_palettes,-2,-1
+FDE4E8,x,shown_palettes,-2,-1
+FDF24C,x,sprite_table,-3,-1
+C2EB1F,x,slide_table_kept,-3,-1
+C2EB9B,x,slide_table_kept,-3,-1
+7E6E9E,y,by_address,0,31

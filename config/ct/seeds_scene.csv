@@ -1,0 +1,23 @@
+us,jp,m,x,why
+7E3000,7E3000,1,0,JML $7E3000
+7E340D,7E340D,0,0,signed divide; nothing found calls it
+7E363C,7E363C,0,0,a turn of the line table loop: BRA at 7E:3689 leads to it but nothing puts that in 7E:3634
+7E3658,7E3658,0,0,a turn of the line table loop: BRA at 7E:368B leads to it but nothing puts that in 7E:3634
+7E3662,7E3662,0,0,a turn of the line table loop: 7E:7A10 puts the BRA at 7E:368D in 7E:3634
+7E366C,7E366C,0,0,a turn of the line table loop: 7E:45C9 puts the BRA at 7E:368F in 7E:3634
+7E3709,7E3709,1,0,nothing found calls it
+7E390B,7E390B,1,0,nothing found calls it
+7E39E8,7E39E8,1,0,nothing found calls it
+7E576A,7E576A,0,0,nothing found calls it
+7E78A8,7E7838,1,0,nothing found reaches it
+7E81FB,7E818B,0,0,nothing found calls it
+7E9DB2,7E9D42,0,0,nothing found calls it
+7EA090,7EA020,1,0,nothing reaches it
+C30000,C30000,1,0,scene loader; called with the scene number in A
+,C3056A,1,0,scene loader IRQ: STX $0505 at C3:0021
+,C30589,1,0,scene loader NMI: STX $0501 at C3:0027
+C308B3,C308F4,1,0,scene NMI: STX $0501 at C3:093E
+C308C9,C3090A,1,0,scene NMI while a frame is late: STX $0501 at C3:08DF
+C30945,C30986,1,0,an IRQ handler; nothing found names it
+C30BEF,C30C30,1,0,an older way to hand the sound program a command; nothing found calls it
+C30DF3,C30E34,0,0,nothing found calls it

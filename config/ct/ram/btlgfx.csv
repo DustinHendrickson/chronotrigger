@@ -1,0 +1,996 @@
+us,type,count,name,meaning
+7E0000,u8,44,gfx_scratch_00,"scratch bytes that the interrupt routines put aside; the first is also what places in the bank are counted from, or a factor or way of a line"
+7E0001,u16,1,window_lines_left,lines of a window still to be drawn
+7E0002,u16,1,wave_sine,"the sine, with its sign, that is multiplied for a way"
+7E0003,u16,1,first_side_slope,"how far the first side of a triangle goes for each line, in 256ths of a dot"
+7E0004,u16,1,wave_product,"lower part of that product, and the height of a leap when it was worked out"
+7E0005,u16,1,second_slope_or_wave_whole,"how far the second side of a triangle goes for each line, in 256ths of a dot; or the whole part of a wave's product"
+7E0007,u16,1,third_side_slope,the same for the side between the ends of the two others
+7E000B,u8,1,slope_end,for a slope: place across of the lower end
+7E000C,u8,1,slope_start,for a slope: place across of the upper end
+7E000D,u8,1,slope_lines,for a slope: lines between the two ends
+7E000F,u8,1,window_first_line,first line of the triangle being drawn
+7E0010,u8,1,window_last_line,line the triangle being drawn ends at
+7E0011,u8,1,window_middle_line,line where one side of the triangle ends and the next begins
+7E0012,u8,8,corner_scratch,"up to four corners for drawing a window, across and down for each"
+7E001A,u16,1,bg1_waves_now,not 0: background 1 waves
+7E001C,u16,1,bg2_waves_now,not 0: background 2 waves
+7E001E,u16,1,bg3_waves_now,not 0: background 3 waves
+7E0020,u16,1,corner_scratch_clear,cleared when corners are laid ready; its second byte is the size of a triangle being worked out
+7E0023,u16,1,factor_or_from_point_x,"the byte to multiply, or the word to divide; or the point a direction starts from, across"
+7E0024,u8,1,from_point_y,the point a direction starts from: down
+7E0025,u16,1,factor_or_to_point_x,"the word to multiply with, or to divide by; or the point a direction goes to, across"
+7E0026,u8,1,to_point_y,the point a direction goes to: down
+7E0027,u16,1,result_or_point_distance_x,"low word of a product, or the quotient; or the distance across between two points, and its sign"
+7E0029,u16,1,remainder_or_point_distance_y,"what is left of a division, or third byte of a product; or the distance down between two points, and its sign"
+7E0040,u24,1,screen_script_pointer,the operands of the screen script opcode being done
+7E0043,u16,1,screen_script_record,"which of the two screen scripts runs: offset of its record, 0 or 16"
+7E0045,u16,8,screen_scratch,"scratch words of the screen's routines: sums, sizes, results of a multiplication"
+7E0053,u8,16,shake_setting,setting of the screen's shaking as the script gives it: its length comes first
+7E0055,u16,1,screen_scratch_offset,"an offset for the moment, or the bank of the pointer before it"
+7E0057,u24,1,tile_unpack_pointer,"where the tile map being unpacked goes; while tiles are built also the offset of the set, or the third plane of a row"
+7E0059,u8,1,tile_unpack_pointer_bank,bank that goes with the word before it
+7E005B,u16,1,tiles_built,how many tiles of a sprite tile set are done
+7E005D,u8,1,tile_plane_fields,"which bit planes the tiles of this group take, two bits for each"
+7E005F,u16,1,mask_bits_left_or_plane_mask,bits left of the byte that says which tiles are not empty; or the bits of the two planes a tile keeps
+7E0061,u16,1,mask_byte_or_mirror_groups,which of those bytes is next; or the groups of four bytes still to be mirrored
+7E0063,u8,1,mask_bits,"that byte, shifted a bit for each tile"
+7E0065,u16,1,map_column_or_list_entry,column of the tile being unpacked; or the entry of the tile list being built: tile and flip bits
+7E0066,u8,1,map_row,row of the tile being unpacked
+7E0067,u16,1,packed_tile_or_tiles_left,the packed byte of the tile; or tiles of the set still to be built
+7E0069,u16,1,map_column_offset_or_tile_row,offset of the column in a row of the tile map; or a row of a tile while two rows change places
+7E006B,u8,1,tile_number_low,low part of the tile's number
+7E006D,u8,1,map_rows_left,rows left of the tile map
+7E006F,u8,1,map_column_shift,added to the column: which way the columns run
+7E0070,u8,1,map_turning,turning bits that all tiles of the map get besides their own
+7E0071,u8,1,map_tile_marks,priority and palette bits of the map's tiles
+7E0073,u16,1,first_tile_set,the effect's first tile set; also a mask for the points of a dissolving picture
+7E0075,u16,1,tile_palette_bit,the palette bit of the tile; also a row's offset in a dissolving picture
+7E0077,u8,1,irq_kept_factor_a,"first factor of the main program's multiplication, begun again after an interrupt"
+7E0078,u8,1,irq_kept_factor_b,second factor of a multiplication under way
+7E0079,u16,1,irq_kept_dividend,"number the main program divides, begun again after an interrupt"
+7E007B,u8,1,irq_kept_divisor,what it is divided by
+7E007C,u16,1,battle_frame_count,counts the frames of the battle
+7E007E,u8,1,battle_frame_kind,"what the frame routine does: 0 the first set-up, 1 the whole work"
+7E007F,u8,1,battle_interrupt_busy,an interrupt of the battle is still at work
+7E0080,u16,1,gfx_work_1,"scratch word: a place in a list or a tile map, a fighter, a script's first operand, a first sum"
+7E0082,u16,1,gfx_work_2,"scratch word of the battle display: where a line of cells goes, the second of two places"
+7E0084,u16,1,gfx_work_3,"scratch word of the battle display: a line's place, the fighter being measured"
+7E0086,u16,1,gfx_work_4,"scratch word of the battle display: a line of a list, the best distance so far"
+7E0088,u16,1,gfx_work_5,"scratch word of the battle display: a record's place, the fighter an area is measured from"
+7E008A,u16,1,gfx_work_6,scratch word of the battle display: the fighter's own place kept while steps are tried
+7E008C,u16,1,gfx_work_10,"scratch word: a tile of a list, two flags for angles past the full turn; not 0 when a way is longer down than across"
+7E008E,u16,1,gfx_work_11,"scratch word: the fighter a search is at, a count for loops, bytes to move a script on by, a distance"
+7E008F,u8,1,script_command_mode,"what the shared part of a command is to do: arc up or down, motion kind, after-image mark"
+7E0090,u16,1,gfx_work_7,scratch word: a leap's height; a place in a list; the square a path has reached
+7E0092,u16,1,gfx_work_8,"scratch word of the battle display: a fighter left out of a search, the place in the order"
+7E0094,u16,1,gfx_work_9,"scratch word of the battle display: the fighter whose pose is worked on, a colour of letters"
+7E0096,u16,3,members_magic_points,magic points of the three members while the techs are looked through
+7E009C,u16,1,wandering_enemy,the enemy whose animation or way of moving is worked on
+7E009E,u8,1,battle_frame_awaited,set to wait for a frame; the frame's work clears it
+7E009F,u8,1,battle_frame_awaited_2,second byte of the mark of waiting for a frame
+7E00A0,u8,1,window_map_waits,a window tile map is to be sent in the next vertical blank
+7E00A1,u8,1,menu_member_or_priority,"the member whose command menu is worked on; while sprites are listed their priority bits, and the member is put back after it"
+7E00A2,u16,1,battle_record_offset,where the battle record of the fighter worked with lies
+7E00A4,u8,1,figure_tile_turn,which of the four sets of figure tiles goes out next
+7E00A5,u8,1,product_factor_byte,byte factor of a byte by word multiplication
+7E00A7,u16,1,product_factor_word,word factor of a byte by word multiplication
+7E00A9,u24,1,word_product,24-bit result of a byte by word multiplication
+7E00AD,u8,1,byte_factor_1,first factor of a byte multiplication
+7E00AE,u8,1,byte_factor_2,"second factor of a byte multiplication, and the radius for a sine"
+7E00AF,u16,1,byte_product,result of a byte multiplication
+7E00B1,u16,1,dividend,number to be divided
+7E00B3,u16,1,division_divisor,number to divide by
+7E00B5,u16,1,division_quotient,result of a division
+7E00B7,u16,1,division_rest,what is left over from a division
+7E00B9,u8,1,battle_wanted_brightness,brightness the battle's picture opens to
+7E00BA,u24,1,picture_list_pointer,where the tiles of a fighter's picture are listed
+7E00BD,u16,1,picture_tiles_address,where the tiles of that picture begin
+7E00C0,u24,1,enemy_frames_pointer,where the frames of an enemy's animation are listed
+7E00C3,u24,1,enemy_times_pointer,where the times of an enemy's animation are listed
+7E00C6,u16,1,mover_now,the figure or effect sprite being moved
+7E00C8,u16,1,mover_word_offset,"twice that number, or a count"
+7E00CA,u16,1,mover_long_offset,"four times that number, or a place across"
+7E00CC,u8,2,mover_place,"where the mover is, across and down, or a count"
+7E00CE,u8,2,mover_goal,"where it is to go, across and down"
+7E00D0,u8,1,mover_near_goal,1 when the mover is near its goal
+7E00D1,u8,1,mover_near_limit,how near counts as near
+7E00D3,u8,1,way_start_x,"start of a way, across"
+7E00D4,u8,1,way_start_y,"start of a way, down"
+7E00D5,u8,1,way_end_x,"end of a way, across"
+7E00D6,u8,1,way_end_y,"end of a way, down"
+7E00D7,u16,1,way_difference_x,a way from left to right with its sign
+7E00D9,u16,1,way_difference_y,a way from top to bottom with its sign
+7E00DB,u8,1,way_angle,"direction of a way, 256 to a full turn"
+7E00DC,u16,1,way_angle_work,scratch word while a way's direction is looked up
+7E00DE,u16,1,way_length_x,length of a way across
+7E00E0,u16,1,way_length_y,length of a way down
+7E00E2,u16,1,way_angle_work_2,second scratch word while a way's direction is looked up
+7E00E4,u8,1,battle_records_prepared,set to $40 when the battle's records are prepared
+7E00E5,u8,1,figure_tiles_allowed,the main program allows the figures' tiles to be sent
+7E00E6,u24,1,anim_script_pointer,where the animation script being run is
+7E00EC,u8,1,window_layout_wanted,which of the two places of the battle windows the menu is laid out for
+7E00EE,u16,1,battle_presses,button presses the battle menu has not dealt with yet
+7E00F8,u16,1,battle_buttons,the buttons held in battle
+7E0200,u8,1,message_fighter,the character or enemy the next message names
+7E0201,u16,2,message_hit_points,hit points and most hit points the next message tells
+7E02A1,u8,1,text_colour_kind,which colours the letters use
+7E0501,u24,1,nmi_routine,the routine the vertical blank jumps to
+7E0505,u24,1,irq_routine,jump to the line interrupt's routine: the address
+7E0520,u8,12,palette_animations,"eight animations of the palettes, 12 bytes each: kind, first colour and the rest; this is the first"
+7E0524,u8,1,field_colours_rest,the field's colour routine is told to rest
+7E052C,u8,12,palette_animation_2,the second palette animation
+7E0538,u8,12,palette_animation_3,the third palette animation
+7E0544,u8,12,palette_animation_4,the fourth palette animation
+7E0550,u8,1,colour_change_kind,"colour changes of screen effects, eight records of 12 bytes: kind of the change"
+7E0551,u8,1,colour_change_first,the same records: first colour
+7E0552,u8,1,colour_change_count,the same records: how many colours
+7E0553,u8,1,colour_change_strength,"the same records: strength, in the upper five bits"
+7E0554,u8,1,colour_change_countdown,the same records: frames until the next step
+7E0555,u8,1,colour_change_period,the same records: frames between two steps
+7E0556,u8,1,colour_change_step,the same records: step of the change
+7E0557,u8,1,colour_change_goal_low,"the same records: the colour it goes to, low byte"
+7E0558,u8,1,colour_change_goal_high,"the same records: the colour it goes to, high byte"
+7E055C,u8,12,palette_animation_6,the sixth palette animation
+7E0575,u8,1,palette_animation_8_colour,first colour and direction of the eighth palette animation
+7E0580,u8,60,colour_change_entries,"the field's running colour changes: on, first colour, number of colours; 12 bytes each"
+7E0A00,u16,128,wave_offsets,"the wave: an offset across for each line entry, or for each line of a window"
+7E0B24,u8,11,battler_sprite_sizes,high table bytes of the battlers' sprites: four sprites each
+7E0B40,u8,384,lower_window_map,tile map of the battle's lower window
+7E0CC0,u8,1216,command_window_map,tile map of the battle's command and name windows
+7E11B0,u8,176,battler_sprites,four sprites of four bytes for each of the eleven battlers
+7E1580,u8,1280,held_items,"the party's items: five bytes each, the kind first and the count in the fourth"
+7E1A80,u8,455,battle_tech_records,"the known techs: records of 7 bytes with the tech or $FF first, then flags, costs and partners; those of one member come first"
+7E1AC6,u8,56,double_tech_records,known double techs: records of 7 bytes
+7E1AFE,u8,7,triple_tech_records,known triple tech: a record of 7 bytes
+7E1C57,u24,11,picture_pointers,where each battler's pictures lie
+7E1C78,u24,11,picture_list_pointers,where the list of each battler's picture parts lies
+7E1C99,u24,11,battler_movement_pointers,where the lists of each battler's animations lie: which picture at each step
+7E1CBA,u24,11,battler_duration_pointers,where the lists of the times of those steps lie
+7E1CDB,u8,20,tech_line_marks,not 0: the hand can stop at this line of the tech list
+7E1D00,u8,256,battle_field_places,"places and timers of all that moves on the battle field; also what the fighters' places are counted from by figure number, 12 bytes on"
+7E1D0C,u8,11,fighter_x,"place across of each fighter: 3 of the party, 8 enemies"
+7E1D17,u8,1,fighter_y_from_12,"the figures' places down, counted from number 12"
+7E1D23,u8,11,fighter_y,place down of each fighter
+7E1D2E,u16,1,list_figure_x,place across of the figure whose sprites are listed
+7E1D30,u16,1,list_figure_y,"place down of the figure whose sprites are listed, or the last entry of the sorted list"
+7E1D32,u16,1,list_sprite_x,place across of the sprite being listed
+7E1D34,u8,2,list_sprites_left,"how many sprites of the figure are left, or the high bytes of a trail's place"
+7E1D36,u16,1,list_attributes,palette and priority bits for the sprites being listed
+7E1D38,u16,1,list_sprite_y,place down of the sprite being listed
+7E1D39,u8,1,list_in_front_from_12,"which figures stand in front of all others, counted from number 12: bit 7 once that was drawn"
+7E1D3A,u16,1,list_offset_x,the figure's offset across as a word with its sign
+7E1D3C,u16,1,list_offset_y,the figure's offset down as a word with its sign
+7E1D42,u16,1,list_offsets_place,where the sprite's offsets are in the table
+7E1D73,u8,1,figure_tile_bytes_from_12,"bytes of sprite data of each figure's picture, counted from number 12"
+7E1D8A,u8,23,sorted_heights,"height at which each listed figure stands, for sorting"
+7E1DA1,u8,23,sorted_figures,"the listed figures from front to back, ended by $FF"
+7E1DC3,u16,1,sorted_place,which entry of the sorted list is being drawn
+7E1DC5,u16,1,list_figure,"the figure being drawn, 12 to 22"
+7E1DC7,u16,1,list_figure_bytes,bytes of sprite data its picture takes
+7E1DC9,u16,1,list_next_sprite,place of the next free sprite in the sprite table
+7E1DCB,u16,1,trail_figure,the figure whose trail is being drawn
+7E1DCD,u16,1,list_groups,how many groups of four sprites are to be copied
+7E2030,u8,16,effect_colours,"eight colours a screen effect borrows, as they should be"
+7E2100,u8,256,sprite_palettes,the sprites' half of the colours as they should be
+7E2230,u8,16,effect_colours_shown,the borrowed colours as they are shown
+7E2300,u8,256,shown_sprite_palettes,the sprites' half of the colours as effects change them
+7E2603,u16,1,character_hit_points,hit points in the first character's record
+7E2991,u8,1,message_settings,player's settings: message speed in bits 3 to 5
+7E2A21,u8,1,battle_scene_marks,bit 0 the battle with the darkened scene; bit 4 a special ending; bit 7 the music does not stay
+7E2C23,u8,42,character_names,names of the seven characters: 5 letters and an end
+7E2C56,u8,4,field_map_places,"where the four backgrounds' maps lie, from the field"
+7E2C66,u8,2,field_screen_layers,"layers on the main and the sub screen, from the field"
+7E2C68,u16,1,field_window_layers,"layers the windows cut, from the field"
+7E2C6A,u16,1,field_colour_math,"how colours mix, from the field"
+7E2C6C,u16,1,field_fixed_colours,"the fixed colour, from the field"
+7E2C6E,u16,1,field_screen_mode,"the picture mode, from the field"
+7E2C70,u16,6,field_scroll_places,"across and down for three backgrounds, from the field"
+7E2C7C,u8,28,kept_menu_cursors,remembered battle cursors of the seven characters: 4 bytes each
+7E2C98,u8,1,kept_item_list_top,remembered top row of the item list
+7E2C99,u8,1,kept_item_hand_row,remembered row of the hand in the item window
+7E2D00,u8,1024,effect_tile_buffer,"working buffer: tiles of an effect before they go to video RAM, its unpacked sprite layouts, the sprite tiles made at the start of a battle"
+7E2F00,u8,2560,effect_first_tiles,sprite tiles every battle needs
+7E420C,u8,1,stray_hdma_byte,a byte of work RAM written in place of the register of the same address
+7E4500,u8,6144,effect_layouts,32 layouts of up to 48 sprites with four bytes each: across and down and tile and attributes; a screen effect reads 16 places from here
+7E5D00,u8,128,single_sprite_layouts,sixteen layouts of one sprite: 8 bytes each
+7E5D80,u8,141,script_variables,variables that all parts of an animation script share; the first sixteen also serve as points
+7E5D9A,u8,1,band_on_sprites_mark,set when the colour band also lies over the sprites; not seen read
+7E5D9B,u8,1,effect_running,an effect of the screen is still under way
+7E5D9C,u8,1,script_number_1,first of the four numbers a script works with
+7E5D9D,u8,1,script_number_2,second of these numbers
+7E5D9E,u8,1,script_memory_x,"point remembered by animation scripts, across"
+7E5D9F,u8,1,script_memory_y,"point remembered by animation scripts, down"
+7E5DA0,u8,12,action_points,"the points of the action on the screen, across and down for each"
+7E5DAC,u8,17,script_part_active,not 0 for each of the sixteen parts of the animation script that is under way
+7E5DBD,u32,16,script_part_pointers,where each part of the animation script is; in the party's poses the countdowns and steps and marks of the members
+7E5DFD,u8,16,script_part_waits,frames each part of the animation script still waits
+7E5E0D,u8,8,enemy_wanted_moves,the way of moving the battle's program wants for each enemy
+7E5E15,u8,8,enemy_wanted_targets,the fighter the battle's program wants each enemy to watch
+7E5E1D,u8,8,enemy_kept_moves,the way of moving an enemy goes back to when it stops standing
+7E5E57,u8,1,first_member_accessory,accessory of the first member
+7E5FB0,u16,1,first_enemy_hit_points,hit points the first enemy has left
+7E5FB2,u16,1,first_enemy_full_hit_points,hit points the first enemy began with
+7E7BFD,u8,256,ground_map,"what the ground of the battle field is, one byte for 16 by 16 dots; $80 and $40 block"
+7E7CFD,u8,256,taken_squares,the squares of the battle field with those fighters stand on; the search for a path marks its way here
+7E7DFD,u8,256,path_squares_reached,squares the search for a path goes on from: ended with 0
+7E7EFD,u8,256,path_squares_next,squares it goes on from in the next round
+7E7FFD,u8,2816,path_maps_or_message_map,"the marked field with each fighter's own path, 256 bytes each; at the start of the battle the tile map for its numbers and marks"
+7E80FD,u8,512,panel_window_map,tile map of the panel above the battle windows
+7E8AFD,u8,256,path_map,the marked field of the fighter whose walk goes on
+7E8C2D,u8,512,sprite_high_keep_bits,by sprite number: the bits of the high table byte that are not its own
+7E8E2D,u8,512,sprite_high_x_bits,by sprite number: its high x bit in the high table byte
+7E902D,u8,512,sprite_high_offsets,by four times the sprite number: the byte of the high table
+7E922D,u8,176,number_sprites,sprites of the numbers over the fighters: four for each with four bytes; in the party's poses the times of the steps
+7E9245,u8,24,pose_step_pictures,pictures of the eight steps of each member's pose
+7E92DD,u8,11,number_ninth_bits,high table byte for the sprites of each fighter's number
+7E9403,u8,15,party_name_letters,names of the three members
+7E9412,u8,30,party_name_rows,the same as tile rows: letters then the marks above them
+7E9430,u8,35,all_name_letters,names of the seven characters: 5 letters each
+7E9453,u8,70,all_name_rows,the same as tile rows
+7E9499,u16,1,number_to_print,the number being turned into digits
+7E949B,u8,5,number_digit_tiles,the tiles of its digits
+7E949C,u8,4,printed_digits,"tiles of its four digits, thousands first"
+7E94A0,u8,16,text_letters,the text to split and afterwards its letters
+7E94B0,u8,16,text_marks,the row of marks above those letters
+7E94C0,u8,16,text_copy,the text as it was before it was split
+7E94D0,u8,129,tech_lists,the techs each member can choose with headings: 20 apart
+7E9551,u8,129,tech_list_places,the record number of each tech in those lists
+7E95D2,u8,1,battle_mark_95d2,set to $FF at the start of a battle and not seen read
+7E95D5,u8,1,active_menu_member,the member who chooses now; bit 7: nobody
+7E95D6,u8,4,members_in_line,the members whose gauge is full and whose window still has to open
+7E95DA,u8,1,members_in_line_count,how many of them there are
+7E95DB,u8,1,open_window_kind,"what the battle menu shows: 0 the commands, 1 the techs, 2 the items"
+7E95DC,u8,3,command_hands,the command each member's hand is at
+7E95DF,u8,3,tech_window_hands,the line of the tech window each member's hand is at
+7E95E5,u8,1,item_hand_row,the row of the item window the hand is at
+7E95E6,u8,1,item_list_top,the row of the item list at the top of its window
+7E95EB,u8,3,tech_list_tops,the line of the tech list at the top of each member's window
+7E95F1,u8,1,open_windows_less_one,"how many command windows are open, less one"
+7E9609,u8,1,picking_target,not 0: the buttons move the hand among targets
+7E960A,u8,1,one_target_only,"not 0: one target is taken, and the help line may name it"
+7E960B,u8,1,target_hands_turn,where in the list of targets the next hands are taken from: three at a time
+7E960C,u8,1,whole_group_mark,bit 7: all in the list are targets and the hand does not move
+7E960D,u8,1,target_kind,which targets the choice in the menu can have; bit 7: the panel is shown while they are picked
+7E960E,u8,1,target_pick_unused,cleared whenever the picking of a target begins or ends
+7E960F,u16,1,targeting_member,the member the targets are looked for
+7E9613,u8,1,no_target_mark,bit 7: nobody can be a target
+7E9614,u8,1,target_hand,the place of the hand in the list of targets
+7E9615,u8,1,order_kind,"what is being ordered: 0 an attack, 1 a tech, 2 an item"
+7E966E,u8,11,pose_list_lengths,low byte of the number of steps in each battler's pose lists
+7E9670,u8,1,figure_size_from_12,"the figures' size kinds, counted from number 12"
+7E9679,u8,2,picture_fighter,the fighter whose next picture is made and sent
+7E967B,u8,1,picture_number,which picture it is to be
+7E967C,u8,11,battler_sizes,size class of each battler's picture: 0 to 7
+7E9689,u8,3,member_frame_waits,frames until a member's next picture; while all are drawn anew the first word counts through the fighters
+7E968A,u8,1,member_frame_wait_second,the second member's of the same
+7E968B,u8,1,member_frame_wait_third,the third member's of the same
+7E968C,u8,8,member_pose_steps,the step of each member's animation; $FF begins it anew
+7E9694,u8,8,enemy_frame_waits,rounds until an enemy's next picture
+7E9698,u8,4,enemy_frame_waits_last_four,the last four enemies' of the same
+7E969C,u8,8,enemy_pose_steps,"the step of each enemy's animation, 0 to 3"
+7E96A4,u8,15,party_place_records,the members' places as the field gave them
+7E96B3,u8,40,enemy_place_records,the enemies' places as the field gave them: 5 bytes each
+7E96DB,u8,11,fighter_facing,"direction each fighter faces, 0 to 3"
+7E96E6,u8,3,enemy_facing_before_by_fighter,base by the fighter's number for the bytes that begin three on
+7E96E9,u8,8,enemy_facing_before,"the direction each enemy's animation was last taken for; also what the marks of fighters present are counted from by figure number, 12 bytes on"
+7E96F5,u8,11,fighter_present,1 for each fighter in the battle: 3 of the party and 8 enemies
+7E96F8,u8,8,enemies_present,1 for each enemy in the battle
+7E9700,u8,8,enemy_kind_marks,marks of the enemy's kind: floats or leads others or faces away
+7E9708,u8,11,fighter_body_dx,"from a fighter's place to the middle of its body, across"
+7E970B,u8,8,enemy_body_dx,the enemies' part of the same
+7E9713,u8,11,fighter_body_dy,"from a fighter's place to the middle of its body, down, with a sign"
+7E9716,u8,8,enemy_body_dy,the enemies' part of the same
+7E971E,u8,11,fighter_half_widths,half the width of a fighter's box
+7E9721,u8,8,enemy_half_widths,half the width of an enemy
+7E9729,u8,11,fighter_box_heights,how far a fighter's box goes up
+7E972C,u8,8,enemy_box_heights,the enemies' part of the same
+7E9734,u8,11,fighter_step_sizes,how far each fighter gets in a step
+7E9737,u8,8,enemy_step_distance,how far an enemy has walked from its start
+7E973F,u8,11,fighter_usual_delay,frames between two steps of a fighter's own walk
+7E9742,u8,8,enemy_usual_delay,the enemies' part of the same
+7E974A,u8,8,enemy_walk_kinds,"how each enemy moves now, and what its animation was last taken for; $FF: none yet"
+7E9752,u8,8,enemy_walk_targets,the battler an enemy walks towards or $FF
+7E975A,u8,11,box_lefts,left edge of each fighter's box
+7E9765,u8,11,box_tops,top edge of each fighter's box
+7E9770,u8,11,box_rights,right edge of each fighter's box
+7E977B,u8,11,box_bottoms,bottom edge of each fighter's box
+7E9786,u8,8,enemy_heading,direction each enemy goes in: 256 to a full circle
+7E9791,u8,8,enemy_turned_aside,not 0: the enemy's way was closed and it tries another one
+7E9799,u8,64,enemy_frame_times,how long each picture of an enemy's animation stays: 8 for each; 0 is the end
+7E97D9,u8,64,enemy_frames,the pictures of an enemy's animation: 8 for each
+7E9819,u8,8,enemy_step_countdowns,frames until an enemy's next step
+7E9831,u8,8,watched_place_x,where that fighter stood then: across
+7E9839,u8,8,watched_place_y,where that fighter stood then: down
+7E9841,u8,1,figure_in_group,which of a group's three figures is worked on
+7E9842,u8,17,enemy_walk_marks,set to $FF at the start of a battle
+7E984D,u8,22,fighter_name_numbers,the name the help line shows for each fighter: every second byte
+7E9853,u16,8,enemy_kinds,the kind number of each enemy
+7E986E,u8,1,search_kind,how the nearest fighter is looked for
+7E986F,u8,1,search_fighter,the fighter the question is about
+7E9870,u8,1,search_other,the fighter that is compared with him
+7E9871,u8,1,search_third,"a third fighter, or whether others stand in the way too"
+7E9872,u8,1,too_far_mark,bit 7: the two fighters are further apart than asked; also the answer yes to other questions
+7E9875,u8,1,ground_free_mark,not 0: the kind of ground is not looked at when a step is tried
+7E9876,u8,1,action_ended,the animation script has come to its end
+7E9877,u8,1,look_script,number of the action's script; the record of what an action uses begins here
+7E9878,u16,1,look_script_pointer,where that script lies
+7E987A,u8,1,look_pictures,first number of the pictures the action shows
+7E987B,u8,1,look_pictures_2,second number of them
+7E987C,u8,1,look_layer_effect,the action's effect on the layers behind or $FF
+7E987E,u8,1,look_layouts,number of the action's packed sprite layouts
+7E987F,u16,1,look_layouts_pointer,where they lie
+7E9881,u8,1,look_colours,number of the action's list of colours
+7E9882,u16,1,action_colour_list,where in the bank the action's colour loop list begins
+7E9884,u8,1,look_frames,number of the action's lists of frames
+7E9885,u16,1,look_frames_pointer,where they lie
+7E9888,u8,11,fighter_palettes,the line of colours each fighter is usually drawn in
+7E988B,u8,8,enemy_palettes,palette bits of the enemies' sprites
+7E9893,u16,1,reach_squared,the square of the distance two fighters may be apart
+7E9895,u8,1,anim_script_command,the command of the animation script that is being run
+7E9897,u8,8,enemy_walk_countdowns,frames until an enemy walks on
+7E989F,u8,8,enemy_walk_pauses,frames an enemy stays before it walks on
+7E98A7,u8,8,enemy_walks,1 while an enemy takes a short walk
+7E98AC,u8,3,enemy_walk_start_x_by_fighter,base by the fighter's number for the places that begin three bytes on: across
+7E98AF,u8,8,enemy_walk_start_x,"where an enemy's own walk began, across; an action sets it to where the enemy ended up"
+7E98B4,u8,3,enemy_walk_start_y_by_fighter,base by the fighter's number for the places that begin three bytes on: down
+7E98B7,u8,8,enemy_walk_start_y,"where an enemy's own walk began, down; an action sets it to where the enemy ended up"
+7E98BF,u8,11,fighter_usual_speed,dots of a step in a fighter's own walk
+7E98C2,u8,8,enemy_usual_speed,the enemies' part of the same
+7E98CA,u8,1,start_copy_step,which part of the first video RAM copies is next: 4 when all are done
+7E98CC,u8,3,enemy_kind_counts,how many enemies there are of each listed kind
+7E98FF,u16,3,listed_enemy_kinds,the kinds of enemy in the list of names or $FFFF
+7E9907,u8,11,shown_directions,the way each battler looks in the picture last made
+7E9912,u8,1,picture_made,a picture was made in this round: others have to wait
+7E9916,u8,3,recalled_command_cursors,remembered command of each member
+7E9919,u8,7,window_cursor_marks,where the menu's cursor was last drawn or $FF
+7E991F,u8,1,drawn_item_hand,the row the item window's hand was last drawn at or $FF
+7E9920,u8,1,drawn_item_row,row of the item list last drawn or $FF
+7E9922,u8,11,picture_put_off,not 0: the fighter's picture had to wait and goes first in the next round
+7E992D,u8,3,group_order,the order a group's three figures are looked at in; $FF for none
+7E9930,u8,1,attack_reach,"0: the attacker can walk up to the target; 1: he strikes from where he stands; also what the battlers' palettes are counted from by figure number, 12 bytes on"
+7E9931,u8,1,action_frame_count,frames since the action began
+7E993A,u8,1,quarter_frame_count,counts every fourth frame
+7E993B,u8,1,group_before,the group of figures this round began with
+7E993C,u8,11,battler_palettes,palette bits of each battler's sprites as shown now
+7E999F,u8,16,window_colour_copy,colours for the windows kept for the end of an effect
+7E99A9,u8,1,battler_priorities_from_12,"priority bits of the figures, counted from number 12"
+7E99AF,u8,3,action_start_x,"where the one who acts and the helpers stood when the action began, across"
+7E99B2,u8,3,action_start_y,"where the one who acts and the helpers stood when the action began, down"
+7E99B5,u8,11,battler_priorities,priority bits of each battler's sprites; an enemy with 0 is taken away when beaten and does not dissolve
+7E99CF,u16,1,escape_held_frames,frames L and R have been held
+7E99D1,u8,1,escape_tried,L and R are being held to run away
+7E99D2,u8,1,special_enemy_kind,"which special enemy the battle has, 0 for none; bit 7 when it ends in its own way"
+7E99D3,u8,1,special_enemy_colours,first colour the special enemy keeps for itself
+7E99D9,u8,1,busy_battler,the battler an action holds: 3 at the start
+7E99DA,u8,3,nearest_enemies,the enemy nearest to each member
+7E99E1,u8,1,battle_mode_setting,set when the battle waits while the player chooses
+7E99E2,u8,1,panel_map_changed,the panel's tile map is to be sent
+7E99E3,u8,1280,list_window_map,tile map of the item and tech lists
+7E9EE3,u8,7,tech_at_hand,"the record of the tech at the hand: number, kind of target, flags, costs and partners; $FF for none"
+7E9EE7,u8,1,partner_target_mark,the battler chosen with a tech or $FF
+7E9EEA,u8,6,map_transfer_kind,how the hardware copies a waiting tile map
+7E9EF0,u8,6,map_transfer_register,the register it is copied to
+7E9EF6,u8,6,map_transfer_source_low,low byte of its address
+7E9EFC,u8,6,map_transfer_source_high,high byte of its address
+7E9F02,u8,6,map_transfer_bank,bank of its address
+7E9F08,u8,6,map_transfer_size_low,low byte of its size
+7E9F0E,u8,6,map_transfer_size_high,high byte of its size
+7E9F14,u8,6,map_transfer_vram_low,low byte of its place in video RAM
+7E9F1A,u8,6,map_transfer_vram_high,high byte of its place in video RAM
+7E9F20,u8,1,gauge_style,how the time gauges look: from the settings
+7E9F25,u8,3,has_double_techs,1 if the member knows a double tech
+7E9F28,u8,3,has_triple_tech,1 if the member knows a triple tech
+7E9F29,u8,11,hit_points_can_be_seen,not 0: the help line may tell the fighter's hit points
+7E9F35,u8,1,item_picked,the item that was picked
+7E9F36,u16,1,item_picked_place,where its record lies in the list of items
+7E9F38,u8,3,order_partner_bits,further bits put into a member's order beside his number
+7E9F3B,u8,11,battler_usual_priorities,"the priority bits each battler's sprites had at the start of the battle, to go back to"
+7E9F46,u8,1,cursor_sprite_marks,palette bits of the cursor's sprites
+7E9F47,u16,88,figure_sprite_offsets,offset across and down of each sprite of a figure: 16 bytes a figure
+7E9FEB,u8,1,fighter_hidden_from_12,"the marks of hidden fighters, counted by figure number from 12"
+7E9FF7,u8,11,fighter_hidden,a fighter who is not drawn; bit 7: he cannot be aimed at either
+7E9FFA,u8,8,enemy_hidden,bit 7: an enemy cannot be aimed at and has no name shown
+7EA002,u8,1,leading_enemy,the enemy the others keep their places to
+7EA003,u8,11,fighter_has_body_middle,not 0: a number stands over the middle of the fighter's body and not over his place
+7EA006,u8,8,enemy_faces_away,1 for an enemy whose kind asks for it
+7EA00E,u8,1,script_part_offset,four times the number of the script's part being run
+7EA00F,u8,1,script_run_on,not 0: the next command is run in the same frame
+7EA010,u16,1,anim_script_slot,"which animation script is run: 0 to 3 a fighter, 4 the targets, 8 to 15 effect sprites"
+7EA012,u8,1,picture_send_state,how the sending of a battler's picture stands
+7EA013,u8,1,action_playing,an action's animation plays
+7EA014,u8,11,action_fighters,"fighters of the action: who acts, two helpers, then the targets, ended by $FF"
+7EA017,u8,2,first_two_targets,the first two battlers aimed at
+7EA018,u8,12,action_targets,list of all targets of the action: ended by a byte of $80 or more
+7EA01D,u8,2,battler_vanish_marks_base,base by battler number for the enemies' marks that begin three bytes on; bit 0: goes in a screen effect
+7EA01F,u8,1,effect_maps_sent,counts the tile maps sent
+7EA028,u8,1,sprites_held,the battle's sprites stand still while an effect asks for it
+7EA029,u8,1,irq_kept_sum_divides,the sum to begin again is a division
+7EA02A,u8,3,tech_list_lengths,entries in each member's tech list
+7EA039,u8,11,box_middle_x,"place a fighter's box is put round, across"
+7EA050,u8,11,box_middle_y,"place a fighter's box is put round, down"
+7EA05B,u8,48,layout_sprite_counts,how many sprites each layout of the effect sprites has
+7EA08B,u8,1,background_colours_round,not 0: the colours of a special enemy drawn as background go round too
+7EA08C,u8,11,special_enemy_parts,1 for a battler that is part of the special enemy
+7EA08F,u8,8,enemy_kind_mark_04,bit 2 of the marks of the enemy's kind
+7EA097,u8,1,demo_button_pressed,a button was pressed during a demo battle
+7EA098,u8,1,turning_member,the member who may turn to an enemy next; bit 7: he has asked for it
+7EA099,u8,1,techs_checked,the techs in the window have been looked through: whether they can be used is known
+7EA09A,u8,1,panel_held,not 0: the panel stays while a target is picked
+7EA09B,u8,11,fighter_sits_out,"not 0: a member who does not take part in what the party does now, as the field gave it"
+7EA0A6,u8,1,member_extra_on,the members have been given such bytes
+7EA0A7,u8,1,no_escape,the battle cannot be left
+7EA0A8,u8,11,fighter_is_out,"not 0: the fighter was taken out of the picture or a state keeps it out of the battle, so it cannot be aimed at"
+7EA0B3,u16,1,second_script_mark,not 0: the second set of the action's script is wanted
+7EA0B5,u8,3,member_holds_item,a member has taken an item out of the list
+7EA0B8,u8,24,member_held_item,"the item each member holds: 8 bytes, the kind first"
+7EA0D0,u8,1,item_window_redraw,the item window is to be drawn again
+7EA0D4,u8,1,keep_command_cursor,the player wants the command cursor remembered
+7EA0D5,u8,1,keep_list_cursors,the player wants the list cursors remembered
+7EA0D7,u8,1,framed_target,the target the panel was last drawn for
+7EA0D8,u8,3,recalled_techs,the tech each member chose last
+7EA0DB,u8,1,help_window_setting,bit 7 of the settings: explains the choice above the windows
+7EA0DC,u8,11,shadow_off,1 for a battler whose shadow is not shown
+7EA0E7,u8,11,number_bounce_height,how far up a damage number is in its bounce
+7EA0FD,u8,1,enemy_walks_held,counted up when an action begins: enemies take no steps of their own until it is cleared
+7EA0FE,u8,1,battle_over_mark,counted up when the battle ends and the party shows its pose: the marks of states are no longer drawn
+7EA0FF,u16,1,frog_equipment_offset,offset of Frog's equipment in the party's
+7EA101,u8,1,other_palettes_count,counts how often the fighters changed to the other sprite palettes
+7EA102,u8,1,poses_round_done,not 0: every fighter has had its turn in the stepping of poses
+7EA103,u8,3,member_poses_before,the pose each member's picture was last made for
+7EA10E,u8,1,escape_not_looked_at,not 0: the held buttons for running away are left alone
+7EA10F,u8,1,hit_points_lit,not 0: the member's hit points are written in the colour of danger now
+7EA110,u8,1,low_life_blink,0 and 1 by turns: low hit points blink
+7EA112,u8,1,start_frame_countdown,frames until a mark that blinks changes
+7EA113,u8,1,joined_enemy_mark,4 if the battle has an enemy made of parts
+7EA114,u8,1,quick_attack,the attack was ordered by its own button: the command's hand is not remembered
+7EA115,u16,1,magus_place,the place of Magus in the party
+7EA117,u8,1,magus_present,1 if Magus is in the party
+7EA118,u8,1,tiles_resend_countdown,frames until the first set of figure tiles is sent once more after an action
+7EA119,u8,3,member_falls,1 for each member this action brings down
+7EA124,u8,11,fighter_animation,animation a script has started for a fighter: 1 once and 2 over and over
+7EA12F,u8,11,fighter_picture_time,frames the fighter's picture still stays
+7EA13A,u8,11,fighter_animation_step,the step its animation is at
+7EA145,u8,11,fighter_played_once,not 0: a script's playing once has begun
+7EA150,u8,11,fighter_single_step,one more than the only step to be shown
+7EA15B,u8,11,fighter_on_path,not 0: the fighter is on a walk round what is in the way
+7EA166,u8,11,fighter_walks_begun,counts the walks of this kind a fighter has begun
+7EA17C,u8,11,flicker_countdown,frames until a fighter's flicker changes
+7EA186,u8,1,after_image_from_12,"which figures leave a trail, counted from number 12"
+7EA187,u8,11,flicker_side,1 while a flickering fighter is in the effect's colours
+7EA192,u8,11,after_image_mark,not 0: the fighter draws after-images
+7EA19D,u8,11,fighter_motion_over,set when a fighter's motion has ended
+7EA1A8,u8,8,sprite_animation,animation a script has started for an effect sprite: 1 once and 2 over and over
+7EA1B0,u8,8,sprite_picture_time,frames the effect sprite's picture still stays
+7EA1B8,u8,8,sprite_animation_step,the step an effect sprite's animation is at
+7EA1C0,u8,8,sprite_played_once,not 0: a script's playing once has begun
+7EA1C8,u8,8,sprite_single_step,one more than the only step to be shown of an effect sprite's animation; 0: all of them
+7EA1D8,u8,8,sprite_shown,not 0: the effect sprite is drawn
+7EA1E0,u8,8,sprite_motion_over,set when an effect sprite's motion has ended
+7EA1E8,u16,11,fighter_picture_lists,where the pictures of a fighter's animation are listed
+7EA1FE,u16,11,fighter_time_lists,where the times of its steps are listed
+7EA214,u8,11,fighter_animation_facing,the way the fighter faced at the last step
+7EA21F,u8,1,animation_turn,the fighter looked at first for a due picture
+7EA220,u16,8,sprite_frame_lists,where the list of frames each effect sprite plays begins
+7EA230,u8,8,sprite_facing,"direction each effect sprite faces, 0 to 3"
+7EA238,u8,8,sprite_frame_list_marks,number of the step with the middle mark in that list or 0
+7EA240,u16,8,sprite_x,place across of each effect sprite
+7EA250,u16,8,sprite_y,place down of each effect sprite
+7EA260,u16,8,sprite_shift_x,shift across of each effect sprite from its place
+7EA270,u16,8,sprite_shift_y,shift down of each effect sprite from its place
+7EA280,u16,16,frame_lists,where each of the action's lists of frames begins
+7EA2A0,u8,16,frame_list_marks,number of the step with the middle mark in each list or 0
+7EA2B0,u16,1,script_point_x,"point a script's command named, across"
+7EA2B2,u16,1,script_point_y,"point a script's command named, down"
+7EA2B4,u8,1,script_facing,"direction a script's command named, 0 to 3"
+7EA2B5,u8,1,enemy_move_kind,the way of moving that is being worked on
+7EA2B6,u16,1,script_sprite,effect sprite the script being run is for
+7EA2B7,u8,1,part_script_mark,cleared at the start of an action
+7EA2B8,u8,8,sprite_facing_before,compared with the direction the effect sprite faces now
+7EA2C0,u8,8,sprite_pictures,the picture an effect sprite shows with mirror and stop marks
+7EA2C8,u8,11,pose_list_lengths_high,high byte of the number of steps in each battler's pose lists
+7EA2D3,u8,24,layout_rows,the rows of a packed layout: a bit for each sprite
+7EA2EB,u8,11,fighter_step_countdown,frames until a fighter's next step
+7EA2F6,u8,8,sprite_step_countdown,frames until an effect sprite's next step
+7EA2FE,u8,11,fighter_step_delay,frames between two steps of a fighter
+7EA309,u8,8,sprite_step_delay,frames between two steps of an effect sprite
+7EA311,u8,11,fighter_walked,dots a fighter has walked since it set out
+7EA31C,u8,8,sprite_walked,dots an effect sprite has walked since it set out
+7EA324,u8,11,fighter_speed,dots a fighter moves a step
+7EA32F,u8,8,sprite_speed,dots an effect sprite moves a step
+7EA337,u8,11,fighter_moving,not 0: the frame work moves the fighter
+7EA342,u8,8,sprite_moving,not 0: the frame work moves the effect sprite
+7EA34A,u8,11,fighter_walk_heading,"direction a fighter walks in, 256 to a full turn"
+7EA355,u8,8,sprite_walk_heading,direction an effect sprite walks in
+7EA35D,u8,11,fighter_from_x,"where a fighter's motion began, across"
+7EA368,u8,8,sprite_from_x,"where an effect sprite's motion began, across"
+7EA370,u8,11,fighter_from_y,"where a fighter's motion began, down"
+7EA37B,u8,8,sprite_from_y,"where an effect sprite's motion began, down"
+7EA383,u8,11,fighter_goal_x,"where a fighter's motion ends, across"
+7EA38E,u8,8,sprite_goal_x,"where an effect sprite's motion ends, across"
+7EA396,u8,11,fighter_goal_y,"where a fighter's motion ends, down"
+7EA3A1,u8,8,sprite_goal_y,"where an effect sprite's motion ends, down"
+7EA3A9,u8,16,script_part_move_length,length of the moving command each part is at
+7EA3B9,u8,4,colour_loop_on,1 while a colour loop runs
+7EA3BD,u8,4,colour_loop_steps,the present step of a colour loop
+7EA3C1,u8,4,colour_loop_countdowns,frames until a colour loop's next step
+7EA3C5,u8,4,colour_loop_periods,frames for each step
+7EA3C9,u8,4,colour_loop_first,first entry of the loop
+7EA3CD,u8,4,colour_loop_last,last entry of the loop
+7EA3D1,u8,1,numbers_shown,the numbers of damage are on the screen
+7EA3D2,u8,1,number_bounce_step,which step of their bounce the damage numbers are at
+7EA3D3,u8,1,number_hit,which of up to six hits the numbers are for
+7EA3D4,u8,11,number_sprite_marks,1 for a battler whose number is on the screen
+7EA3DF,u8,88,sprite_order_marks,a row of eleven fighters for each effect sprite: its number with bit 7 for before and bit 6 for behind the fighter
+7EA437,u8,8,sprite_leader,whom an effect sprite goes along with: a fighter; bit 6 another effect sprite; bit 7 nobody
+7EA43F,u8,1,command_hand_redraw,the hand at the commands is to be drawn again
+7EA440,u8,1,pose_found,the pose that was found for the fighter being looked at
+7EA441,u8,11,wanted_state_looks,"the way of showing its state, a mark or colours, that each battler should have; $FF none, $80 weakness"
+7EA44C,u8,11,shown_state_looks,the way of showing its state that each battler has now
+7EA457,u8,11,state_look_cleared,cleared when a battler shows no state
+7EA46D,u8,11,member_glow,a member's colours glow by its state
+7EA478,u8,11,state_own_colours,set while two colours of a battler's figure are others by its state
+7EA483,u8,11,state_look_cleared_too,cleared as well when a battler shows no state
+7EA48E,u8,11,state_mark_on,a mark of its state is shown at a battler
+7EA498,u8,1,fighter_shift_x_from_12,"the fighters' shifts across, counted by figure number from 12"
+7EA499,u8,11,member_glow_place,where a member's glow is in its table of colours
+7EA4A3,u8,1,fighter_shift_y_from_12,"the fighters' shifts down, counted by figure number from 12"
+7EA4A4,u8,11,fighter_shift_x,"dots a fighter is drawn beside its place, with a sign"
+7EA4AF,u8,11,fighter_shift_y,"dots a fighter is drawn below its place, with a sign"
+7EA4BA,u8,11,state_mark_countdown,frames until the mark's next picture
+7EA4C5,u8,11,state_mark_delay,frames each picture of the mark stays
+7EA4D0,u8,11,state_mark_kind,where the mark's pictures are in their table
+7EA4DB,u8,11,state_mark_picture,which picture of the mark is shown
+7EA4DC,u8,11,start_directions,the way each battler looks at the start
+7EA4E7,u8,1,attack_weapon,the weapon the attacker holds
+7EA4E8,u8,6,effect_point_ties,"whom each of the screen effects' points goes along with: one more than the number of a fighter in the action or of an effect sprite, or 0"
+7EA4EE,u8,1,target_changed,the hand has gone to another target: the help line may have to move
+7EA4EF,u8,1,sort_step,counts to 62 and begins again
+7EA4F0,u8,16,script_part_walk_length,length of the walking command each part is at
+7EA500,u8,11,path_step_countdown,what is left of a fighter's step on its path: bit 7 when done
+7EA513,u8,1,path_start_square,the square a path begins at
+7EA515,u8,1,path_goal_square,the square it leads to
+7EA517,u8,11,path_turn,which movement the fighter's step on the path is
+7EA522,u8,11,path_step_count,cleared when a fighter sets out on a path
+7EA53D,u8,11,path_square,the square a fighter has come to
+7EA548,u8,11,path_way_back,the way a fighter must not go on because it came from there
+7EA553,u8,11,path_step_x,where a fighter is on its path: across
+7EA55E,u8,11,path_step_y,where a fighter is on its path: down
+7EA569,u32,16,script_part_return,where each part of the script goes on after a common piece
+7EA5AA,u8,11,fighter_heading,"direction a fighter is heading, 256 to a full turn"
+7EA5B5,u8,8,sprite_heading,direction an effect sprite is heading
+7EA5BD,u8,1,script_walk_steps,steps operand of a walk command
+7EA5BE,u8,1,heading_goal_x,the second place of a direction: across
+7EA5BF,u8,1,heading_first_place,the number that names its first place
+7EA5C0,u8,1,heading_goal_y,the second place of a direction: down
+7EA5C1,u8,1,battler_in_front_from_12,"which figures are to stand in front of all others, counted from number 12"
+7EA5C2,u8,3,member_square_marks,$C0 for each member
+7EA5C5,u8,8,enemy_square_marks,$80 for an enemy that floats else $C0
+7EA5CC,u8,1,battler_has_shadow_from_12,"which figures have a shadow, counted from number 12"
+7EA5CD,u8,11,fighter_in_front,1: the fighter is drawn before everybody; bit 7: nobody is stopped by it
+7EA5D0,u8,8,enemy_floats,$80 for an enemy that floats
+7EA5D8,u8,11,fighter_unread_mark,"counted up and cleared by two script commands, read by nothing"
+7EA5DB,u8,8,enemy_float_step,cleared when an enemy is placed
+7EA5E3,u8,1,sprite_priority_bits,priority bits the battle's sprites start with
+7EA5E4,u8,8,enemy_spot_x,the spot an enemy makes for: across
+7EA5EC,u8,8,enemy_spot_y,the spot an enemy makes for: down
+7EA5F4,u8,8,orbit_turns_back,which way round an enemy circles
+7EA5FC,u8,1,orbit_radius,how far from the watched fighter it circles
+7EA5FD,u8,8,pace_middle_kept,not 0: the enemy that walks round its first place has taken its middle
+7EA605,u8,8,pace_middle_x,middle an enemy walks round: across
+7EA60D,u8,8,pace_middle_y,middle an enemy walks round: down
+7EA615,u8,8,pace_angle,where on that round it is
+7EA61D,u8,8,pace_turns_back,which way round it goes
+7EA625,u8,1,pace_radius,how wide the round is
+7EA62D,u8,12,targets_shown,"the fighters the hands point at, ended by $FF"
+7EA639,u8,11,fighter_steps_left,steps a walking fighter still has to do
+7EA644,u8,8,sprite_steps_left,steps a walking effect sprite still has to do
+7EA64E,u8,1,named_target,the fighter the help line names
+7EA64F,u8,1,target_mark_cleared,cleared when targets are looked for
+7EA650,u16,1,layout_number,the layout being made
+7EA652,u16,1,layout_from,where in the unpacked layouts the reading is
+7EA654,u16,11,picture_upper_buffers,where the upper row of a battler's picture is made
+7EA66A,u16,11,picture_lower_buffers,where the lower row is made
+7EA680,u16,11,picture_upper_vram,where the upper row goes in video RAM
+7EA696,u16,11,picture_lower_vram,where the lower row goes in video RAM
+7EA6AC,u16,11,picture_upper_sizes,bytes of the upper row
+7EA6C2,u16,11,picture_lower_sizes,bytes of the lower row
+7EA6D8,u8,1,target_mark_cleared_too,cleared as well when targets are looked for
+7EA6D9,u8,4,command_window_members,the member of each open command window; bit 7: closed
+7EA6DD,u8,1,active_window,the command window that is in front; bit 7: none
+7EA6DE,u8,1,open_window_count,how many command windows are open
+7EA6DF,u8,1,drawn_window,the command window drawn last; $FE and $FF have it drawn again
+7EA6E0,u8,1,panel_member_turn,the member whose line of the panel is written next
+7EA6E1,u8,384,shown_list_map,the part of the list window's tile map that is shown
+7EA861,u8,1,tech_list_part,which part of the tech list is made next
+7EA862,u8,1,tech_list_being_made,not 0: the tech list is still being made: the buttons wait
+7EA863,u8,3,recalled_tech_rows,remembered row of each member's tech list
+7EA866,u8,3,recalled_tech_scrolls,remembered top of each member's tech list
+7EA869,u8,1,tech_frame_step,how far the tech window's frame has been put up
+7EA86A,u8,1,tech_frame_wanted,the tech window's frame is to be put up
+7EA86B,u8,1,menu_to_return_to,"what the menu showed before a target was picked, and one more; 0: nothing was put aside"
+7EA86D,u8,11,fighter_motion,"kind of motion: 0 line, 1 arc, 2 walk, 3 circle, 4 high leap, 5 ellipse, 6 shake, 7 curve"
+7EA878,u8,8,sprite_motion,kind of motion of an effect sprite
+7EA880,u16,1,way_step_x,"step across of the way just worked out, 8 bits after the point"
+7EA882,u16,1,way_step_y,"step down of the way just worked out, 8 bits after the point"
+7EA888,u16,11,fighter_step_x,step across of a fighter's motion
+7EA89E,u16,8,sprite_step_x,step across of an effect sprite's motion
+7EA8AE,u16,11,fighter_step_y,step down of a fighter's motion
+7EA8C4,u16,8,sprite_step_y,step down of an effect sprite's motion
+7EA8D4,u16,11,fighter_moved_x,how far across a fighter's motion has come
+7EA8EA,u16,8,sprite_moved_x,how far across an effect sprite's motion has come
+7EA8FA,u16,11,fighter_moved_y,how far down a fighter's motion has come
+7EA910,u16,8,sprite_moved_y,how far down an effect sprite's motion has come
+7EA920,u32,11,fighter_rise,how fast a leaping fighter rises or falls now
+7EA94C,u32,8,sprite_rise,how fast a leaping effect sprite rises or falls now
+7EA96C,u32,11,fighter_height,how high a leaping fighter is
+7EA998,u32,8,sprite_height,how high a leaping effect sprite is
+7EA9B8,u16,11,fighter_gravity,what a leaping fighter's rise changes by each step
+7EA9CE,u16,8,sprite_gravity,what a leaping effect sprite's rise changes by each step
+7EA9DE,u16,11,fighter_falling,not 0: the leaping fighter is on its way down
+7EA9F4,u16,8,sprite_falling,not 0: the leaping effect sprite is on its way down
+7EAA04,u16,11,fighter_leap_height,height setting of a fighter's leap; 0 doubles it
+7EAA1A,u16,8,sprite_leap_height,height setting of an effect sprite's leap
+7EAA2A,u8,11,fighter_leap_downwards,0: a fighter's leap goes upwards first
+7EAA35,u8,8,sprite_leap_downwards,0: an effect sprite's leap goes upwards first
+7EAA3D,u16,11,fighter_first_rise,rise a fighter's leap began with
+7EAA53,u16,8,sprite_first_rise,rise an effect sprite's leap began with
+7EAA63,u8,1,leading_enemy_present,set when the enemies keep their places to one of them
+7EAA64,u8,8,enemy_leader_distance_x,x from that enemy to each other
+7EAA6C,u8,8,enemy_leader_distance_y,y from that enemy to each other
+7EAA74,u8,11,fighter_circle_x,"middle a fighter goes round, across"
+7EAA7F,u8,8,sprite_circle_x,"middle an effect sprite goes round, across"
+7EAA87,u8,11,fighter_circle_y,"middle a fighter goes round, down"
+7EAA92,u8,8,sprite_circle_y,"middle an effect sprite goes round, down"
+7EAA9A,u8,11,fighter_circle_angle,angle a fighter is at on its circle
+7EAAA5,u8,8,sprite_circle_angle,angle an effect sprite is at on its circle
+7EAAAD,u16,11,fighter_circle_steps,steps a fighter still goes round
+7EAAC3,u16,8,sprite_circle_steps,steps an effect sprite still goes round
+7EAAD3,u8,11,fighter_circle_turn,"what a fighter's angle changes by each step, with a sign"
+7EAADE,u8,8,sprite_circle_turn,what an effect sprite's angle changes by each step
+7EAAE6,u8,11,fighter_circle_radius,how far from the middle a fighter goes round
+7EAAF1,u8,8,sprite_circle_radius,how far from the middle an effect sprite goes round
+7EAAF9,u8,1,leap_peak_x,"point in the air above half of a high leap, across"
+7EAAFA,u8,1,leap_peak_y,"point in the air above half of a high leap, down"
+7EAAFB,u8,1,turn_speed_high,cleared at the start of an action
+7EAAFC,u16,1,leap_wait,frames until the leaper of a pair starts
+7EAAFE,u16,1,dash_wait,"length of a way, then frames until the dash to the leap's peak starts"
+7EAB00,u8,11,fighter_leap_part,part of its high leap a fighter is in
+7EAB0B,u8,8,sprite_leap_part,part of its high leap an effect sprite is in
+7EAB13,u8,11,fighter_shake_frames,frames a fighter still shakes
+7EAB1E,u8,11,fighter_shake_width,how far a fighter shakes
+7EAB29,u8,11,fighter_shake_countdown,frames until the next change of a shake
+7EAB34,u8,11,fighter_shake_delay,frames between two changes of a shake
+7EAB3F,u8,11,fighter_shake_side,which of its two places a shaking fighter is at
+7EAB4A,u8,1,colour_round_countdown,frames until the effect's colours on the fighters go one further
+7EAB4B,u8,1,colour_round_period,frames for each step of that
+7EAB4E,u8,1,colour_round_on,not 0: these colours go round
+7EAB4F,u8,8,sprite_order_fighter,"the fighter an effect sprite is drawn before or behind, also while it circles him"
+7EAB57,u8,8,sprite_usual_priorities,"the priority bits each effect sprite had at the start of the battle, to go back to"
+7EAB5F,u8,8,sprite_priorities,priority bits of each effect sprite
+7EAB67,u8,11,after_image_delay,frames between two after-images
+7EAB71,u8,1,after_image_delay_from_12,"frames between two drawings of a trail, counted from number 12"
+7EAB72,u8,11,after_image_countdown,frames until the next after-image
+7EAB7C,u8,1,after_image_countdown_from_12,"frames until a trail is drawn again, counted from number 12"
+7EAB7D,u8,11,after_image_second_delay,"second number of the after-image command, read by nothing"
+7EAB87,u8,1,after_image_1_x_from_12,"the first copy's place across, counted from number 12"
+7EAB88,u8,11,after_image_second_countdown,"set to 1 with the second number, read by nothing"
+7EAB92,u8,1,after_image_1_y_from_12,"the first copy's place down, counted from number 12"
+7EAB93,u8,11,after_image_1_x,"first after-image of each fighter, across"
+7EAB9D,u8,1,after_image_2_x_from_12,"the second copy's place across, counted from number 12"
+7EAB9E,u8,11,after_image_1_y,"first after-image, down"
+7EABA8,u8,1,after_image_2_y_from_12,"the second copy's place down, counted from number 12"
+7EABA9,u8,11,after_image_2_x,"second after-image, across"
+7EABB3,u8,1,after_image_3_x_from_12,"the third copy's place across, counted from number 12"
+7EABB4,u8,11,after_image_2_y,"second after-image, down"
+7EABBE,u8,1,after_image_3_y_from_12,"the third copy's place down, counted from number 12"
+7EABBF,u8,11,after_image_3_x,"third after-image, across"
+7EABC9,u8,1,after_image_4_x_from_12,"the fourth copy's place across, counted from number 12"
+7EABCA,u8,11,after_image_3_y,"third after-image, down"
+7EABD4,u8,1,after_image_4_y_from_12,"the fourth copy's place down, counted from number 12"
+7EABD5,u8,11,after_image_4_x,"fourth after-image, across"
+7EABE0,u8,11,after_image_4_y,"fourth after-image, down"
+7EABEB,u8,11,fighter_line_steps,steps a fighter still has on its straight way
+7EABF6,u8,8,sprite_line_steps,steps an effect sprite still has on its straight way
+7EABFE,u8,11,fighter_leap_steps,steps a fighter still has in its leap
+7EAC09,u8,8,sprite_leap_steps,steps an effect sprite still has in its leap
+7EAC11,u8,11,fighter_homing_angle,direction a fighter flies in while it turns to its goal
+7EAC1C,u8,8,sprite_homing_angle,direction an effect sprite flies in while it turns to its goal
+7EAC24,u8,11,fighter_homing_straight,not 0: the fighter has turned to its goal and flies straight on
+7EAC2F,u8,8,sprite_homing_straight,not 0: the effect sprite has turned to its goal and flies straight on
+7EAC37,u8,11,fighter_homing_left,"which way a fighter turns to its goal: 0 its angle grows, 1 it shrinks"
+7EAC42,u8,8,sprite_homing_left,"which way an effect sprite turns to its goal: 0 its angle grows, 1 it shrinks"
+7EAC4A,u8,2,heading_from,place across and down that a heading is worked out from
+7EAC4C,u8,2,heading_goal,place across and down that it points to
+7EAC4E,u8,2,heading_way_x,way across between them: low byte and sign
+7EAC50,u8,2,heading_way_y,way down between them: low byte and sign
+7EAC52,u8,1,heading_angle,the heading worked out
+7EAC53,u16,1,heading_column,column in the table of angles
+7EAC55,u16,1,heading_size_x,size of the way across
+7EAC57,u16,1,heading_size_y,size of the way down
+7EAC58,u8,1,after_image_1_x_high_from_12,"high byte of the first copy's place across, counted from number 12"
+7EAC59,u16,1,heading_entry,entry in the table of angles; its high byte falls on the mark that has the damage numbers bounce
+7EAC5A,u8,1,numbers_bounce,the damage numbers bounce: set as they appear and cleared after the last step; the next ones wait for it
+7EAC5C,u8,13,kept_action_targets,the battlers aimed at: a second list ended by $FF
+7EAC63,u8,1,after_image_1_y_high_from_12,"high byte of the first copy's place down, counted from number 12"
+7EAC64,u8,11,after_image_1_x_high,high byte of the first copy's place across
+7EAC6E,u8,1,after_image_2_x_high_from_12,"high byte of the second copy's place across, counted from number 12"
+7EAC6F,u8,11,after_image_1_y_high,high byte of the first copy's place down
+7EAC79,u8,1,after_image_2_y_high_from_12,"high byte of the second copy's place down, counted from number 12"
+7EAC7A,u8,11,after_image_2_x_high,high byte of the second copy's place across
+7EAC84,u8,1,after_image_3_x_high_from_12,"high byte of the third copy's place across, counted from number 12"
+7EAC85,u8,11,after_image_2_y_high,high byte of the second copy's place down
+7EAC8F,u8,1,after_image_3_y_high_from_12,"high byte of the third copy's place down, counted from number 12"
+7EAC90,u8,11,after_image_3_x_high,high byte of the third copy's place across
+7EAC9A,u8,1,after_image_4_x_high_from_12,"high byte of the fourth copy's place across, counted from number 12"
+7EAC9B,u8,11,after_image_3_y_high,high byte of the third copy's place down
+7EACA5,u8,1,after_image_4_y_high_from_12,"high byte of the fourth copy's place down, counted from number 12"
+7EACA6,u8,11,after_image_4_x_high,high byte of the fourth copy's place across
+7EACB1,u8,11,after_image_4_y_high,high byte of the fourth copy's place down
+7EACBC,u8,72,enemy_name_rows,names of the listed enemies as tile rows
+7EAD9C,u32,66,number_records,numbers to show for six hits on eleven fighters: the amount and its kind in a word each
+7EAD9E,u16,1,shown_number_kinds,the kind in the first of those records: 0 none and 3 damage and 5 a miss
+7EAE93,u8,1,shown_action_number,number of the tech or item
+7EAE94,u8,1,action_script_flags,bit 6: the second set of the script is wanted
+7EAE9B,u8,1,action_critical,bit 7: a critical hit
+7EAEB0,u8,8,enemy_defeated,an enemy has been defeated and is to leave the picture
+7EB3FE,u8,2,message_tiles_before,the word before the message band's tiles: the clearing counts down to it
+7EB400,u8,512,message_tiles_upper,"tiles of the message band, upper half"
+7EB600,u8,512,message_tiles_lower,"tiles of the message band, lower half"
+7EB7FF,u8,1,circle_width_before,the byte before the widths: base for lines counted from 1
+7EB800,u8,256,circle_widths,half the width of a circle at each line from its middle
+7EB900,u8,256,circle_edges_above,edges of a circle for the lines above its middle
+7EBA00,u8,256,circle_edges_below,edges of a circle for the lines from its middle down
+7EBB00,u8,1,battle_brightness,brightness of the picture
+7EBB01,u16,1,scene_drift_x,the scene's own movement across
+7EBB03,u16,1,scene_drift_y,the scene's own movement down
+7EBB05,u8,384,cleared_line_block,384 bytes cleared at the battle's start and not used by name
+7EBB06,u8,127,colour_band_blue,"the colour band, blue: four bytes an entry, first the layers it is mixed with, then the intensity"
+7EBB86,u8,127,colour_band_green,"the colour band, green: four bytes an entry, first the layers it is mixed with, then the intensity"
+7EBC06,u8,127,colour_band_red,"the colour band, red: four bytes an entry, first the layers it is mixed with, then the intensity"
+7EBC85,u8,1,line_bg1_map,background 1's map place for the line tables
+7EBC86,u8,1,line_bg2_map,background 2's map place
+7EBC87,u8,1,line_bg3_map,background 3's map place
+7EBC88,u8,1,line_bg4_map,background 4's map place
+7EBC89,u16,64,line_bg1_scroll,"background 1's position, across and down, for 32 line entries"
+7EBD09,u16,64,line_bg2_scroll,background 2's position
+7EBD89,u16,128,line_bg3_scroll,"background 3's position, 64 line entries"
+7EBE89,u16,1,screen_layers,layers on the main and the sub screen
+7EBE8B,u16,1,window_layers,layers the windows cut on both screens
+7EBE8D,u16,1,screen_layers_sent,layers of the picture as the line tables send them this frame
+7EBE8F,u16,1,window_layers_sent,"layers the windows cut, as the line tables send them this frame"
+7EBE91,u16,1,colour_math,"how colours mix, and which layers do"
+7EBE93,u16,1,fixed_colour_now,the fixed colour that is mixed in
+7EBE95,u16,1,colour_math_sent,colour mixing as the line tables send it this frame
+7EBE97,u16,1,fixed_colour_sent,the fixed colour as the line tables send it this frame
+7EBE99,u16,1,screen_mode,the picture mode
+7EBE9B,u16,2,menu_maps,tile map places on the lines of the menu's windows
+7EBE9F,u16,4,menu_scroll_bg1,"scroll places of background 1 on the lines of the menu's windows, across and down, two pairs"
+7EBEA7,u16,2,menu_scroll_bg2,scroll place of background 2 on those lines
+7EBEAB,u16,96,menu_text_lines_upper,"scroll places of background 3 for 48 lines of the windows at the top, across and down"
+7EBF6B,u16,96,menu_text_lines_lower,the same for the windows at the bottom
+7EC02B,u16,2,menu_layers,layers shown on the lines of the menu's windows
+7EC02F,u8,288,menu_shading,"colour mixing on the lines of the menu's windows, four bytes a line"
+7EC14F,u8,2,menu_picture_mode,picture mode on the lines of the menu's windows
+7EC151,u16,1,whole_window_edges_one,"edges of the first window where it covers all or nothing, this frame"
+7EC153,u16,1,whole_window_edges_two,the same for the second window
+7EC155,u16,1,window_edges_one_wanted,what the first becomes in the next frame
+7EC157,u16,1,window_edges_two_wanted,what the second becomes
+7EC159,u16,1,menu_edges_spare_one,edges of the first window on lines that do not change
+7EC15B,u16,1,menu_edges_spare_two,edges of the second window on lines that do not change
+7EC15D,u8,4,line_table_one_lead,entry before the first line table: filling loops count down to it and a ripple begins its scroll table here
+7EC161,u8,896,line_table_one,"made in even frames while the other is shown, four bytes a line: left and right edge of both windows, or the scroll of a rippled layer"
+7EC4DD,u8,4,line_table_two_lead,entry before the second line table
+7EC4E1,u8,896,line_table_two,the same table made in odd frames
+7EC861,u8,1,window_choice_bg12,which windows backgrounds 1 and 2 use
+7EC862,u8,1,window_choice_bg34,which windows backgrounds 3 and 4 use
+7EC863,u8,1,window_choice_sprites,which windows sprites and colours use
+7EC864,u8,1,window_logic_layers,how the two windows combine for the backgrounds
+7EC865,u8,1,window_logic_sprites,how they combine for sprites and colours
+7EC866,u8,1,fixed_colour_wanted,the fixed colour as scripts set it
+7EC867,u8,45,line_table_maps,line table: map places
+7EC894,u8,45,line_table_bg1,line table: background 1's position
+7EC8C1,u8,45,line_table_bg2,line table: background 2's position
+7EC8EE,u8,45,line_table_bg3,line table: background 3's position
+7EC91B,u8,45,line_table_layers,line table: layers and their windows
+7EC948,u8,45,line_table_math,line table: colour mixing
+7EC975,u8,45,line_table_mode,line table: picture mode
+7EC9A2,u8,45,line_table_windows_a,"line table: window edges, one frame"
+7EC9CF,u8,45,line_table_windows_b,"line table: window edges, the other frame"
+7EC9FC,u8,1,effect_map_count,"record of the effect: number of tile maps, and a bit of the tile set's number"
+7EC9FD,u8,1,effect_tile_set,record of the effect: first tile set
+7EC9FE,u16,1,effect_map_number,record of the effect: first packed tile map
+7ECA00,u8,1,effect_map_base,record of the effect: number its scripts count maps from
+7ECA01,u8,1,effect_map_rows,record of the effect: rows of a tile map
+7ECA02,u16,10,fixed_scroll_places,"scroll places of parts of the picture that never move, across and down, five pairs"
+7ECA16,u8,1,effect_map_place,which of four places in video RAM the next tile map goes to
+7ECA17,u8,1,effect_map_ready,a tile map waits to be sent
+7ECA18,u16,1,effect_map_source,where that tile map lies
+7ECA1B,u16,1,effect_map_base_kept,copy of two bytes of the effect's record
+7ECA1D,u8,1,line_channels_on,which line channels run
+7ECA1E,u8,1,window_move,0 the windows stand; 1 opening; $80 closing; $FF start opening
+7ECA1F,u8,1,window_move_steps,steps left of opening or closing
+7ECA20,u8,1,frame_wait_mark,set by the program that waits; the vertical blank clears it
+7ECA21,u8,1,window_layout,which of the two places the battle windows are at
+7ECA22,u8,1,window_layout_shown,the layout whose line tables are loaded
+7ECA23,u8,1,layout_button_held,the button that changes the layout is still held
+7ECA24,u8,1,load_line_tables,the line tables are to be loaded
+7ECA25,u8,1,screen_layout,"which set of line tables: 0 the windows, 2 opened, 8 leaving, 12 closing, 14 closed"
+7ECA26,u8,1,transfer_part_waits,a part of a large transfer waits for the vertical blank
+7ECA27,u16,1,transfer_source,where that part comes from
+7ECA29,u8,1,transfer_source_bank,bank of its source
+7ECA2A,u16,1,transfer_target,the word of video memory it goes to
+7ECA2C,u16,1,transfer_part_size,how many bytes that part has
+7ECA2E,u16,1,transfer_size_left,bytes of the large transfer still to go
+7ECA30,u16,1,transfer_last_part,set with the last part of a large transfer
+7ECA32,u8,1,script_running,"screen scripts, two records 16 bytes apart: the script runs"
+7ECA33,u16,1,script_map_base,"screen scripts, two records 16 bytes apart: first tile map of the effect and rows of a map"
+7ECA35,u16,1,script_pointer,"screen scripts, two records 16 bytes apart: the next step"
+7ECA37,u8,1,script_bank,"screen scripts, two records 16 bytes apart: its bank"
+7ECA38,u8,1,script_step_frames,"screen scripts, two records 16 bytes apart: frames a step lasts"
+7ECA39,u8,1,script_step_countdown,"screen scripts, two records 16 bytes apart: frames until the next step"
+7ECA3A,u16,1,script_frame_offset,"screen scripts, two records 16 bytes apart: added to the number of a frame"
+7ECA52,u16,1,script_swing_way,"screen scripts, two records 16 bytes apart: which way a bobbing layer goes"
+7ECA54,u16,1,script_swing_middle,"screen scripts, two records 16 bytes apart: the middle it bobs about"
+7ECA5A,u16,1,script_layer_x,"screen scripts, two records 16 bytes apart: place of the layer across, as scroll"
+7ECA5C,u16,1,script_layer_y,"screen scripts, two records 16 bytes apart: place of the layer down, as scroll"
+7ECA5E,u16,1,script_moved_x,"screen scripts, two records 16 bytes apart: how far the layer has moved across"
+7ECA60,u16,1,script_moved_y,"screen scripts, two records 16 bytes apart: how far the layer has moved down"
+7ECA72,u16,1,script_loop_start,"screen scripts, two records 16 bytes apart: where a loop goes back to"
+7ECA74,u8,1,script_loop_count,"screen scripts, two records 16 bytes apart: rounds of the loop done"
+7ECA75,u16,1,script_return_place,"screen scripts, two records 16 bytes apart: where a call goes back to"
+7ECA77,u16,1,script_line_positions,"screen scripts, two records 16 bytes apart: positions of the two turning lines"
+7ECA79,u8,1,script_curve_step,"screen scripts, two records 16 bytes apart: step in the table of a fall"
+7ECA7A,u16,4,script_variables_kept,"screen scripts, two records 16 bytes apart: random numbers, saved line positions, or the angles of a path"
+7ECA92,u8,1,scroll_builder,"how the scroll tables are built: 0 plain, 1 with the effect, 2 and 3 with waves"
+7ECA93,u8,2,effect_script_numbers,"the effect's two scripts, $FF for none"
+7ECA95,u8,2,effect_colour_sets,"the effect's two colour sets, $FF for none"
+7ECA9B,u16,1,line_start,"turning line: one end, across and down"
+7ECA9D,u16,1,line_end,"turning line: other end, across and down"
+7ECA9F,u8,2,line_directions,"a slanting line: which way it goes across and down, 1 or -1"
+7ECAA1,u8,1,line_length_x,a slanting line: dots across
+7ECAA2,u8,1,line_length_y,a slanting line: lines down
+7ECAA3,u8,1,line_angle,"direction of a slanting line, 256 to the circle, 0 to the right"
+7ECAA4,u8,2,circle_radius,radius of each of the two circles
+7ECAA6,u8,2,circle_x,"middle of each circle, across"
+7ECAA8,u8,2,circle_y,"middle of each circle, down"
+7ECAAA,u8,1,circle_number,the circle being drawn
+7ECAAB,u16,1,map_byte_step,step between the bytes of a packed tile map; bit 7: a ring of 32
+7ECAAD,u8,1,map_ring_count,counts the bytes of such a ring
+7ECAAE,u8,32,map_masks,two bytes a row: which tiles are not empty
+7ECACE,u8,1,tile_set_count,counts the tile sets built
+7ECACF,u8,1,sprite_set_place,which place in video memory the next sprite tile set goes to
+7ECAD0,u8,1,sprite_set_places_end,the place at which the tile sets end
+7ECAD1,u8,2,circle_style,"how each circle is drawn: inside or outside, whole or in part"
+7ECAD3,u8,1,first_tiles_wait,the battle's first tiles are to be sent
+7ECAD4,u8,2,triangle_x,"two triangles, side by side: middle, across"
+7ECAD6,u8,2,triangle_y,"two triangles, side by side: middle, down"
+7ECAD8,u8,2,triangle_depth,"two triangles, side by side: depth"
+7ECADA,u8,6,triangle_corner_distances,"two triangles, side by side: distance of each of the three corners from the middle"
+7ECAE0,u8,2,triangle_squeeze_x,"two triangles, side by side: angle whose sine makes it narrower"
+7ECAE2,u8,2,triangle_squeeze_y,"two triangles, side by side: angle whose sine makes it lower"
+7ECAE4,u8,6,triangle_corner_angles,"two triangles, side by side: angle of each of the three corners"
+7ECAEA,u8,12,triangle_corners,"two triangles, side by side: the three corners on the screen, across and down for each"
+7ECAF6,u8,6,triangle_turns,"two triangles, side by side: its angles about the three axes"
+7ECAFC,u8,2,triangle_scale,"two triangles, side by side: size, 255 for the whole"
+7ECAFE,u8,1,turned_x,"the turned point, across"
+7ECB00,u8,1,turned_y,"the turned point, down"
+7ECB02,u8,1,turned_depth,"the turned point, depth"
+7ECB06,u8,1,point_x,"the point to turn, across"
+7ECB08,u8,1,point_y,"the point to turn, down"
+7ECB0A,u8,1,point_depth,"the point to turn, depth"
+7ECB0E,u8,336,saved_triangles,"eight places to save both triangles in, 42 bytes each"
+7ECC64,u8,1,window_number,which of the two windows is drawn
+7ECC65,u8,44,interrupt_kept_scratch,the main program's scratch bytes while an interrupt works
+7ECC90,u8,1,wave_angle,angle the waves have come to
+7ECC91,u16,1,battle_bg1_waves,background 1 is to wave
+7ECC93,u16,1,battle_bg2_waves,background 2 is to wave
+7ECC95,u16,1,battle_bg3_waves,background 3 is to wave
+7ECC97,u16,1,presses_now,buttons that count this frame
+7ECC99,u16,1,buttons_held_now,buttons held this frame
+7ECC9B,u16,1,repeat_countdown,frames until held buttons count again
+7ECC9D,u8,4,sprite_set_planes,"which planes the four groups of a sprite tile set take, two copies of a word"
+7ECCA1,u8,1,window_layout_at_start,which place the menu's windows had at the battle's start
+7ECCA2,u16,1,effect_number,number of the screen effect
+7ECCA4,u16,1,shake_bg1_x,shaking of background 1 across
+7ECCA6,u16,1,shake_bg1_y,shaking of background 1 down
+7ECCA8,u16,1,shake_bg2_x,shaking of background 2 across
+7ECCAA,u16,1,shake_bg2_y,shaking of background 2 down
+7ECCAC,u16,1,shake_bg3_x,shaking of background 3 across
+7ECCAE,u16,1,shake_bg3_y,shaking of background 3 down
+7ECCB0,u8,1,shake_x_on,the picture shakes across
+7ECCB1,u8,1,shake_x_distance,the scattered distance across
+7ECCB2,u8,1,shake_x_count,frames since that distance was drawn
+7ECCB3,u8,1,shake_x_period,frames until the next is drawn
+7ECCB4,u8,1,shake_x_fade_count,frames since the strength changed
+7ECCB5,u8,1,shake_x_fade_period,frames until it changes again
+7ECCB6,u8,1,shake_x_strength,strength of the shaking across
+7ECCB7,u8,1,shake_x_goal,strength it goes to
+7ECCB8,u8,1,shake_y_on,the picture shakes down
+7ECCB9,u8,1,shake_y_distance,the scattered distance down
+7ECCBA,u8,1,shake_y_count,frames since that distance was drawn
+7ECCBB,u8,1,shake_y_period,frames until the next is drawn
+7ECCBC,u8,1,shake_y_fade_count,frames since the strength changed
+7ECCBD,u8,1,shake_y_fade_period,frames until it changes again
+7ECCBE,u8,1,shake_y_strength,strength of the shaking down
+7ECCBF,u8,1,shake_y_goal,strength it goes to
+7ECCC0,u8,1,shake_layers,which backgrounds shake: two bits each from the top
+7ECCC1,u8,23,ordered_colour_changes,two colour changes ordered for the field's routine
+7ECCD8,u8,13,ordered_fade,a fade ordered for the field's routine
+7ECCE5,u8,1,colour_order,bit 7: the fade is ordered; else the two changes
+7ECCEA,u8,1,layers_to_restore,a screen effect is over and the background's tiles are to come back
+7ECCEB,u8,1,message_countdown,frames until the message goes
+7ECCEC,u8,1,message_band_open,$10 while the message band is shown
+7ECCED,u8,1,message_timed,the countdown of the message runs
+7ECCEE,u8,16,kept_effect_colours,"the eight colours effects borrow, kept"
+7ECCFE,u8,1,dissolve_step,steps of the dissolve done
+7ECCFF,u8,1,dissolve_point,number of the point that vanished last
+7ECD00,u8,1,dissolving_battler,the battler that dissolves
+7ECD01,u8,1,dissolve_pattern,which of eight numbers separates the vanishing points
+7ECD02,u8,1,battle_paused,the start button has paused the battle: the program waits and the music stands still until it is pressed again; slow motion stops frames with it too
+7ECD03,u8,1,pause_button_held,Start is still held
+7ECD04,u8,1,colour_band_dimming,"how much is taken off the brightness of the colour band; starts at $1F and goes down by 1 a call, so the band fades in"
+7ECD05,u8,1,help_printing,an explanation still has letters to print
+7ECD06,u8,1,help_subject,"what is being explained, $FF for nothing"
+7ECD07,u8,1,keep_effect_screen,the screen is not to be brought back after the effect
+7ECD08,u8,1,beam_angle,"direction of a beam, 256 to the circle"
+7ECD0A,u16,1,cleared_word_at_start,cleared at the battle's start and not used again
+7ECD0C,u8,1,background_tiles_used,an effect's tiles stand where the background's were
+7ECD0D,u8,16,beam_corners,"four corners of the beam of each window, across and down"
+7ECD1D,u16,1,speech_shown,an enemy's speech is shown: explanations stay away
+7ECD1F,u8,1,sent_map_place,place of the tile map sent last
+7ECD20,u24,1,sent_map_source,the tile map sent last; the third byte is only cleared along with it
+7ECD23,u8,1,effect_sound_wait,a sound ordered by an effect waits
+7ECD24,u8,1,effect_sound,the sound an effect has ordered
+7ECD25,u16,1,effect_sound_place,"its place between the speakers, $80 in the middle"
+7ECD27,u8,1,kept_battle_setup_flags,"the field's marks for the battle, kept from its start; bit 5: the layout cannot be changed"
+7ECD28,u8,1,spiral_count,counts the turns of an effect that spirals
+7ECD29,u8,1,effect_holds_sprites,the effect wants the battle's sprites to stand still
+7ECD2D,u8,1,effect_keeps_sprites,the effect does not want the sprites hidden before they are drawn
+7ECD2E,u8,1,effect_no_line_wait,the effect does not want the wait for a picture line
+7ECD2F,u8,8,kept_animation_kinds,"the first byte of each palette animation, kept to go back to"
+7ECD37,u8,1,line_split_distance,how far even and odd lines have been drawn apart
+7ECD38,u16,1,window_fill_count,grows while a window is filled
+7ECD3A,u16,1,window_wave_count,grows while a window's edge waves
+7ECD3C,u8,1,effect_colour_count,counts the calls of an effect's colour step
+7ECD3D,u16,1,scene_sheet_entry,which entry of the list of tile sheets is being loaded
+7ECD3F,u16,1,scene_sheet_vram,where in video RAM that sheet goes
+7ECD41,u8,1,scene_sheet_count,how many of the four sheets are done
+7ECD42,u8,1,scene_picture,the background picture being loaded
+7ECD43,u8,1,extra_tiles_loading,extra tiles for an effect are being loaded
+7ECD44,u8,1,extra_tiles_wanted,a script has asked for extra tiles
+7ECD45,u8,1,extra_tiles_number,which extra tiles
+7ECD46,u8,1,layers_allowed,the layers that opcodes may switch on
+7ECD47,u8,128,scene_waves,"offsets across and down of the second background for 32 line entries, in the last battle"
+7ECDC7,u8,1,scene_wave_step,"step of the background's waves, one more each frame"
+7ECDC8,u8,1,scene_waves_off,not 0: the background does not wave
+7ECDC9,u8,1,scene_colour_count,"counts from 13 to 0, a step of the scene's colours"
+7ECDCC,u16,14,scene_colour_set,the fourteen running colours of the last battle's background
+7ECDE8,u16,14,scene_colour_set_again,"the same fourteen, so that they can be read from any start"
+7ECE0A,u8,1,scene_colours_moving,the darkened scene's colours still change
+7ECE0B,u8,1,scene_colours_step,which stage they are in
+7ECE0C,u8,1,scene_colours_shown,"which set of running colours is shown, 1 to 8"
+7ECE0D,u8,1,scene_colours_frames,frames left of the change to another set
+7ECE0E,u8,1,scene_colours_order,bit 7: the scene's colours are to go to a new state
+7ECE0F,u8,1,long_transfer,a large transfer has the vertical blank to itself
+7ECE10,u8,1,script_signal,one screen script signals to the other
+7ECE11,u8,1,transfer_busy,a transfer in several parts is under way
+7ECE12,u8,1,palette_animations_held,the palettes' animations are stopped
+7ECE13,u8,1,scene_colours_pace,mask of the frame counter: when the scene's colours change
+7ECE14,u8,1,message_half,which half of the message band is sent next
+7ECE15,u8,1,cleared_byte_at_start,cleared at the battle's start and not used again
+7ECE16,u8,1,pause_locked,the battle cannot be paused while the windows move
+7ECE17,u8,1,speech_line,"the enemy's line that is shown, $FF for none"
+7ECE18,u8,1,speech_line_next,the line being prepared
+7ECE19,u8,2,slow_motion_count,counts frames of the slow motion left from the game's making
+7ECFFF,u8,1,hold_colour_cycles,the cycling colours of the background stand still
+7ED000,u8,12288,effect_maps,room for the unpacked tile maps of a screen effect
+7EE500,u8,848,line_drifts,"how far each line of the picture has drifted, four bytes a line"
+7EE850,u8,848,line_drift_marks,"not 0 for a line that drifts, four bytes a line"
+7F00B4,u8,7,party_extra_marks,a byte for each character that the field can give to its fighter
+7F00BA,u8,1,party_extra_flags,"bit 0 the fighters get those bytes, bit 1 escape is allowed"
+7F01EC,u8,1,story_battle_ending,a place of the story that chooses the battle's special ending
+7F1520,u8,1,story_layers_left,layers of the screen left by a special enemy's end
+7F5080,u8,3968,kept_background_tiles,background tiles kept while an effect uses their room
+7E5ECA,u8,1,fighter_down_state_second,"in the second fighter's record, first state byte: bit 7 is down"
+7E5F4A,u8,1,fighter_down_state_third,the same in the third fighter's record

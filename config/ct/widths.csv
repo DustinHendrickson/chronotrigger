@@ -1,0 +1,7 @@
+# The widths after an instruction, where the code before it alone would say another: mostly a PLP that takes what another routine pushed.
+us,jp,m,x,why
+7E39A9,7E39A9,0,0,PHP at 7E:3996
+7E39B6,7E39B6,0,0,PHP at 7E:3996
+7E39E0,7E39E0,0,0,PHP at 7E:39CA
+7E39ED,7E39ED,0,0,PHP at 7E:39CA
+C2455B,C2455B,0,0,"JSR $4917 returns with carry set only with A 16 bits wide, and this is where carry set leads"

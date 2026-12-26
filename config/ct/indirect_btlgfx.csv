@@ -1,0 +1,2 @@
+us,jp,targets,why
+CEE7CC,CEE7CC,CEE1C7+6*257,JMP ($4B) in the unrolled copy CE:E1C7-CE:E7C7: $4B = E7C7 - 6 * words with 0 to 256 words to copy (CD:3616 works it out); only the head is listed
