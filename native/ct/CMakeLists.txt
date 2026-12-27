@@ -77,3 +77,22 @@ nshvc_game(ct SOURCES ${ordered_sources} ${game_assets} SHADERS shaders ICON ${g
 target_include_directories(ct PRIVATE src)
 target_compile_definitions(ct PRIVATE ${state_definitions})
 target_compile_options(ct PRIVATE -std=gnu11 -Wall -Wextra -fno-common)
+
+# Phones and tablets are held on their side: no upright picture. The engine leaves that to the game (builder/ has packages of
+# its own that say the same).
+function(add_to_package file before added)
+  file(READ ${file} text)
+  string(REPLACE "${before}" "${added}${before}" changed "${text}")
+  if(changed STREQUAL text)
+    message(FATAL_ERROR "ct: ${file} has no ${before}")
+  endif()
+  file(WRITE ${file} "${changed}")
+endfunction()
+if(ANDROID)
+  add_to_package(${CMAKE_BINARY_DIR}/apk/AndroidManifest.xml "android:configChanges=" "android:screenOrientation=\"sensorLandscape\" ")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+  set(sides "<array><string>UIInterfaceOrientationLandscapeRight</string><string>UIInterfaceOrientationLandscapeLeft</string></array>")
+  get_target_property(plist ct MACOSX_BUNDLE_INFO_PLIST)
+  add_to_package(${plist} "</dict>\n</plist>"
+    "\t<key>UIRequiresFullScreen</key><true/>\n\t<key>UISupportedInterfaceOrientations</key>${sides}\n\t<key>UISupportedInterfaceOrientations~ipad</key>${sides}\n")
+endif()

@@ -1,6 +1,6 @@
 """shell.py: what the program round the game shows of it (src/data/shell_tables.h): the touch controls' pictures and
-the letters of a lock, the names that the game itself gives, and the program's icon (icon/make.sh). The controls'
-windows and words are drawn with what the pause screen has (pause.py).
+the letters of a lock, and the names that the game itself gives. The controls' windows and words are
+drawn with what the pause screen has (pause.py).
 
 A picture is cut to its dots, with the place of its first dot from the point it stands on, a palette and a byte a dot.
 They are all here together because the controls are over every part of the game at once and may not wait for one to load
