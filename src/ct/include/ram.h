@@ -313,7 +313,6 @@
 #define tile_number_low                  0x7E006Bu  /* u8: low part of the tile's number */
 #define map_rows_left                    0x7E006Du  /* u8: rows left of the tile map */
 #define rival_screen_y_or_sway_x         0x7E006Du  /* u16: the race: the rival's bike down the screen; the flyer: its sway across */
-#define slot_object                      0x7E006Du  /* u8: the object at work, as the routine nothing calls would read it */
 #define task_running                     0x7E006Eu  /* u8: slot of the task that is running */
 #define map_column_shift                 0x7E006Fu  /* u8: added to the column: which way the columns run */
 #define member_record_place              0x7E006Fu  /* u16: where the record of the character worked on is */
@@ -464,7 +463,6 @@
 #define way_end_x                        0x7E00D5u  /* u8: end of a way, across */
 #define way_end_y                        0x7E00D6u  /* u8: end of a way, down */
 #define way_difference_x                 0x7E00D7u  /* u16: a way from left to right with its sign */
-#define slot_scratch                     0x7E00D9u  /* u16: for the moment: the first tile or the number of a slot, in the routine nothing calls */
 #define way_difference_y                 0x7E00D9u  /* u16: a way from top to bottom with its sign */
 #define old_shade_work                   0x7E00DBu  /* u8[8]: the older shade routines' working bytes: end of a run, size of a run, lines left over, shade */
 #define way_angle                        0x7E00DBu  /* u8: direction of a way, 256 to a full turn */
@@ -654,7 +652,7 @@
 #define pose_pointer                     0x7E01D3u  /* u24: the pose being made: tile words, then the sprites' distances */
 #define field_list_pointer               0x7E01D6u  /* u24: entry in a list: the poses of an animation, or the sets of tiles a place is made of */
 #define field_list_pointer_bank          0x7E01D8u  /* u8: its bank */
-#define field_scratch_word               0x7E01D9u  /* u16: for the moment: first sprite of an object, step of an animation, or the look its sprites share */
+#define field_scratch_word               0x7E01D9u  /* u16: for the moment: first sprite of an object, step of an animation, the look its sprites share, or the first tile or number of a slot for its pictures */
 #define field_scratch_count              0x7E01DBu  /* u16: for the moment: a second value, an object called, or the column of the object at work */
 #define field_scratch_high               0x7E01DCu  /* u8: for the moment: high byte of the second value, or a row */
 #define field_scratch_row                0x7E01DDu  /* u16: for the moment: a tile row or the view's upper edge; also a number, an address, the level and function of a call, or bytes of one shade */

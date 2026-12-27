@@ -12,6 +12,7 @@ enum {
     PALETTE_BYTES = 0x20,
     SENT_COPY = 0x0200,         /* from the one copy to the other */
     NONE = 0x80,
+    AFTER_COPY = 0xFFFF,        /* a, when colours have been copied: the block move counts it down */
     WINDOW_DESIGNS = 0xB212,    /* the colours of the window designs, the same place in both versions */
     WINDOW_DESIGNS_BANK = 0xFF
 };
@@ -99,20 +100,23 @@ void ObjectPalettesFree(void)
  * Nothing is done while the switch that keeps all palettes as they are is on, nor for an object out of
  * play.
  * WAITS: no.
- * Entry: the object, in work RAM. Exit: nothing.
+ * Entry: the object, in work RAM; the high byte of a is only handed through. Exit: a; only its high byte
+ * means anything.
  */
-void ObjectTakePalette(void)
+u16 ObjectTakePalette(u16 a)
 {
+    u8 switches = rd8(field_state_switches);
     u8 type;
 
-    if (rd8(field_state_switches) & 0x80) {
-        return;
+    if (switches & 0x80) {
+        return W(HI(a), switches);
     }
     type = rd8(object_type + rd8(current_object));
     if (type & 0x80) {
-        return;
+        return W(HI(a), type);
     }
-    ObjectPaletteForType((u8)(type * 2));
+    type = (u8)(type * 2);
+    return ObjectPaletteForType(type, W(HI(a), type));
 }
 
 /*
@@ -120,11 +124,11 @@ void ObjectTakePalette(void)
  * WHAT IT DOES: Gives the party's first member his palette, sprite palette 5.
  * HOW: Leaves the rest to the common part.
  * WAITS: no.
- * Entry: the object, in work RAM. Exit: nothing.
+ * Entry: the object, in work RAM. Exit: a; only its high byte means anything.
  */
-void ObjectTakePaletteFirst(void)
+u16 ObjectTakePaletteFirst(void)
 {
-    ObjectTakeOwnPalette(5);
+    return ObjectTakeOwnPalette(5);
 }
 
 /* Writes an object's colours into a palette in both copies, and notes who owns the palette and which one
@@ -183,11 +187,11 @@ static bool join_owner(u8 palette, u8 owner)
  * HOW: If it is free, his colours are written there. If an object with the same colours has it, the two are
  * linked, but then the game goes on with that object's number where the palette's should be: it marks a
  * wrong byte and writes the colours to the palette that number happens to give. If somebody else has it,
- * nothing is done.
+ * nothing is done, and the routine returns with a still 16 bits wide.
  * WAITS: no.
- * Entry: x = the sprite palette; the object, in work RAM. Exit: nothing.
+ * Entry: x = the sprite palette; the object, in work RAM. Exit: a; only its high byte means anything.
  */
-void ObjectTakeOwnPalette(u8 x)
+u16 ObjectTakeOwnPalette(u8 x)
 {
     u8 owner = rd8(sprite_palette_owners + x);
 
@@ -196,7 +200,10 @@ void ObjectTakeOwnPalette(u8 x)
     } else if (join_owner(x, owner)) {
         u8 object = rd8(current_object);
         fill_palette(rd8(field_scratch_count), object);
+    } else {
+        return rd16(object_colours_address + owner);
     }
+    return AFTER_COPY;
 }
 
 /*
@@ -204,11 +211,11 @@ void ObjectTakeOwnPalette(u8 x)
  * WHAT IT DOES: Gives the party's second member his palette, sprite palette 6.
  * HOW: Leaves the rest to the common part.
  * WAITS: no.
- * Entry: the object, in work RAM. Exit: nothing.
+ * Entry: the object, in work RAM. Exit: a; only its high byte means anything.
  */
-void ObjectTakePaletteSecond(void)
+u16 ObjectTakePaletteSecond(void)
 {
-    ObjectTakeOwnPalette(6);
+    return ObjectTakeOwnPalette(6);
 }
 
 /*
@@ -216,16 +223,17 @@ void ObjectTakePaletteSecond(void)
  * WHAT IT DOES: Gives the party's third member his palette, sprite palette 7.
  * HOW: Leaves the rest to the common part.
  * WAITS: no.
- * Entry: the object, in work RAM. Exit: nothing.
+ * Entry: the object, in work RAM. Exit: a; only its high byte means anything.
  */
-void ObjectTakePaletteThird(void)
+u16 ObjectTakePaletteThird(void)
 {
-    ObjectTakeOwnPalette(7);
+    return ObjectTakeOwnPalette(7);
 }
 
 /* Shares a palette with an object of the same colours, or takes the first free one, among those from
-   `first` up to but without `end`. With neither, the object keeps what it had. */
-static void find_palette(u8 first, u8 end)
+   `first` up to but without `end`. With neither, the object keeps what it had, and the high byte of a is
+   that of the last colours compared, if there were any. */
+static u16 find_palette(u16 a, u8 first, u8 end)
 {
     u8 palette = first;
 
@@ -235,8 +243,9 @@ static void find_palette(u8 first, u8 end)
             if (join_owner(palette, owner)) {
                 u8 object = rd8(current_object);
                 fill_palette(rd8(field_scratch_c3), object);
-                return;
+                return AFTER_COPY;
             }
+            a = rd16(object_colours_address + owner);
             palette = rd8(field_scratch_c3);
         }
         palette++;
@@ -244,9 +253,10 @@ static void find_palette(u8 first, u8 end)
     for (palette = first; palette < end; palette++) {
         if (rd8(sprite_palette_owners + palette) & 0x80) {
             take_free_palette(palette);
-            return;
+            return AFTER_COPY;
         }
     }
+    return a;
 }
 
 /*
@@ -255,11 +265,12 @@ static void find_palette(u8 first, u8 end)
  * HOW: Looks through palettes 0 to 4: first for one with the same colours, then for a free one. If there is
  * neither, the object is shown in whatever its palette number says.
  * WAITS: no.
- * Entry: the object, in work RAM. Exit: nothing.
+ * Entry: the object, in work RAM; the high byte of a is only handed through. Exit: a; only its high byte
+ * means anything.
  */
-void ObjectFindPalette(void)
+u16 ObjectFindPalette(u16 a)
 {
-    find_palette(0, 5);
+    return find_palette(a, 0, 5);
 }
 
 /*
@@ -267,11 +278,12 @@ void ObjectFindPalette(void)
  * WHAT IT DOES: Finds a sprite palette for an enemy.
  * HOW: As for other characters, but only among palettes 1 to 3.
  * WAITS: no.
- * Entry: the object, in work RAM. Exit: nothing.
+ * Entry: the object, in work RAM; the high byte of a is only handed through. Exit: a; only its high byte
+ * means anything.
  */
-void ObjectFindEnemyPalette(void)
+u16 ObjectFindEnemyPalette(u16 a)
 {
-    find_palette(1, 4);
+    return find_palette(a, 1, 4);
 }
 
 /*

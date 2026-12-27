@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="598" viewBox="0 0 760 598" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
 <rect width="760" height="598" fill="#ffffff"/>
 <text x="16" y="28" font-size="17" fill="#24292f" font-weight="600">Chrono Trigger: M1 100.0%, M2 100.0%</text>
-<text x="16" y="48" font-size="12" fill="#57606a">548,041 B of code in both versions, the shared sound driver counted once. Blue: M2. Light blue: M1 only. Grey: to do.</text>
+<text x="16" y="48" font-size="12" fill="#57606a">548,063 B of code in both versions, the shared sound driver counted once. Blue: M2. Light blue: M1 only. Grey: to do.</text>
 <text x="16" y="78" font-size="14" fill="#24292f" font-weight="600">Chrono Trigger (US)</text>
 <text x="182" y="102" font-size="12" fill="#24292f" text-anchor="end" font-weight="600">Whole game</text>
 <rect x="190" y="90" width="460" height="16" rx="3" fill="#e6e9ed"/>

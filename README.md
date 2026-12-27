@@ -136,15 +136,15 @@ every code byte of the game. The numbers and pictures below come from
 `python3 tools/ct/progress.py`: do not hand-edit them.
 
 <!-- progress:start -->
-**M1 100.0%, M2 100.0%** of 548,041 B of code: both versions, the sound driver they share counted once, and code nothing reaches included.
+**M1 100.0%, M2 100.0%** of 548,063 B of code: both versions, the sound driver they share counted once, and code nothing reaches included.
 
 ```
 M1  C written and certified by the equivalence check
-    US  ████████████████████████████████████████  100.0%   277,152 / 277,152 B
-    JP  ████████████████████████████████████████  100.0%   277,432 / 277,432 B
+    US  ████████████████████████████████████████  100.0%   277,163 / 277,163 B
+    JP  ████████████████████████████████████████  100.0%   277,443 / 277,443 B
 M2  assembly byte exact and symbolic as well
-    US  ████████████████████████████████████████  100.0%   277,152 / 277,152 B
-    JP  ████████████████████████████████████████  100.0%   277,432 / 277,432 B
+    US  ████████████████████████████████████████  100.0%   277,163 / 277,163 B
+    JP  ████████████████████████████████████████  100.0%   277,443 / 277,443 B
 ```
 
 ![Progress of each version by part of the game](docs/ct/progress.svg)
@@ -186,7 +186,7 @@ those whose assembly is byte exact and symbolic too, for M2.
 
 | Part | Code | Written, not certified | M1 | M2 |
 |---|--:|--:|---|---|
-| Field and events | 72,635 B | 0.0%: 0 B | `████████████` 100.0%: 72,635 B | `████████████` 100.0%: 72,635 B |
+| Field and events | 72,646 B | 0.0%: 0 B | `████████████` 100.0%: 72,646 B | `████████████` 100.0%: 72,646 B |
 | Battle logic | 35,981 B | 0.0%: 0 B | `████████████` 100.0%: 35,981 B | `████████████` 100.0%: 35,981 B |
 | Battle graphics | 68,394 B | 0.0%: 0 B | `████████████` 100.0%: 68,394 B | `████████████` 100.0%: 68,394 B |
 | Menus and shops | 32,476 B | 0.0%: 0 B | `████████████` 100.0%: 32,476 B | `████████████` 100.0%: 32,476 B |
@@ -195,13 +195,13 @@ those whose assembly is byte exact and symbolic too, for M2.
 | Unpacking and scene loader | 4,037 B | 0.0%: 0 B | `████████████` 100.0%: 4,037 B | `████████████` 100.0%: 4,037 B |
 | Sound, S-CPU side | 2,668 B | 0.0%: 0 B | `████████████` 100.0%: 2,668 B | `████████████` 100.0%: 2,668 B |
 | Sound driver (SPC700) | 6,543 B | 0.0%: 0 B | `████████████` 100.0%: 6,543 B | `████████████` 100.0%: 6,543 B |
-| **All** | 277,152 B | 0.0%: 0 B | `████████████` 100.0%: 277,152 B | `████████████` 100.0%: 277,152 B |
+| **All** | 277,163 B | 0.0%: 0 B | `████████████` 100.0%: 277,163 B | `████████████` 100.0%: 277,163 B |
 
 **Chrono Trigger (Japan)**
 
 | Part | Code | Written, not certified | M1 | M2 |
 |---|--:|--:|---|---|
-| Field and events | 72,635 B | 0.0%: 0 B | `████████████` 100.0%: 72,635 B | `████████████` 100.0%: 72,635 B |
+| Field and events | 72,646 B | 0.0%: 0 B | `████████████` 100.0%: 72,646 B | `████████████` 100.0%: 72,646 B |
 | Battle logic | 35,981 B | 0.0%: 0 B | `████████████` 100.0%: 35,981 B | `████████████` 100.0%: 35,981 B |
 | Battle graphics | 68,548 B | 0.0%: 0 B | `████████████` 100.0%: 68,548 B | `████████████` 100.0%: 68,548 B |
 | Menus and shops | 32,716 B | 0.0%: 0 B | `████████████` 100.0%: 32,716 B | `████████████` 100.0%: 32,716 B |
@@ -210,7 +210,7 @@ those whose assembly is byte exact and symbolic too, for M2.
 | Unpacking and scene loader | 4,037 B | 0.0%: 0 B | `████████████` 100.0%: 4,037 B | `████████████` 100.0%: 4,037 B |
 | Sound, S-CPU side | 2,668 B | 0.0%: 0 B | `████████████` 100.0%: 2,668 B | `████████████` 100.0%: 2,668 B |
 | Sound driver (SPC700) | 6,543 B | 0.0%: 0 B | `████████████` 100.0%: 6,543 B | `████████████` 100.0%: 6,543 B |
-| **All** | 277,432 B | 0.0%: 0 B | `████████████` 100.0%: 277,432 B | `████████████` 100.0%: 277,432 B |
+| **All** | 277,443 B | 0.0%: 0 B | `████████████` 100.0%: 277,443 B | `████████████` 100.0%: 277,443 B |
 <!-- progress-detail:end -->
 
 ```bash

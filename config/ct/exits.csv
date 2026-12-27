@@ -1,5 +1,5 @@
 # The widths a routine returns with, where following its code alone would say another or none.
 # past: 1 when it is a routine it calls that returns for it.
 us,jp,m,x,past,why
-C07170,C07170,1,0,,C0:71EB returns with a 16-bit A for a kind of object that is never there
+C07170,C07170,1,1,,"C0:71EB returns with a 16-bit A when an object with other colours has a party member's palette; what follows gives him no slot and sets the width itself"
 C30EFA,C30F3B,1,0,1,"its fourth call of C3:0F83 returns past it, straight to its caller"

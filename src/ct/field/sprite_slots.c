@@ -1,6 +1,6 @@
 /* The slots that objects' pictures have in the sprites' video memory, each noted as free or with the object
-   it belongs to. The event commands that load a character or an enemy give the slots out themselves; the
-   routine here that would look for a free one is no longer called. */
+   it belongs to. The event commands that load a character or an enemy give the slots out themselves; an
+   object of types 3 and 4 looks for a free one here when it comes onto the screen. */
 #include "ct.h"
 
 enum {
@@ -29,22 +29,23 @@ void SpriteSlotsFree(void)
 
 /*
  * @routine C0:6F9A SpriteSlotTake
- * WHAT IT DOES: Nothing is known to call this. It would give the object at work a slot for its pictures, by
- * the object's type.
+ * WHAT IT DOES: Gives the object at work a slot for its pictures, by the object's type, when it comes onto
+ * the screen.
  * HOW: Only objects of types 3 and 4 get one here; for the others the table leads to a routine that does
- * nothing. It is made for 8-bit index registers, as its two loops show, and for a direct page at 0: with
- * the one the field uses now, the object at work lies 256 bytes further on.
+ * nothing.
  * WAITS: no.
- * Entry: the object, in work RAM. Exit: nothing.
+ * Entry: the object, in work RAM; the high byte of a is only handed through. Exit: a; only its high byte
+ * means anything.
  */
-void SpriteSlotTake(void)
+u16 SpriteSlotTake(u16 a)
 {
-    u8 type = rd8(object_type + rd8(slot_object));
+    u8 type = rd8(object_type + rd8(current_object));
 
     if (type & 0x80) {
-        return;
+        return W(HI(a), type);
     }
-    SpriteSlotForType((u8)(type * 2));
+    type = (u8)(type * 2);
+    return SpriteSlotForType(type, W(HI(a), type));
 }
 
 /*
@@ -60,54 +61,56 @@ void SpriteSlotNone(void)
 
 /* Works out where a slot's tiles lie and stores that for the object at work. There are two slots to a group
    of 32 tiles. */
-static void place_in_slot(u8 slot)
+static u16 place_in_slot(u8 slot)
 {
-    u16 tile;
+    u16 tile, list;
     u8 object;
 
-    wr16(slot_scratch, (u16)((slot & 0xFE) * 16));
+    wr16(field_scratch_word, (u16)((slot & 0xFE) * 16));
     tile = (u16)((slot & 0x01) * 8);
-    tile = (u16)(tile + rd16(slot_scratch));
-    wr8(slot_scratch, slot);
-    object = rd8(slot_object);
+    tile = (u16)(tile + rd16(field_scratch_word));
+    wr8(field_scratch_word, slot);
+    object = rd8(current_object);
     wr16(object_first_tile + object, tile);
-    wr16(object_sprite_list + object, (u16)(rd8(slot_scratch) * 32));
+    list = (u16)(rd8(field_scratch_word) * 32);
+    wr16(object_sprite_list + object, list);
+    return list;
 }
 
 /*
  * @routine C0:6FBA SpriteSlotFind
  * WHAT IT DOES: Looks for a free slot for the pictures of the object at work, or for two side by side if it
- * is a large one. Only the dead routine before it leads here.
+ * is a large one.
  * HOW: The object's size is two bits of its picture data. Small ones look from slot 25 down to slot 1,
  * large ones from slot 12 to 23 in steps of two. The slot's first tile and its number times 32 are stored
  * for the object. If all are taken nothing changes. The original also says in the carry whether it found
- * one, and nobody asks. It is made for 8-bit index registers.
+ * one, and nobody asks.
  * WAITS: no.
- * Entry: the object, in work RAM. Exit: nothing.
+ * Entry: the object, in work RAM; the high byte of a is only handed through. Exit: a; only its high byte
+ * means anything.
  */
-void SpriteSlotFind(void)
+u16 SpriteSlotFind(u16 a)
 {
     u8 slot;
 
-    if ((rd8(object_size + rd8(slot_object)) & 0x03) == 0) {
+    if ((rd8(object_size + rd8(current_object)) & 0x03) == 0) {
         for (slot = SMALL_FROM; slot != 0; slot--) {
             if (rd8(sprite_slot_owners + slot) & FREE) {
-                wr8(sprite_slot_owners + slot, rd8(slot_object));
-                place_in_slot(slot);
-                return;
+                wr8(sprite_slot_owners + slot, rd8(current_object));
+                return place_in_slot(slot);
             }
         }
-        return;
+        return a;
     }
     for (slot = LARGE_FROM; slot < LARGE_END; slot = (u8)(slot + 2)) {
         if (rd8(sprite_slot_owners + slot) & FREE && rd8(sprite_slot_neighbour + slot) & FREE) {
-            u8 object = rd8(slot_object);
+            u8 object = rd8(current_object);
             wr8(sprite_slot_owners + slot, object);
             wr8(sprite_slot_neighbour + slot, object);
-            place_in_slot(slot);
-            return;
+            return place_in_slot(slot);
         }
     }
+    return a;
 }
 
 /*

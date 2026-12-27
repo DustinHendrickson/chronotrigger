@@ -109,10 +109,10 @@ ObjectsMoveAndShow:
 ; WHAT IT DOES: Tells whether an object is on the screen or near it, and does what goes with its coming and
 ; going.
 ; HOW: Only an object of a kind, whose drawing is switched on, can be there. Its tile is compared with the
-; view's edges, a margin added to each. One that comes in is set up; one that goes out gives back its place
-; in the lists, its palette and its pictures' room. If the one that goes was speaking and the script has
-; asked for no place of the text window, the window rolls up. A counted animation of an object that is not
-; there is held at two turns to go.
+; view's edges, a margin added to each. One that comes in is set up, gets a palette and a slot for its
+; pictures and goes into the list of its row; one that goes out gives all of that back, and its pictures'
+; room. If the one that goes was speaking and the script has asked for no place of the text window, the
+; window rolls up. A counted animation of an object that is not there is held at two turns to go.
 ; WAITS: no.
 ; Entry: the object handled; the high byte of a is only handed through. Exit: c = true if it is to be
 ; drawn.
@@ -178,7 +178,8 @@ ObjectShownCheck:
     lda.b #$FF
     sta.w object_pose,x
     jsr.w ObjectTakePalette
-    %at($C0A90E, $C0A90E)
+    jsr.w SpriteSlotTake
+    jsr.w ObjectRowEnter
 .L5:
     sec
     rts
@@ -263,9 +264,9 @@ ObjectFixedShownCheck:
 
 ; @routine C0:B0E6 ObjectsShowAtStart
 ; WHAT IT DOES: Shows the objects that are on the screen when a map begins, before its first picture.
-; HOW: Each object with a kind, except the fixed ones, is tested. For one that came in there would follow its
-; place on the screen and in the lists, all of its picture's transfers sent at once, and its entry in a short
-; list cleared; but the test never says yes, so none of that happens. Then the list of sprites is built.
+; HOW: Each object with a kind, except the fixed ones, is tested. For one that came in follow its place on
+; the screen and in the lists, all of its picture's transfers sent at once, and its entry in a short list
+; cleared. Then the list of sprites is built.
 ; WAITS: no.
 ; Entry: nothing. Exit: nothing.
     %at($C0B0E6, $C0B0E6)
@@ -307,9 +308,9 @@ ObjectsShowAtStart:
 ; @routine C0:B127 ObjectTakeInAtStart
 ; WHAT IT DOES: Sets an object up if it is on the screen when a map begins.
 ; HOW: As the check of every frame, with other margins: none above, and the left edge is held at 0 by its
-; sign. Both ways out clear the carry, so the caller never learns that the object is there.
+; sign. It is set up whether it was on the screen before or not, and is in no list yet.
 ; WAITS: no.
-; Entry: x = the object. Exit: false, always.
+; Entry: x = the object. Exit: true if it is on the screen.
     %at($C0B127, $C0B127)
 ObjectTakeInAtStart:
     lda.w object_drawing_state,x
@@ -359,7 +360,9 @@ ObjectTakeInAtStart:
     lda.b #$FF
     sta.w object_pose,x
     jsr.w ObjectTakePalette
-    %at($C0B190, $C0B190)
+    jsr.w SpriteSlotTake
+    sec
+    rts
 .L3:
     clc
     rts

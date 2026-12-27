@@ -38,4 +38,3 @@ C6EE38,C6EE38,1,0,dead: a world map routine that no world script names (the last
 C0F18B,C0F18B,1,0,dead: a whole routine left over from an earlier build
 FDD7AD,FDD7AD,1,0,dead: a whole routine left over from an earlier build
 FDD848,FDD848,1,0,dead: a whole routine left over from an earlier build
-C06F9A,C06F9A,1,1,nothing calls it; its loops are written for 8-bit index registers

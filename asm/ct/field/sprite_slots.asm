@@ -1,6 +1,6 @@
 ; The slots that objects' pictures have in the sprites' video memory, each noted as free or with the object
-; it belongs to. The event commands that load a character or an enemy give the slots out themselves; the
-; routine here that would look for a free one is no longer called.
+; it belongs to. The event commands that load a character or an enemy give the slots out themselves; an
+; object of types 3 and 4 looks for a free one here when it comes onto the screen.
 
 ; @routine C0:6F79 SpriteSlotsFree
 ; WHAT IT DOES: Marks every slot for objects' pictures as free.
@@ -30,16 +30,16 @@ SpriteSlotsFree:
     rts
 
 ; @routine C0:6F9A SpriteSlotTake
-; WHAT IT DOES: Nothing is known to call this. It would give the object at work a slot for its pictures, by
-; the object's type.
+; WHAT IT DOES: Gives the object at work a slot for its pictures, by the object's type, when it comes onto
+; the screen.
 ; HOW: Only objects of types 3 and 4 get one here; for the others the table leads to a routine that does
-; nothing. It is made for 8-bit index registers, as its two loops show, and for a direct page at 0: with
-; the one the field uses now, the object at work lies 256 bytes further on.
+; nothing.
 ; WAITS: no.
-; Entry: the object, in work RAM. Exit: nothing.
+; Entry: the object, in work RAM; the high byte of a is only handed through. Exit: a; only its high byte
+; means anything.
     %at($C06F9A, $C06F9A)
 SpriteSlotTake:
-    ldx.b slot_object
+    ldx.b current_object
     lda.w object_type,x
     bmi .L1
     asl a
@@ -59,16 +59,17 @@ SpriteSlotNone:
 
 ; @routine C0:6FBA SpriteSlotFind
 ; WHAT IT DOES: Looks for a free slot for the pictures of the object at work, or for two side by side if it
-; is a large one. Only the dead routine before it leads here.
+; is a large one.
 ; HOW: The object's size is two bits of its picture data. Small ones look from slot 25 down to slot 1,
 ; large ones from slot 12 to 23 in steps of two. The slot's first tile and its number times 32 are stored
 ; for the object. If all are taken nothing changes. The original also says in the carry whether it found
-; one, and nobody asks. It is made for 8-bit index registers.
+; one, and nobody asks.
 ; WAITS: no.
-; Entry: the object, in work RAM. Exit: nothing.
+; Entry: the object, in work RAM; the high byte of a is only handed through. Exit: a; only its high byte
+; means anything.
     %at($C06FBA, $C06FBA)
 SpriteSlotFind:
-    ldx.b slot_object
+    ldx.b current_object
     lda.w object_size,x
     and.b #$03
     beq .L1
@@ -78,7 +79,7 @@ SpriteSlotFind:
 .L2:
     lda.w sprite_slot_owners,x
     bpl .L3
-    lda.b slot_object
+    lda.b current_object
     sta.w sprite_slot_owners,x
     txa
     rep #$20
@@ -87,19 +88,19 @@ SpriteSlotFind:
     asl a
     asl a
     asl a
-    sta.b slot_scratch
+    sta.b field_scratch_word
     txa
     and.w #$0001
     asl a
     asl a
     asl a
     clc
-    adc.b slot_scratch
-    stx.b slot_scratch
-    ldx.b slot_object
+    adc.b field_scratch_word
+    stx.b field_scratch_word
+    ldx.b current_object
     sta.w object_first_tile,x
     sep #$20
-    lda.b slot_scratch
+    lda.b field_scratch_word
     rep #$20
     and.w #$00FF
     asl a
@@ -123,7 +124,7 @@ SpriteSlotFind:
     bpl .L6
     lda.w sprite_slot_neighbour,x
     bpl .L6
-    lda.b slot_object
+    lda.b current_object
     sta.w sprite_slot_owners,x
     sta.w sprite_slot_neighbour,x
     txa
@@ -133,19 +134,19 @@ SpriteSlotFind:
     asl a
     asl a
     asl a
-    sta.b slot_scratch
+    sta.b field_scratch_word
     txa
     and.w #$0001
     asl a
     asl a
     asl a
     clc
-    adc.b slot_scratch
-    stx.b slot_scratch
-    ldx.b slot_object
+    adc.b field_scratch_word
+    stx.b field_scratch_word
+    ldx.b current_object
     sta.w object_first_tile,x
     sep #$20
-    lda.b slot_scratch
+    lda.b field_scratch_word
     rep #$20
     and.w #$00FF
     asl a

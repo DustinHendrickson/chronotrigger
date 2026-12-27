@@ -157,7 +157,8 @@ ObjectPalettesFree:
 ; Nothing is done while the switch that keeps all palettes as they are is on, nor for an object out of
 ; play.
 ; WAITS: no.
-; Entry: the object, in work RAM. Exit: nothing.
+; Entry: the object, in work RAM; the high byte of a is only handed through. Exit: a; only its high byte
+; means anything.
     %at($C07170, $C07170)
 ObjectTakePalette:
     lda.b field_state_switches
@@ -175,7 +176,7 @@ ObjectTakePalette:
 ; WHAT IT DOES: Gives the party's first member his palette, sprite palette 5.
 ; HOW: Leaves the rest to the common part.
 ; WAITS: no.
-; Entry: the object, in work RAM. Exit: nothing.
+; Entry: the object, in work RAM. Exit: a; only its high byte means anything.
     %at($C07199, $C07199)
 ObjectTakePaletteFirst:
     ldx.b #$05
@@ -185,9 +186,9 @@ ObjectTakePaletteFirst:
 ; HOW: If it is free, his colours are written there. If an object with the same colours has it, the two are
 ; linked, but then the game goes on with that object's number where the palette's should be: it marks a
 ; wrong byte and writes the colours to the palette that number happens to give. If somebody else has it,
-; nothing is done.
+; nothing is done, and the routine returns with a still 16 bits wide.
 ; WAITS: no.
-; Entry: x = the sprite palette; the object, in work RAM. Exit: nothing.
+; Entry: x = the sprite palette; the object, in work RAM. Exit: a; only its high byte means anything.
     %at($C0719B, $C0719B)
 ObjectTakeOwnPalette:
     lda.w sprite_palette_owners,x
@@ -261,7 +262,7 @@ ObjectTakeOwnPalette:
 ; WHAT IT DOES: Gives the party's second member his palette, sprite palette 6.
 ; HOW: Leaves the rest to the common part.
 ; WAITS: no.
-; Entry: the object, in work RAM. Exit: nothing.
+; Entry: the object, in work RAM. Exit: a; only its high byte means anything.
     %at($C07212, $C07212)
 ObjectTakePaletteSecond:
     ldx.b #$06
@@ -271,7 +272,7 @@ ObjectTakePaletteSecond:
 ; WHAT IT DOES: Gives the party's third member his palette, sprite palette 7.
 ; HOW: Leaves the rest to the common part.
 ; WAITS: no.
-; Entry: the object, in work RAM. Exit: nothing.
+; Entry: the object, in work RAM. Exit: a; only its high byte means anything.
     %at($C07217, $C07217)
 ObjectTakePaletteThird:
     ldx.b #$07
@@ -282,7 +283,8 @@ ObjectTakePaletteThird:
 ; HOW: Looks through palettes 0 to 4: first for one with the same colours, then for a free one. If there is
 ; neither, the object is shown in whatever its palette number says.
 ; WAITS: no.
-; Entry: the object, in work RAM. Exit: nothing.
+; Entry: the object, in work RAM; the high byte of a is only handed through. Exit: a; only its high byte
+; means anything.
     %at($C0721C, $C0721C)
 ObjectFindPalette:
     ldx.b #$00
@@ -378,7 +380,8 @@ ObjectFindPalette:
 ; WHAT IT DOES: Finds a sprite palette for an enemy.
 ; HOW: As for other characters, but only among palettes 1 to 3.
 ; WAITS: no.
-; Entry: the object, in work RAM. Exit: nothing.
+; Entry: the object, in work RAM; the high byte of a is only handed through. Exit: a; only its high byte
+; means anything.
     %at($C072B4, $C072B4)
 ObjectFindEnemyPalette:
     ldx.b #$01

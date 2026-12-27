@@ -228,7 +228,7 @@ void FieldTellBattleEnemy(u8 a)
     }
     if (rd8(object_drawing_state + object) & 0x80) {
         wr8(current_object, object);
-        ObjectFindEnemyPalette();
+        (void)ObjectFindEnemyPalette(0);
     }
     wr8(battle_enemy_records + 8 + record, (u8)(rd8(object_palette + object) >> 1));
     wr8(battle_enemy_records + 11 + record, rd8(object_tiles_bank + object));

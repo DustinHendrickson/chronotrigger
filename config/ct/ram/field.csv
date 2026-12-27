@@ -4,8 +4,6 @@ us,type,count,name,meaning
 7E0010,u8,1,stray_battle_flag_mask,work RAM the battle flags are tested against on coming back; a constant was surely meant
 7E0016,u16,1,stray_port_address,where the leftover copy of the choice routines writes places meant for video RAM
 7E0018,u16,1,stray_port_data,where the leftover copy of the choice routines writes tiles meant for video RAM
-7E006D,u8,1,slot_object,"the object at work, as the routine nothing calls would read it"
-7E00D9,u16,1,slot_scratch,"for the moment: the first tile or the number of a slot, in the routine nothing calls"
 7E00DB,u8,8,old_shade_work,"the older shade routines' working bytes: end of a run, size of a run, lines left over, shade"
 7E00F7,u8,1,direction_pressed,directions newly pressed
 7E00F8,u8,1,action_held,"buttons held down with the player's own settings worked in: bit 7 confirm, bit 1 dash"
@@ -153,7 +151,7 @@ us,type,count,name,meaning
 7E01D3,u24,1,pose_pointer,"the pose being made: tile words, then the sprites' distances"
 7E01D6,u24,1,field_list_pointer,"entry in a list: the poses of an animation, or the sets of tiles a place is made of"
 7E01D8,u8,1,field_list_pointer_bank,its bank
-7E01D9,u16,1,field_scratch_word,"for the moment: first sprite of an object, step of an animation, or the look its sprites share"
+7E01D9,u16,1,field_scratch_word,"for the moment: first sprite of an object, step of an animation, the look its sprites share, or the first tile or number of a slot for its pictures"
 7E01DB,u16,1,field_scratch_count,"for the moment: a second value, an object called, or the column of the object at work"
 7E01DC,u8,1,field_scratch_high,"for the moment: high byte of the second value, or a row"
 7E01DD,u16,1,field_scratch_row,"for the moment: a tile row or the view's upper edge; also a number, an address, the level and function of a call, or bytes of one shade"
