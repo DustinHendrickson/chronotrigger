@@ -1,0 +1,44 @@
+# The text program (src/ct/world/text_*.c): routines without a native form
+
+Each is merged into the routine named, or left out for the reason given.
+
+- `C2:5893` TextIsOver: merged into TextResume (its answer false)
+- `C2:5895` TextGoesOn: merged into TextResume
+- `C2:58B0` TextLineReady: merged into TextResume
+- `C2:5A11` WorldTextSayHexNumber: nothing reaches it, the switch for base 16 ($7E02A1) is only ever set to 0
+- `C2:5B14` WorldTextNothing: no text has its code; TextReadOn reads on
+- `C2:5C30` WorldTextWordAndStepOver: merged into TextStep
+- `C2:5C32` WorldTextWordStepOver: merged into TextStep
+- `C2:5C37` WorldTextWordOver: merged into TextReadOn
+- `C2:5C3C` WorldTextWordGoesOn: merged into TextStep
+- `C2:5C69` WorldTextNumberAndStepOver: merged into TextStep
+- `C2:5C6B` WorldTextNumberStepOver: merged into TextStep
+- `C2:5C70` WorldTextNumberOver: merged into TextReadOn
+- `C2:5C75` WorldTextNumberGoesOn: merged into TextStep
+- `C2:5C77` WorldTextHexDigit: nothing reaches it, as C2:5A11
+- `C2:5CB2` WorldTextHexAndStepOver: nothing reaches it, as C2:5A11
+- `C2:5CB4` WorldTextHexStepOver: nothing reaches it, as C2:5A11
+- `C2:5CB9` WorldTextHexOver: nothing reaches it, as C2:5A11
+- `C2:5CBE` WorldTextHexGoesOn: nothing reaches it, as C2:5A11
+- `C2:5CC0` WorldTextHexPair: nothing reaches it, as C2:5A11
+- `C2:5DC2` WorldTextTrimCount: merged into TextSayNumber
+- `C2:5E89` WorldTextDrawRow: merged into TextDrawLetter
+- `C2:5EBF` WorldTextRowShift0: merged into TextDrawLetter, which has no bits to shift
+- `C2:5ECF` WorldTextRowShift4: the same
+- `C2:5ED0` WorldTextRowShift3: the same
+- `C2:5ED1` WorldTextRowShift2: the same
+- `C2:5ED2` WorldTextRowShift1: the same
+- `C2:5EE5` WorldTextRowShift5: the same
+- `C2:5EE8` WorldTextRowShift6: the same
+- `C2:5EEB` WorldTextRowShift7: the same
+- `C2:5F5A` WorldTextDrawRowDeep: the same
+- `C2:5F90` WorldTextDeepShift0: the same
+- `C2:5FA0` WorldTextDeepShift4: the same
+- `C2:5FA1` WorldTextDeepShift3: the same
+- `C2:5FA2` WorldTextDeepShift2: the same
+- `C2:5FA3` WorldTextDeepShift1: the same
+- `C2:5FB6` WorldTextDeepShift5: the same
+- `C2:5FB9` WorldTextDeepShift6: the same
+- `C2:5FBC` WorldTextDeepShift7: the same
+- `C2:614B` WorldDivideByBits: merged into TextSayNumber, which divides
+- `C2:6231` WorldDivideLongByBits: the same

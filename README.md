@@ -127,6 +127,35 @@ versions differ, both readings stand side by side under a version condition,
 in the C and in the assembly, so the source shows what changed between Japan
 and America.
 
+## The native game
+
+`native/ct` is the whole game on
+[nativeshvc](https://github.com/jeff-strutb/nativeshvc), a native engine that
+provides what the Super NES provided with zero emulation. Each update is one
+60 Hz frame of the original's work. The game is ordinary typed C written from
+the certified decompilation, routine by routine: no processor instructions
+run, and there is no imitated video chip, transfer, sound chip or bus. The
+decompilation stays as it is, the record the native game was written from.
+
+- **English and Japanese** in one program, changed while you play.
+- **The picture takes the window's shape**, from 8:7 to 32:9, with new scenery
+  made of the game's own art where a place ends; 4:3 is the original's picture
+  ([WIDE_VIEW.md](docs/ct/native/WIDE_VIEW.md)).
+- **No limits of the console:** no slowdown, no flicker, no voice taken from the
+  music by an effect; whatever turns, tilts or grows is drawn at the window's
+  own resolution.
+- **Touch controls made for the game** on phones and tablets: what is seen is
+  touched ([TOUCH.md](docs/ct/native/TOUCH.md)).
+- **A pause screen** in the game's own look, with keys and buttons to choose and
+  a quick save that works anywhere ([PAUSE.md](docs/ct/native/PAUSE.md)).
+- **The movies of the PlayStation version**, for those who have its disc
+  ([MOVIES.md](docs/ct/native/MOVIES.md)).
+- The original's bugs are fixed, and each is listed
+  ([ORIGINAL_BUGS.md](docs/ct/native/ORIGINAL_BUGS.md)).
+
+How it is built is in [BUILD.md](docs/ct/native/BUILD.md), its design and rules
+in [PLAN.md](docs/ct/native/PLAN.md).
+
 ## Current Status
 
 **M1** is the code in routines whose C is written and certified by the
