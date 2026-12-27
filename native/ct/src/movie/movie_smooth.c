@@ -153,15 +153,7 @@ static void clean(float *values, unsigned width, unsigned height, u32 coarse)
     }
 }
 
-/* A picture's brightness, 0 to 255, and its colour, which is there for two by two dots: how far from grey. */
-enum { COLOUR_WIDTH = MOVIE_WIDTH / 2, COLOUR_HEIGHT = PICTURE_HEIGHT / 2 };
-_Static_assert(PICTURE_TOP % 2 == 0 && PICTURE_HEIGHT % 2 == 0, "each two by two dots lie in it whole");
-typedef struct Parts {
-    float bright[PICTURE_HEIGHT][MOVIE_WIDTH];
-    float red[COLOUR_HEIGHT][COLOUR_WIDTH], blue[COLOUR_HEIGHT][COLOUR_WIDTH];
-} Parts;
-
-static void take_apart(const u32 *texels, Parts *parts)
+static void take_apart(const u32 *texels, MovieParts *parts)
 {
     for (unsigned y = 0; y < PICTURE_HEIGHT; y++) {
         for (unsigned x = 0; x < MOVIE_WIDTH; x++) {
@@ -169,6 +161,7 @@ static void take_apart(const u32 *texels, Parts *parts)
             float r = (float)(texel >> 16 & 0xFF), g = (float)(texel >> 8 & 0xFF), b = (float)(texel & 0xFF);
             float bright = 0.299f * r + 0.587f * g + 0.114f * b;
 
+            parts->rough[y][x] = bright;
             parts->bright[y][x] = bright;
             if (y % 2 == 0 && x % 2 == 0) {
                 parts->red[y / 2][x / 2] = 0.0f;
@@ -180,21 +173,50 @@ static void take_apart(const u32 *texels, Parts *parts)
     }
 }
 
-/* A row of dots of a colour that is there for two by two of them: evenly between the four nearest. */
-static void spread_colour(float colour[COLOUR_HEIGHT][COLOUR_WIDTH], unsigned row, float to[MOVIE_WIDTH])
+void movie_smooth(const u32 *texels, u32 coarse, MovieParts *parts)
 {
-    unsigned near = row / 2, far = row % 2 == 0 ? (near == 0 ? 0 : near - 1) : near + 1;
-    float line[COLOUR_WIDTH];
-
-    far = far < COLOUR_HEIGHT ? far : near;
-    for (unsigned x = 0; x < COLOUR_WIDTH; x++) {
-        line[x] = 0.75f * colour[near][x] + 0.25f * colour[far][x];
+    take_apart(texels, parts);
+    if (coarse == 0) {
+        return;                         /* nothing was rounded but what cannot be seen */
     }
-    for (unsigned x = 0; x < COLOUR_WIDTH; x++) {
-        float left = line[x == 0 ? 0 : x - 1], right = line[x + 1 < COLOUR_WIDTH ? x + 1 : x];
+    if (half_waves[0][0][0] == 0.0f) {
+        make_waves();
+    }
+    clean(parts->bright[0], MOVIE_WIDTH, PICTURE_HEIGHT, coarse);
+    clean(parts->red[0], COLOUR_WIDTH, COLOUR_HEIGHT, coarse);
+    clean(parts->blue[0], COLOUR_WIDTH, COLOUR_HEIGHT, coarse);
+}
 
-        to[2 * x] = 0.75f * line[x] + 0.25f * left;
-        to[2 * x + 1] = 0.75f * line[x] + 0.25f * right;
+float movie_between(unsigned row, unsigned times, unsigned height, unsigned *first, unsigned *second)
+{
+    float place = ((float)row + 0.5f) / (float)times - 0.5f;
+
+    if (place <= 0.0f) {
+        *first = *second = 0;
+        return 0.0f;
+    }
+    *first = (unsigned)place;
+    *second = *first + 1 < height ? *first + 1 : *first;
+    return place - (float)*first;
+}
+
+void movie_enlarge_row(const float *first, const float *second, float part, unsigned width, unsigned times, float *to)
+{
+    float row[MOVIE_NET_WIDTH / 2 + 2]; /* with one more at each end */
+
+    for (unsigned x = 0; x < width; x++) {
+        row[x + 1] = first[x] + part * (second[x] - first[x]);
+    }
+    row[0] = row[1];
+    row[width + 1] = row[width];
+    for (unsigned n = 0; n < times; n++) {
+        float from_middle = ((float)n + 0.5f) / (float)times - 0.5f;
+        const float *left = from_middle < 0.0f ? row : row + 1;
+        float way = from_middle < 0.0f ? from_middle + 1.0f : from_middle;
+
+        for (unsigned x = 0; x < width; x++) {
+            to[x * times + n] = left[x] + way * (left[x + 1] - left[x]);
+        }
     }
 }
 
@@ -202,38 +224,27 @@ static inline u32 level(float value)
 {
     value = value > 0.0f ? value : 0.0f;
     value = value < 255.0f ? value : 255.0f;
-    return (u32)(value + 0.5f);
+    return (u32)(s32)(value + 0.5f);
 }
 
-static void put_together(Parts *parts, u32 *texels)
+void movie_join_row(const float *bright, const float *red, const float *blue, unsigned width, u32 *texels)
+{
+    for (unsigned x = 0; x < width; x++) {
+        texels[x] = 0xFF000000u | level(bright[x] + 1.402f * red[x]) << 16
+                    | level(bright[x] - 0.3437f * blue[x] - 0.7143f * red[x]) << 8
+                    | level(bright[x] + 1.772f * blue[x]);
+    }
+}
+
+void movie_join(const MovieParts *parts, u32 *texels)
 {
     for (unsigned row = 0; row < PICTURE_HEIGHT; row++) {
         float red[MOVIE_WIDTH], blue[MOVIE_WIDTH];
+        unsigned first, second;
+        float part = movie_between(row, 2, COLOUR_HEIGHT, &first, &second);
 
-        spread_colour(parts->red, row, red);
-        spread_colour(parts->blue, row, blue);
-        for (unsigned x = 0; x < MOVIE_WIDTH; x++) {
-            float bright = parts->bright[row][x];
-
-            texels[row * MOVIE_WIDTH + x] = 0xFF000000u | level(bright + 1.402f * red[x]) << 16
-                                            | level(bright - 0.3437f * blue[x] - 0.7143f * red[x]) << 8
-                                            | level(bright + 1.772f * blue[x]);
-        }
+        movie_enlarge_row(parts->red[first], parts->red[second], part, COLOUR_WIDTH, 2, red);
+        movie_enlarge_row(parts->blue[first], parts->blue[second], part, COLOUR_WIDTH, 2, blue);
+        movie_join_row(parts->bright[row], red, blue, MOVIE_WIDTH, texels + row * MOVIE_WIDTH);
     }
-}
-
-void movie_smooth(const u32 *from, u32 coarse, u32 *to)
-{
-    static Parts parts;
-
-    take_apart(from, &parts);
-    if (coarse != 0) {                  /* else nothing was rounded but what cannot be seen */
-        if (half_waves[0][0][0] == 0.0f) {
-            make_waves();
-        }
-        clean(parts.bright[0], MOVIE_WIDTH, PICTURE_HEIGHT, coarse);
-        clean(parts.red[0], COLOUR_WIDTH, COLOUR_HEIGHT, coarse);
-        clean(parts.blue[0], COLOUR_WIDTH, COLOUR_HEIGHT, coarse);
-    }
-    put_together(&parts, to);
 }

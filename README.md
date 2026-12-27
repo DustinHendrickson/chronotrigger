@@ -148,8 +148,9 @@ decompilation stays as it is, the record the native game was written from.
   touched ([TOUCH.md](docs/ct/native/TOUCH.md)).
 - **A pause screen** in the game's own look, with keys and buttons to choose and
   a quick save that works anywhere ([PAUSE.md](docs/ct/native/PAUSE.md)).
-- **The movies of the PlayStation version**, for those who have its disc
-  ([MOVIES.md](docs/ct/native/MOVIES.md)).
+- **The movies of the PlayStation version**, for those who have its disc, each
+  frame drawn anew at four times its size as it plays, by a small neural net
+  taught on these movies ([MOVIES.md](docs/ct/native/MOVIES.md)).
 - The original's bugs are fixed, and each is listed
   ([ORIGINAL_BUGS.md](docs/ct/native/ORIGINAL_BUGS.md)).
 

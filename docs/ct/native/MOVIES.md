@@ -32,8 +32,39 @@ sectors a frame at 150 sectors a second. The last of every eight sectors is soun
 frame shows for four updates. The picture is on rows 30 to 207; those above and below it are black and are not drawn.
 
 `movie_stream.c` reads a file on and tells frames from sound, `movie_frame.c` and `movie_sound.c` unpack them, and
-`movie_smooth.c` takes the traces of the packing out. `movie_draw.c` enlarges the picture along its edges, as large as it
-fits into the window. Nothing is drawn anew and nothing laid over it.
+`movie_smooth.c` takes the traces of the packing out. The disc's own data is what is played: nothing is converted
+beforehand.
+
+## Drawn larger
+
+The pictures are 320 by 178 dots and are shown at six times that size and more. How they are made larger was worked out for
+the Final Fantasy VI port's movies, and is the same here:
+
+1. **A small neural net draws each frame anew at four times its size** (`movie_net.c`): seven layers with 15,672 numbers,
+   which are in the program (`movie_net_weights.h`). It is plain C on the processor, with no library, no connection and
+   nothing asked of the GPU. Two of the engine's other threads make a frame while the one before it shows.
+2. **The GPU makes it as large as the window, along its edges**, and a little sharper (`shaders/movie.shade`, after the first
+   pass of AMD's FidelityFX Super Resolution 1.0).
+3. **The grain of film lies over it** (`movie_grain.c`), because a picture drawn so much larger looks too smooth. It is another
+   one 24 times a second, strongest in the middle tones, and black and white have none. `grain` in `movie_draw.c` says how strong.
+
+**What the net has learnt.** It began as ArtCNN C4F16 DS, which draws clean lines, by way of the net that the Final Fantasy
+VII port's films were taught with, and was then taught on these movies by the example of a net a hundred times as large
+(Real-ESRGAN's realesr-general-x4v3), which cannot keep up in a game. That was done once, beforehand: neither the converter
+nor the game does any of it. The large net shifts light and colour a little, so its examples were held to the disc's where
+the picture is even. There are 19 tables of numbers, each for the scenes it draws best. They change at the cuts; where one
+scene turns into another without a cut the two are mixed over ten frames. The frames with Japanese writing were taught too;
+where there is none, the movies with writing use the tables of those without.
+
+**How near it comes.** 330 frames were kept out of the teaching and drawn by the game's own code. All of them are nearer to
+the large net's than evenly enlarged ones: 34.1 dB on the average against 27.4 for the brightness, 42.4 against 39.3 for the
+colour. Over all 12,270 frames of the twelve movies a picture is never more than 1.5 of 255 shades lighter or darker than
+the disc's.
+
+**What it costs.** A frame is 20 ms of work on an M4 Pro, shared by two threads, of the 67 it shows. The game's own thread
+spends about half a millisecond on a picture. When frames have to be waited for too long, ten more than not, the net rests,
+and the GPU makes the first step too, a little softer. The net is then tried on a frame now and then that is not shown, and
+comes back when three in a row were quick. With one core alone it is never used, nor in a window no wider than 640.
 
 ## Showing one
 
