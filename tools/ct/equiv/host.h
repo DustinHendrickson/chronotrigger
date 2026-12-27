@@ -74,6 +74,8 @@ extern const u32 ntables;
 extern bool linked;
 
 void call_asm(u32 id, Regs *r);
+bool stood_in_for(u32 id);
+extern u32 c_real;          /* how deep in C callees that run for real: all they call is real too */
 void poison(Regs *r);
 u32 pick(u32 table, u16 key);           /* which member an index or pointer stands for */
 #endif

@@ -104,7 +104,8 @@ u16 MenuTaskRun(u8 slot, u8 state)
         wr16(menu_step, 0);
         routine = rd16(DP(menu_tasks + 2, slot));
         wr16(menu_work, routine);
-        return MenuTaskGoOn(rd16(menu_work), routine, slot, (u16)(state - 1));
+        (void)MenuTaskGoOn(rd16(menu_work), routine, slot, (u16)(state - 1));
+        return stack_pointer();             /* here once the task below has its turn again */
     }
     stack = rd16(DP(menu_tasks + 4, slot));
     slot = rd8(task_running);

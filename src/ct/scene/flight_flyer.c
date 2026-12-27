@@ -372,7 +372,7 @@ u16 SceneDrawLargeSprites(u16 list)
             continue;
         }
         wr8(sprite_table + 1 + sprite, LO(row));
-        wr8(scene_over_or_bank_start + high, rd8(scene_over_or_bank_start + high) >> 2 | 0x80);
+        wr8(AT(0x00, high), rd8(AT(0x00, high)) >> 2 | 0x80);
         sprite = (u16)(sprite + 4);
         if ((sprite & 0x0F) == 0) {
             high++;

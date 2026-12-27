@@ -188,7 +188,7 @@ class Side:
             b = ['%s %s(%s)' % (ret, k, pars), '{']
             args = ', '.join(x for x, _ in ins)
             if k in self.have:
-                b.append('    if (linked) %s%s;' % ('return ' if outs else '{ ', 'def_%s(%s)' % (k, args)) if outs else '    if (linked) { def_%s(%s); return; }' % (k, args))
+                b.append('    if (linked && !stood_in_for(%d)) %s' % (n, '{ c_real++; %s given = def_%s(%s); c_real--; return given; }' % (ret, k, args) if outs else '{ c_real++; def_%s(%s); c_real--; return; }' % (k, args)))
             b.append('    Regs r; poison(&r);')
             j = 0
             for x, t in ins:

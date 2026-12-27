@@ -233,6 +233,7 @@ static u32 imgoff(u32 pc)
 /* Code that the game keeps in work RAM: a routine that writes over part of it finds the rest there. */
 static bool finds_code(const Routine *q, const Written *w)
 {
+    if (q->entry == w->run0) return true;
     for (u32 i = 0; i < q->naddrs; i++) {
         if ((q->addrs[i] & 0x1FFFF) - (w->run0 & 0x1FFFF) < w->n) return true;
     }
@@ -559,6 +560,19 @@ static void low(u32 base, u32 ea)
     if (base < 0x2000 && ea >= 0x2000) { lost_here = own && depth == 1; leave(WILD, cpu.pc); }
 }
 
+/* An instruction the game writes over holds one of the things it writes there. */
+static void check_choice(u32 at)
+{
+    for (u32 i = 0; i < nchoices; i++) {
+        const Choice *ch = &choices[i];
+        if (ch->at - at > 1) continue;
+        u16 v = (u16)(wram[ch->at] | (ch->bytes == 2 ? wram[ch->at + 1] << 8 : 0));
+        u32 k = 0;
+        while (k < ch->n && ch->value[k] != v) k++;
+        if (k == ch->n) leave(WILD, cpu.pc);
+    }
+}
+
 static void run(void)
 {
     for (;;) {
@@ -576,6 +590,7 @@ static void run(void)
             }
         }
         if (!(isins[o] & 1)) leave(WILD, pc);
+        if (pc >> 16 == 0x7E && (isins[o] | isins[o + 1]) & 2) check_choice(pc & 0xFFFF);
         if (++steps > budget) leave(BUDGET, pc);
         at_ins = pc;
         if (own && depth == 1) seen_ins[o] |= 2;
@@ -612,6 +627,10 @@ static void run(void)
         default: break;
         }
         ea &= 0xFFFFFF;
+        if (ea == 0x1FFF && !isstk && !(mn == LDX || mn == LDY || mn == STX || mn == STY || mn == CPX || mn == CPY ? idx8 : mem8)) {
+            lost_here = own && depth == 1;
+            leave(WILD, pc);        /* a word half in the work RAM bank 0 shows, half past it */
+        }
         if (tracing && (mode == IMMM || mode == IMMX)) numbers[nnumbers++ % NNUM] = arg;
 #define IMMED (mode == IMMM || mode == IMMX || mode == IMM)
 #define RD(b8) (IMMED ? (u16)arg : isstk ? (u16)((b8) ? stk[ea] : stk[ea] | stk[(u16)(ea + 1)] << 8) : (u16)((b8) ? rd8(ea) : rd16(ea)))
@@ -720,6 +739,7 @@ static void run(void)
         case MVN: case MVP: {
             u32 dst = (arg & 0xFF) << 16, src = (arg >> 8) << 16, code = pc;
             int step = mn == MVN ? 1 : -1;
+            if (nwritten && o >= written[0].at && !((dst >> 17) == 0x3F || (dst >> 20) == 3)) leave(WILD, pc);     /* the menu's own: to work or cartridge RAM only */
             do {
                 if (code >> 16 == 0x7E && (dst | cpu.y) - code < 3) leave(WILD, pc);    /* over itself: no state of the game's */
                 for (u32 i = 0; i < nkept_stack && i < 8; i++) {                        /* nor over the stack put away */
@@ -847,10 +867,17 @@ static void run_asm(const Routine *q, Regs *r)
     in_asm = was;
 }
 
+/* Whether a stand-in takes the place of what the C calls; in the linked pass too, where real callees lead nowhere. */
+u32 c_real;
+bool stood_in_for(u32 id)
+{
+    return !c_real && standing && !in_asm && routines[id].stand && !for_real[first_id[imgoff(routines[id].entry)]];
+}
+
 void call_asm(u32 id, Regs *r)
 {
     const Routine *ko = own;
-    if (standing && !in_asm && routines[id].stand && !for_real[first_id[imgoff(routines[id].entry)]]) { stand_in(&routines[id], r); return; }
+    if (stood_in_for(id)) { stand_in(&routines[id], r); return; }
     own = NULL;
     run_asm(&routines[id], r);
     own = ko;
@@ -914,6 +941,12 @@ static void make_state(const Routine *q, u32 n, Regs *r)
         const Written *w = &written[i];
         if ((i && w->run0 == w[-1].run0) || !finds_code(q, w)) continue;
         memcpy(wram0 + (w->run0 & 0x1FFFF), img + w->at - (w->run - w->run0), w->n);
+        if (img[w->at] == 0x54) {               /* the menu's block move: it writes the banks in as well */
+            static const u8 to[4] = { 0x7E, 0x7E, 0x7F, 0x30 }, from[4] = { 0x7E, 0x30, 0xCC, 0xFF };
+            u32 v = rnd();
+            wram0[(w->run0 & 0x1FFFF) + 1] = to[v & 3];
+            wram0[(w->run0 & 0x1FFFF) + 2] = from[v >> 8 & 3];
+        }
     }
     for (u32 i = 0; i < nvectors; i++) {
         u32 at = vectors[i].ram, to = vectors[i].member[rnd() % vectors[i].n];
@@ -1160,7 +1193,7 @@ static int compare(const Routine *q, const State *t, u32 n, int mode, char *msg)
     memcpy(wram1, wram, WRAM);
     memcpy(sram1, sram, SRAM);
     lay_down(1);
-    ncalls = 0;
+    ncalls = c_real = 0;
     ended = false;
     budget = 400000 + nsteps;
     budget_c = longer ? 40000000 : 900000;

@@ -50,8 +50,12 @@ static u16 unpack(u8 from, u16 x, u8 to, u16 y, bool long_runs)
             for (int i = 1; i <= GROUP; i++) {
                 put(base + i + x);
             }
-            x += GROUP + 1;
-            y += GROUP;
+            {
+                bool past_bank = false;     /* data that runs over its bank's end takes the carry along */
+
+                x = add16(x, GROUP + 1, &past_bank);
+                y = add16(y, GROUP, &past_bank);
+            }
             continue;
         }
         x++;

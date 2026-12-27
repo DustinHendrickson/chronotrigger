@@ -78,7 +78,7 @@ u16 BattleScriptAttack(void)
     wr8(battle_work_table, attack);
     wr8(script_action_number, attack);
     if (attack == ATTACK_FROM_RECORD) {
-        record = (u16)((rd8(acting_enemy) + FIRST_ENEMY) << 7);
+        record = (u16)((u8)(rd8(acting_enemy) + FIRST_ENEMY) << 7);
         wr8(turn_action, rd8(fighter_own_attack + record));
         r.a = 0;
     }

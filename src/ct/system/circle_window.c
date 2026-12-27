@@ -62,7 +62,7 @@ void SystemCircleWindow(u8 shape)
     bank = table_bank();
     radius = rd16(corner_side_from_x + 1);
     if (radius == 0) {
-        SystemCloseLinesFromTop(WHOLE_TABLE, table_bank());
+        SystemCloseLinesFromTop(WHOLE_TABLE, bank);
         SystemWindowDone(0, 0);        /* the caller's registers, which nothing here changes */
         return;
     }
@@ -157,14 +157,14 @@ void SystemCircleWindow(u8 shape)
         to = (u16)((lines << 1) + rd16(window_shape_work_55 + 1));
         lines = (u16)(LINES - rd16(window_scratch) - 1);
         wr16(window_scratch, (u16)((lines << 1) - 1));
-        SystemCloseLines(to, table_bank());
+        SystemCloseLines(to, bank);
     }
 
     /* the lines above it */
     lines = rd16(window_shape_work_52);
     lines = (u16)(lines - rd16(corner_side_from_x + 1));
     if (lines != 1 && ((u16)(lines - 1) & 0x8000) == 0) {
-        SystemCloseLinesFromTop((u16)(((lines - 1) << 1) - 1), table_bank());
+        SystemCloseLinesFromTop((u16)(((lines - 1) << 1) - 1), bank);
     }
     SystemWindowDone(0, 0);
 }

@@ -240,8 +240,10 @@ Any difference fails the routine. It does so twice: with each routine
 sound driver has a check of its own on the same plan (`spcequiv.py`), in
 which every instruction runs.
 
-The linked run is not finished: some routines still differ or could not be
-run there. It counts in neither M1 nor M2, which rest on the first.
+Every routine agrees in the linked run as well, in both versions, the ones
+that first failed after they were corrected. It counts in neither M1 nor M2,
+which rest on the first. The American version's linked run used up to 200
+random states a routine in place of 1,500.
 
 It is a test over many states, not a proof over all of them. Reads are not
 compared one by one, some instructions are never reached by any state (the

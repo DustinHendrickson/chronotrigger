@@ -178,10 +178,15 @@ part of the result.
   is held to.
 - States the game cannot be in are left out, and each such rule is written in
   `tools/ct/equiv/host.c`: running bytes that are not code, an index that
-  leaves the work RAM bank 0 shows without reaching a register, a block move
-  that runs over its own code or over the stack pointer an interrupt has put
-  away. An interrupt handler starts with the data bank of what it interrupts,
+  leaves the work RAM bank 0 shows without reaching a register, a word half
+  in it and half past it, a block move that runs over its own code or over the
+  stack pointer an interrupt has put away, the menu's block move with a target
+  that is no RAM, and an instruction the game writes over holding something it
+  never writes there. An interrupt handler starts with the data bank of what it interrupts,
   from `config/ct/starts.csv`.
+- In the linked pass a stand-in can take the place of the C that is called, as
+  it does for the original. A callee that runs for real does so with all that
+  it calls, on both sides.
 - When the check fails, the listing says why. The C is corrected from the
   assembly, not changed until it passes, and the check is never loosened to
   let a routine through.
