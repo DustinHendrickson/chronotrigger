@@ -1,0 +1,88 @@
+"""field_side_leaves.py: leaves that the original's screen cuts off, beside two places (field_side_rooms.py): the clearing
+with the camp fire (1B4) and the hedge round the inventors' stand at the fair (008, 055).
+"""
+from .field_side_growth import DOTS, edges, put, runs, seen
+from .field_side_noise import dot_number, rough
+
+RIMS = (186, 206, 68, 106), (56, 84, 78, 130)    # where the original has such rims, for the right and the left side
+RIM, DARK = 15, 113
+OWN_ENDS = 72                               # above this row its own bushes meet
+
+
+def thicket(side):
+    """The clearing with the camp fire is closed on both sides by bushes in the dark, of which only the rims are lit: in
+    uneven arcs, with the leaves that the rims of its own bushes have."""
+    rows = {row for column, row in side.cells if column == side.last + 1}      # the lowest ones have nothing laid
+    top, foot = min(rows) * DOTS, (max(rows) + 1) * DOTS
+    new = {}
+
+    def light(x, y):
+        dot = seen(side, (0, 1), x, y)[0]
+        return sum(side.colours[dot] >> part & 31 for part in (0, 5, 10)) if dot else 0
+
+    def leafy(x, y):
+        red, green, blue = (side.colours[seen(side, (0, 1), x, y)[0]] >> part & 31 for part in (0, 5, 10))
+        return green > red and green >= blue and red + green + blue > 9
+
+    for on_left, edge, out in edges(side, 0):
+        first, last, rim_top, rim_foot = RIMS[on_left]
+        rims = []
+        for y in range(rim_top, rim_foot):
+            across = range(first, last) if out > 0 else range(last - 1, first - 1, -1)
+            begins = next((x for x in across if leafy(x, y)), None)
+            if begins is not None:
+                rims.append([seen(side, (0, 1), begins + out * far, y)[0] for far in range(RIM)])
+        ground = [any(light(edge - out * back, y) > 6 and not leafy(edge - out * back, y) for back in range(4))
+                  for y in range(top, foot)]
+        for x in range(1, side.columns * DOTS + 1):
+            new.update({(edge + out * x, y): DARK for y in range(OWN_ENDS, foot)})
+        for start, end in runs(ground, 12):
+            if end - start < 24:
+                continue
+            y, arc = start - 3, 0
+            while y < end + 3:
+                high = 28 + round(11 * dot_number(61 + on_left, arc, 1))
+                deep = 10 + 4 * dot_number(67 + on_left, arc, 2)
+                begin = round((len(rims) - 1) * abs(dot_number(71 + on_left, arc, 3)))
+                for row in range(min(high, end + 3 - y)):
+                    along = (row + .5) / high * 2 - 1
+                    to_end = min(y + row - start + 3, end + 2 - y - row)
+                    far = 1 + min(to_end // 2, 2 + round(deep * along * along + 2 * rough(73 + on_left, (y + row) / 3, 0, 2)))
+                    rim = rims[(begin + row) % len(rims)]
+                    for more in range(1, min(RIM, 4 + to_end * 2)):
+                        new[edge + out * (far + more - 1), top + y + row] = rim[more]
+                    for back in range(1, far):
+                        new[edge + out * back, top + y + row] = seen(side, (0, 1), edge - out * (back + 5), top + y + row)[0]
+                y, arc = y + high, arc + 1
+    put(side, 1, new, type(side.look(0, side.first, side.top)), 1)
+
+
+# Columns past the last one, the first dot down and the last, and how far the crowns stand out.
+CROWNS = (2, 0, 112, 9), (3, 128, 168, 4)
+LOOSE = (2, 2), (2, 3), (3, 8), (3, 9)          # dark pieces that belong to nothing
+
+
+def hedge(side):
+    """The right end of the hedge, that stood upright as if cut with a knife, is round like its left one."""
+    leaves = 5                                  # their palette
+    layout, x, y = side.cells[side.last + 2, 1]
+    for column, row in LOOSE:
+        side.cells[side.last + column, row] = layout, x, y + row % 2
+        for layer in side.layers:
+            side.mended.pop((layer, side.last + column, row), None)
+    new, arc = {}, 0
+    for column, y, foot, most in CROWNS:
+        edge = (side.last + column) * DOTS
+        while y < foot:
+            high = min(22 + round(7 * dot_number(81, arc, 1)), foot - y)
+            deep = most + 3 * dot_number(83, arc, 2)
+            from_x = edge - 17 - round(5 * dot_number(89, arc, 1))
+            for row in range(high):
+                along = (row + .5) / high * 2 - 1
+                far = 1 + round(deep * (1 - along * along) ** .5 + 1.5 * rough(87, (y + row) / 2, 0, 2))
+                for out in range(far):
+                    dot = seen(side, (0, 1), from_x + out, y + row)[0]
+                    if dot // DOTS == leaves:
+                        new[edge + out, y + row] = dot
+            y, arc = y + high, arc + 1
+    put(side, 1, new, type(side.look(0, side.first, side.top)), 1)

@@ -4,6 +4,8 @@ they end there.
 """
 import struct
 
+from . import field_side_leaves
+
 LAYERS, NO_SET = 3, 0xFF
 
 # By places: a tile of the dark, and the rooms. A room has one or more parts: the first and the last column, the first
@@ -119,6 +121,10 @@ DRAIN = ('13,24,-1,25,1,3; 13,24,-1,36,1,8; 13,26,-1,44,1,4; '
 
 def put(side, place):
     """Tiles of the place's own map, laid when all else is done."""
+    if place == 0x1B4 and 0 in side.layers:
+        field_side_leaves.thicket(side)
+    if place == 0x008 and 0 in side.layers:
+        field_side_leaves.hedge(side)
     tiles = [(layer, *tile) for turned in (True, False) for layer, *tile in corner(turned)] if place == 0x142 else []
     if place == 0x0EC:
         for patch in DRAIN.split(';'):

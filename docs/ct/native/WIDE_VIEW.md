@@ -72,11 +72,24 @@ single things such as the pyramid's pool, a camp fire or the organ are not taken
 
 **Many rooms on one map** (`field/map_rooms.c`, `tools/convert/field_side_rooms.py`). Some maps have several rooms with dark between them that the original's screen was too narrow to see across. A wide picture
 shows the room that the party is in, whole, and any other that the original's screen would show something of. The rest is as dark as what lies between them, and nobody is seen there. So it is in 00E, 015, 026,
-044, 047, 048, 04F, 078, 0B4, 0EC, 0F9, 10C, 196, 197 and 1E2 to 1E5. At 4:3 nothing is hidden.
+044, 047, 048, 04F, 078, 0B4, 0EC, 0F9, 10C, 114, 196, 197 and 1E2 to 1E5. At 4:3 nothing is hidden.
 
 To change a place, change its line in `tools/convert/field_side_patches.py`; 063 to 065, 09F, 16A, 16D, 16F, 19B and 1A0 to 1A2 are in
 `tools/convert/field_side_more.py`, and the huts under the thatch (156, 17C to 180, 184), whose rims are laid dot by dot, in
-`tools/convert/field_side_huts.py`, and 086, 0EC, 10C, 134, 13F, 142 (its upper corners), 143, 194 and 19A in `tools/convert/field_side_rooms.py`. The places, by number:
+`tools/convert/field_side_huts.py`, and 086, 0EC, 0ED, 10C, 133, 134, 13F, 142 (its upper corners), 143, 194, 19A and 1C9 in `tools/convert/field_side_rooms.py`.
+
+Some sides are not laid of map tiles but drawn for the place, dot by dot, from its own art:
+
+| File in `tools/convert` | What it draws |
+|---|---|
+| `field_side_halls.py` | The court (01B, 1B6), the hall of the machine (14B to 14E) and 1DB |
+| `field_side_bridge.py` | The bridges (020, 059, 087, 15D, and 085, the broken one) |
+| `field_side_growth.py` | Trees and cliffs that a map's edge cuts off come to their own end |
+| `field_side_leaves.py` | The lit bushes round the camp fire (1B4), and the round end of the hedge at the fair (008, 055) |
+| `field_side_earth.py` | The Earth under the Black Omen (06B) |
+| `field_side_valley.py` | The valley of the North Cape (18D, 1CB) |
+
+The places, by number:
 
 - One colour: 001 to 003, 009 to 00B, 00E, 010 to 012, 01C, 01E, 022 to 024, 027 to 029, 030 031, 033, 035 036, 038 039, 03B to 03D, 04A, 04C to 04E, 057, 05A, 062, 066 to 06A, 06F, 072, 075 076, 07E to 084, 086, 088, 08A 08B, 099, 09C to 09E, 0A0, 0A2, 0A4, 0A9 to 0AB, 0AD, 0B1 0B2, 0B9 to 0BE, 0C0 to 0C2, 0C7 to 0CB, 0CF, 0D1 to 0D3, 0D6 to 0DA, 0DC 0DD, 0E2, 0E4 to 0E6, 0E9 0EA, 0F1 0F2, 0F8 to 0FA, 0FE, 100 to 102, 108, 10A 10B, 10D, 114, 11E 11F, 12D, 130, 134, 136, 139, 13B, 144, 146, 148 to 14A, 14F, 151 152, 158, 15B, 15F, 162 to 164, 16E, 172 to 177, 179 17A, 181, 183, 18C, 18F, 192 193, 196, 1A3 to 1A5, 1AF 1B0, 1B2, 1B5, 1B8, 1BA to 1BD, 1C0, 1C4 to 1C7, 1CD to 1CF, 1D6, 1D8 1D9, 1DC to 1DE, 1E1, 1EB 1EC, 1F0 to 1FF.
 - Rooms: 004, 00C 00D, 00F, 016 to 01A, 01D, 021, 02C, 02E, 032, 034, 037, 03A, 03E, 040, 049, 054, 060 061, 073 074, 079 to 07D, 089, 097 098, 09A 09B, 0A1, 0A5 to 0A8, 0AC, 0AE to 0B0, 0B3 to 0B5, 0B7 0B8, 0BF, 0C4 to 0C6, 0CE, 0D0, 0DB, 0DE, 0E3, 0E8, 0EB to 0EE, 0F3, 0FB, 0FD, 0FF, 103, 10C, 113, 11B to 11D, 120 to 122, 128 129, 12B 12C, 133, 135, 137 138, 13A, 13C to 143, 145, 147, 154 to 157, 159 15A, 15C, 15E, 165 to 169, 16C, 170 171, 17B to 180, 182, 187, 191, 194 195, 197 to 19A, 19C to 19F, 1AE, 1B9, 1BE, 1C1 to 1C3, 1C8 to 1CA, 1D0 1D1, 1D4 1D5, 1D7, 1E0, 1E6 to 1E9.
