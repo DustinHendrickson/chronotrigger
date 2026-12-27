@@ -157,6 +157,21 @@ decompilation stays as it is, the record the native game was written from.
 How it is built is in [BUILD.md](docs/ct/native/BUILD.md), its design and rules
 in [PLAN.md](docs/ct/native/PLAN.md).
 
+### Playing it: the Builder
+
+[Chrono Trigger Builder](builder/README.md) makes the game from your own two
+ROMs, and from the PlayStation version's disc if you have it. It is an app of
+its own: nothing has to be installed or compiled, and it holds no game data.
+
+| The Builder on | builds for |
+|---|---|
+| macOS | the Mac, the iPhone and iPad, Android on ARM or x86-64 |
+| Windows | Windows, Android on ARM or x86-64 |
+| Linux, x86-64 or ARM | Linux on either processor, Android on ARM or x86-64 |
+
+Your files are checked by MD5. `builder/build.sh` builds it for all three
+systems.
+
 ## Current Status
 
 **M1** is the code in routines whose C is written and certified by the
@@ -299,6 +314,8 @@ provenance check.
     tools/common/           the commit checks
     .githooks/              the hooks that run them
     docs/ct/                the standard, how to write and check a routine, the sound driver, the pictures
+    native/ct/              the native game
+    builder/                Chrono Trigger Builder, which makes the native game from a player's own ROMs
     references/             your ROMs (not tracked)
     build/                  everything generated (not tracked)
 

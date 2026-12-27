@@ -1,7 +1,8 @@
 # The native game: building
 
 `native/ct` is the game as C on [nativeshvc](https://github.com/jeff-strutb/nativeshvc), whose checkout is expected beside this one, in version
-6.33 or later. Run everything from the root of the repository.
+6.33 or later. Run everything from the root of the repository. To play, use the [Builder](../../../builder/README.md) instead: it needs none
+of this.
 
 ## 1. The game's data, from your own cartridges
 
@@ -22,9 +23,13 @@ Both are needed: one program has both languages, and the player changes from one
 With the disc of *Final Fantasy Chronicles* (Rev 1) in `references/` as well, its movies are put beside `game.dat` ([MOVIES.md](MOVIES.md)).
 Without it the game is whole without them.
 
+The Builder has the same converter in C (`builder/src/convert`), a file for each part. What is changed in a part here is changed there too:
+`builder/build.sh` stops when the two do not make the same bytes.
+
 ## 2. The icon
 
-It is made of the game's own art, so it needs `game.dat` first, and `rsvg-convert` (librsvg):
+Both forms of it are in `native/ct/icon`. After a change of the square picture `icon_phone.png` this makes the computer's form, `icon.png`,
+anew. It needs `rsvg-convert` (librsvg):
 
 ```bash
 native/ct/icon/make.sh
