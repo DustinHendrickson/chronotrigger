@@ -125,6 +125,8 @@ def put(side, place):
         field_side_leaves.thicket(side)
     if place == 0x008 and 0 in side.layers:
         field_side_leaves.hedge(side)
+    if place in field_side_leaves.GROVES and 0 in side.layers:
+        field_side_leaves.meadows(side)
     tiles = [(layer, *tile) for turned in (True, False) for layer, *tile in corner(turned)] if place == 0x142 else []
     if place == 0x0EC:
         for patch in DRAIN.split(';'):

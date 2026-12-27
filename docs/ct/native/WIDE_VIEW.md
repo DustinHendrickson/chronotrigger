@@ -84,8 +84,8 @@ Some sides are not laid of map tiles but drawn for the place, dot by dot, from i
 |---|---|
 | `field_side_halls.py` | The court (01B, 1B6), the hall of the machine (14B to 14E) and 1DB |
 | `field_side_bridge.py` | The bridges (020, 059, 087, 15D, and 085, the broken one) |
-| `field_side_growth.py` | Trees and cliffs that a map's edge cuts off come to their own end |
-| `field_side_leaves.py` | The lit bushes round the camp fire (1B4), and the round end of the hedge at the fair (008, 055) |
+| `field_side_growth.py` | What a map's edge cuts off comes to its own end: crowns, cliffs, holes, rubble (0DF), and the trees' shade on layer 3 (093, 125, 126). The grass on a stream's bank (070, 092, 0A3, 150, 160, 161, 1B3) has no black corners |
+| `field_side_leaves.py` | The lit bushes round the camp fire (1B4), and the round end of the hedge at the fair (008, 055), and the meadows beside the way up the mountain (125, 126): whole cliffs and groves, no scraps |
 | `field_side_earth.py` | The Earth under the Black Omen (06B) |
 | `field_side_valley.py` | The valley of the North Cape (18D, 1CB) |
 
@@ -96,7 +96,8 @@ The places, by number:
 - Land: 005 to 008, 013 014, 01F, 02A 02B, 04B, 050 051, 053, 055 056, 063 to 065, 070 071, 077, 08C to 093, 095, 09F, 0A3, 0B6, 0CC 0CD, 0D4 0D5, 0DF, 0E1, 0F4 to 0F7, 0FC, 104, 106 107, 109, 10E, 110 to 112, 117 to 119, 124 to 126, 131, 150, 153, 160 161, 16A, 16D, 16F, 184, 189 to 18B, 18E, 19B, 1A0 to 1A2, 1A8, 1AD, 1B3 1B4, 1B7, 1D2, 1DA, 1EA, 1EF.
 - Horizons: 01B, 02D, 03F, 06B, 085, 094, 096, 105, 127, 14B to 14E, 18D, 1AC, 1B6, 1CB, 1DB, 1ED 1EE.
 - A layer on its own besides: 01C, 04B, 056, 05A, 064 065, 07E, 0A5, 0B0, 0B6, 0DD, 106 107, 109, 12D, 134 135, 137 138, 144, 146, 15A to 15C, 15E, 16F to 177, 189 18A, 1A0, 1AD, 1B0, 1BA to 1BE, 1C8 to 1CB.
-- Nothing, as they are black themselves, wide enough, or a time gate whose map the scenes read: 041 to 046, 115 116, 186, 1A6 1A7, 1A9 to 1AB, 1D3.
+- Lavos' water, drawn: 1D3, and 1A6 1A7, whose layer 1 gets nothing beside it, as the scenes read that map.
+- Nothing, as they are black themselves or wide enough: 041 to 046, 115 116, 186, 1A9 to 1AB.
 
 ## Menus
 

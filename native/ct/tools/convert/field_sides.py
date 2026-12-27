@@ -517,8 +517,8 @@ def composed(maps):
             side.mend()
         if places[0] in field_side_huts.RIMS:
             field_side_huts.lay(side, Look)
-        for of, grow in field_side_growth.GROWN:
-            if places[0] in of and 0 in side.layers:
+        for of, layer, grow in field_side_growth.GROWN:
+            if places[0] in of and layer in side.layers:
                 grow(side, Look)
         for of, finish in field_side_more.FINISHED:
             if places[0] in of and 0 in side.layers:

@@ -1,7 +1,8 @@
 """field_side_leaves.py: leaves that the original's screen cuts off, beside two places (field_side_rooms.py): the clearing
-with the camp fire (1B4) and the hedge round the inventors' stand at the fair (008, 055).
+with the camp fire (1B4) and the hedge round the inventors' stand at the fair (008, 055). And the meadows beside the
+way up the mountain (125, 126).
 """
-from .field_side_growth import DOTS, edges, put, runs, seen
+from .field_side_growth import DOTS, crowns, edges, put, runs, seen
 from .field_side_noise import dot_number, rough
 
 RIMS = (186, 206, 68, 106), (56, 84, 78, 130)    # where the original has such rims, for the right and the left side
@@ -86,3 +87,65 @@ def hedge(side):
                         new[edge + out, y + row] = dot
             y, arc = y + high, arc + 1
     put(side, 1, new, type(side.look(0, side.first, side.top)), 1)
+
+
+GRASS = {(0, 0): 12, (1, 0): 13, (0, 1): 28, (1, 1): 29}    # the tiles of plain grass, by column and row in twos
+WHOLE = 3500                                    # dots of a cliff that is all there; what is less is a torn piece
+# Groves: how far from the edge their middle is, a negative one on the left, and how far down.
+GROVES = {0x125: ((-112, 236), (-176, 500), (104, 566), (150, 690), (60, 770), (-96, 830)),
+          0x126: ((130, 118), (84, 330), (160, 420), (110, 560), (-150, 300), (-120, 640), (-60, 850), (150, 760))}
+
+
+def meadows(side):
+    """Beside the way up the mountain only cliffs stand that are whole. Lines of rock and dark pieces that lead nowhere
+    go, with the shade that they throw, and here and there are trees."""
+    whole = type(side.look(0, side.first, side.top))
+    tiles = {side.number(1, source): source for source in side.cells.values() if side.number(0, source) == 0}
+    grass = {at: side.look_of(1, tiles[number]).dots for at, number in GRASS.items()}
+    plain = {dot for look in grass.values() for line in look for dot in line}
+
+    def plain_dot(x, y):
+        return grass[x // DOTS % 2, y // DOTS % 2][y % DOTS][x % DOTS]
+
+    def is_ground(dot):
+        _, green, blue = (side.colours[dot] >> part & 31 for part in (0, 5, 10))
+        return dot // DOTS in (2, 6) and blue * 2.4 < green
+
+    things = {}
+    inside = range(side.first * DOTS - 8, side.last * DOTS + DOTS + 8)
+    for column, row in side.cells:
+        for y in range(row * DOTS, row * DOTS + DOTS):
+            for x in range(column * DOTS, column * DOTS + DOTS):
+                dot = seen(side, (0, 1), x, y)[0]
+                if dot not in plain:
+                    things[x, y] = is_ground(dot)
+    left, new = set(things), {}
+    near = [(x, y) for x in range(-3, 4) for y in range(-3, 4)]
+    while left:
+        reach = [left.pop()]
+        thing = list(reach)
+        while reach:
+            x, y = reach.pop()
+            for right, down in near:
+                at = x + right, y + down
+                if at in left:
+                    left.discard(at)
+                    thing.append(at)
+                    reach.append(at)
+        rock = sum(not things[at] for at in thing)
+        if rock and rock < WHOLE and not any(x in inside for x, _ in thing):
+            new.update({at: plain_dot(*at) for at in thing})
+    put(side, 1, new, whole, 1)
+    new, stamps = {}, crowns(side)
+    for number, (out, middle) in enumerate(GROVES[side.place]):
+        trees = 2 + number % 3
+        for tree in range(trees):
+            stamp = stamps[(number + tree) % len(stamps)]
+            left_x = (side.first * DOTS if out < 0 else side.last * DOTS + DOTS) + out - len(stamp[0]) // 2 \
+                + round(26 * dot_number(131, number, tree))
+            top = middle + (tree * 2 - trees) * 12 + round(5 * dot_number(137, number, tree))
+            for down, line in enumerate(stamp):
+                for across, dot in enumerate(line):
+                    if dot:
+                        new[left_x + across, top + down] = dot
+    put(side, 1, new, whole, 1)
