@@ -13,6 +13,7 @@ u8 field_random_index;
 FieldParty field_party;
 u8 row_first[OBJECT_ROW_END - OBJECT_ROW_FIRST];
 ObjectSprite object_sprites[FIELD_OBJECTS][LOOK_SPRITES_MOST];
+ObjectRoom object_rooms[FIELD_OBJECTS];
 
 /* field_events.h */
 u8 script_data[SCRIPT_BYTES];

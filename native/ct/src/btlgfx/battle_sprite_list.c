@@ -283,6 +283,9 @@ void BattleGfxBuildSpriteList(void)
     }
     front_place = sprite_count;
     front_count = 0;
+    for (unsigned n = 0; n < FIGHTERS; n++) {
+        figures[n].room_listed = figures[n].room;
+    }
     for (unsigned n = 0; n < count; n++) {
         const Turn *turn = &turns[n];
         BattleFigure *figure = &figures[turn->figure];

@@ -49,6 +49,7 @@ static bool is_upper(const FigureLook *look, const PoseSprite *sprite, unsigned 
 /*
  * @routine C0:CDC8 ObjectPoseRestore4, C0:D124 ObjectPoseRestore8, C0:DD28 ObjectPoseRestore12
  * WHAT IT DOES: Makes the tiles and the sprites of a pose. A pose that the figure does not have changes nothing.
+ * HOW: In the room that is not being shown (field_objects.h).
  */
 static void make(FieldObject *object, u8 pose)
 {
@@ -61,6 +62,7 @@ static void make(FieldObject *object, u8 pose)
     if ((pose + 1u) * count * sizeof *sprites > block(&figure_poses, look->poses).size) {
         return;
     }
+    object_rooms[number].made = object_rooms[number].listed == 0 ? 1 : 0;
     for (unsigned n = 0; n < count; n++) {
         u16 first = object_tile(number, n);
 

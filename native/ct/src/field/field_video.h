@@ -63,7 +63,8 @@ enum {
                                            (object_tile) */
     FIELD_FIGURE_ROOM = 6 * 16,
     FIELD_FIGURES = 64,                 /* FIELD_OBJECTS (field_objects.h) */
-    FIELD_SPRITE_TILES = FIELD_FIGURE_TILES + FIELD_FIGURES * FIELD_FIGURE_ROOM,
+    FIGURE_ROOMS = 2,                   /* each: the one that the picture shows, and the one for its next pose */
+    FIELD_SPRITE_TILES = FIELD_FIGURE_TILES + FIELD_FIGURES * FIGURE_ROOMS * FIELD_FIGURE_ROOM,
     FIELD_FIGURE_PALETTES = 8           /* object n's colours: sprite palette FIELD_FIGURE_PALETTES + n
                                            (field_colours.h) */
 };

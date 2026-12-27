@@ -209,12 +209,21 @@ extern u8 row_first[OBJECT_ROW_END - OBJECT_ROW_FIRST];         /* $7E0E00: each
 
 /* ---- what an object's sprites are made of (object_poses.c) ---- */
 
-/* The object's own tiles, room for LOOK_SPRITES_MOST sprites of 16 by 16: sprite n's first tile, with the next one and
-   the two that are 16 further on. In front of all of them are the 512 of the small sprites and effects, by the
-   original's numbers. */
+/* The list of sprites is shown a frame after it is made, when the next poses are made already. So an object has two rooms
+   for tiles: a pose goes into the one that the list last made does not show, and the picture never has the tiles of one
+   pose at the places of another. */
+typedef struct ObjectRoom {
+    u8 made;                            /* the room that object_sprites is for */
+    u8 listed;                          /* the one that is in field_sprites */
+} ObjectRoom;
+extern ObjectRoom object_rooms[FIELD_OBJECTS];
+
+/* Room for LOOK_SPRITES_MOST sprites of 16 by 16: sprite n's first tile, with the next one and the two that are 16
+   further on. In front of all of them are the 512 of the small sprites and effects, by the original's numbers. */
 static inline u16 object_tile(unsigned object, unsigned sprite)
 {
-    return (u16)(FIELD_FIGURE_TILES + object * FIELD_FIGURE_ROOM + sprite / 8 * 32 + sprite % 8 * 2);
+    return (u16)(FIELD_FIGURE_TILES + (object * FIGURE_ROOMS + object_rooms[object].made) * FIELD_FIGURE_ROOM
+                 + sprite / 8 * 32 + sprite % 8 * 2);
 }
 
 /* An object's sprites hang on the spot it stands on: `dx` and `dy` from there. */

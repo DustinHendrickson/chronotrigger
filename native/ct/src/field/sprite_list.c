@@ -44,13 +44,16 @@ static void add_object(u8 number)
  * @routine C0:B271 SpriteListBuild
  * WHAT IT DOES: Builds the frame's list of sprites from all objects that are seen.
  * HOW: An earlier sprite hides a later one. So for each of the three depths it goes through the rows from the lowest
- *   up, and in each through its list.
+ *   up, and in each through its list. The rooms of tiles that it shows are left alone until the next list is made.
  */
 void SpriteListBuild(void)
 {
     static const u8 front_to_back[] = { DEPTH_BEFORE, DEPTH_ORDINARY, DEPTH_BEHIND };
 
     field_sprite_count = 0;
+    for (unsigned number = 0; number < FIELD_OBJECTS; number++) {
+        object_rooms[number].listed = object_rooms[number].made;
+    }
     for (unsigned depth = 0; depth < COUNT(front_to_back); depth++) {
         for (int row = OBJECT_ROW_END - 1; row >= OBJECT_ROW_FIRST; row--) {
             u8 number = row_first[row - OBJECT_ROW_FIRST];

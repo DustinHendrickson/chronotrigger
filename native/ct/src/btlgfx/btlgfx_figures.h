@@ -58,6 +58,7 @@ typedef struct BattleFigure {
     FigureLook look;                    /* tiles, poses, animations, size (data/field_figures_tables.h): $7E967C */
     u8 picture;                         /* the one last made; NO_PICTURE: make it anew ($7E9907) */
     u8 first_picture;                   /* the one he starts with, which the field gave ($7EA4DC) */
+    u8 room, room_listed;               /* of tiles: the one that it is in, and the one that the list of sprites shows */
     u8 sprite_count;
     Sprite sprites[LOOK_SPRITES_MOST];  /* of that picture, their x and y from his place ($7E9F47) */
     u8 palette, usual_palette;          /* the sprites' line of colours, now and usually ($7E993C, $7E9888). 0 is an

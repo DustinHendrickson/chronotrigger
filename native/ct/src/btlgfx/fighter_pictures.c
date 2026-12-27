@@ -25,7 +25,8 @@ static void put_tile(u32 place, Bytes art, u16 wanted)
  * @routine C1:1C4A BattleGfxBuildPicture, C1:1C55 BattleGfxBuildPictureNow
  * WHAT IT DOES: Gives a figure the picture of one pose, unless it has that already.
  * HOW: A pose is a list of large sprites, 4 to 24 by the figure's size, each with a place beside the figure's and four
- *   tiles, some of them mirrored. The tiles go into the figure's own room, which holds the largest pose there is.
+ *   tiles, some of them mirrored. The tiles go into a room of the figure's own, which holds the largest pose there is:
+ *   the one that is not being shown, as the list of sprites still has the picture before.
  *   The largest enemies keep the picture that they start with for the whole battle, whatever is asked for. That is kept
  *   from the original: their fights were made and seen so.
  */
@@ -44,9 +45,10 @@ void BattleGfxBuildPicture(unsigned figure, u8 picture)
     }
     pose = figure_pose(&own->look, picture);
     own->picture = picture;
+    own->room = own->room_listed == 0 ? 1 : 0;
     own->sprite_count = (u8)count;
     for (unsigned n = 0; n < count; n++) {
-        u16 tile = figure_tile(figure, n);
+        u16 tile = figure_tile(figure, own->room, n);
 
         put_tile(tile, art, pose[n].tiles[0]);
         put_tile(tile + 1u, art, pose[n].tiles[1]);
@@ -54,5 +56,5 @@ void BattleGfxBuildPicture(unsigned figure, u8 picture)
         put_tile(tile + 17u, art, pose[n].tiles[3]);
         own->sprites[n] = (Sprite){ .x = pose[n].dx, .y = pose[n].dy, .tile = tile, .large = true, .shown = true };
     }
-    tiles_changed(&battle_sprite_tiles, figure_tile(figure, 0), FIGURE_ROOM);
+    tiles_changed(&battle_sprite_tiles, figure_tile(figure, own->room, 0), FIGURE_ROOM);
 }

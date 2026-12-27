@@ -25,7 +25,7 @@ static void clear_dot(unsigned figure, u8 point)
 
     for (unsigned n = 0; n < figures[figure].sprite_count; n++) {
         for (unsigned part = 0; part < sizeof tiles; part++) {
-            tile_at(&battle_sprite_tiles, figure_tile(figure, n) + (u32)tiles[part])->dots[row][column] = 0;
+            tile_at(&battle_sprite_tiles, figure_tile(figure, figures[figure].room, n) + (u32)tiles[part])->dots[row][column] = 0;
         }
     }
 }
@@ -69,7 +69,7 @@ static Flow BattleGfxDissolve(unsigned figure)
                 k->point += dissolve_steps[PATTERN];
                 clear_dot(figure, k->point);
             }
-            tiles_changed(&battle_sprite_tiles, figure_tile(figure, 0), FIGURE_ROOM);
+            tiles_changed(&battle_sprite_tiles, figure_tile(figure, figures[figure].room, 0), FIGURE_ROOM);
             step->at = SHOWN;
             // fall through
         case SHOWN:

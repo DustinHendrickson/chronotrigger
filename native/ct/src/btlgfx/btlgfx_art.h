@@ -23,17 +23,19 @@ enum {
     COMMON_TILES = 0,
     /* An action's sprites, by the numbers that EffectPiece.tile has: the common ones again, and its own six sets. */
     EFFECT_TILES = 0x200, OWN_EFFECT_TILES = 0xC0,
-    /* Each figure's picture: four rows of up to eight large sprites. */
+    /* Each figure's picture: four rows of up to eight large sprites. There are two rooms for it, as for an object of
+       the field: a new picture goes into the one that the list of sprites does not show. */
     FIGURE_TILES = 0x400, FIGURE_ROOM = 0x80,
-    BATTLE_SPRITE_TILES = FIGURE_TILES + FIGHTERS * FIGURE_ROOM
+    BATTLE_SPRITE_TILES = FIGURE_TILES + FIGHTERS * FIGURE_ROOMS * FIGURE_ROOM
 };
 _Static_assert(LOOK_SPRITES_MOST <= FIGURE_ROOM / 4, "a figure's whole picture fits");
 extern TileSet battle_sprite_tiles;     /* picture.sprite_tiles for as long as the battle has the screen */
 
-/* The large sprite `n` of a figure's picture has these tiles: its first, the next, and the two sixteen further on. */
-static inline u16 figure_tile(unsigned figure, unsigned n)
+/* The large sprite `n` of a figure's picture in one of its rooms has these tiles: its first, the next, and the two
+   sixteen further on. */
+static inline u16 figure_tile(unsigned figure, unsigned room, unsigned n)
 {
-    return (u16)(FIGURE_TILES + figure * FIGURE_ROOM + n / 8 * 32 + n % 8 * 2);
+    return (u16)(FIGURE_TILES + (figure * FIGURE_ROOMS + room) * FIGURE_ROOM + n / 8 * 32 + n % 8 * 2);
 }
 
 /* ---- the sprites' palettes ---- */
