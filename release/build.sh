@@ -88,8 +88,17 @@ if [ -n "${ANDROID_KEYSTORE:-}" ]; then
 fi
 
 # ---- the source: only what differs is written, so the rest is not compiled again
-clear_out() {                           # folders of build/release
-    for n in "$@"; do rm -rf "${B:?}/${n:?}"; done
+clear_out() {                           # folders of build/release. A game that was played there keeps its saves: in kept
+    for n in "$@"; do
+        [ ! -d "$B/$n" ] || find "$B/$n" -type d -name 'saves*' -not -empty -prune | while IFS= read -r f; do
+            k=1
+            while [ -e "$B/kept/$k" ]; do k=$((k + 1)); done
+            mkdir -p "$B/kept"
+            mv "$f" "$B/kept/$k"
+            echo "build.sh: saved games were in $f: they are in $B/kept/$k now" >&2
+        done
+        rm -rf "${B:?}/${n:?}"
+    done
 }
 REV=${REV:-HEAD}
 [ "$REV" = work ] || REV=$(git rev-parse --verify "$REV^{commit}")

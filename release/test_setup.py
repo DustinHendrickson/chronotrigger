@@ -92,7 +92,7 @@ class Windows(Posix):
                     'Start-Sleep %s; $p.Kill()"' % (home.replace('/', '\\'), program.replace('/', '\\'),
                                                     ' '.join('\\"%s\\"' % a.replace('/', '\\') for a in args), cut))
             return self.sh(line, False)
-        line = 'set "CT_HOMEDIR=%s"& set PORT_NOACTIVATE=1& start "" /wait %s %s > %s 2>&1 & call echo status %%^errorlevel%%' % (
+        line = 'set "CT_HOMEDIR=%s"& set PORT_NOACTIVATE=1& start "" /b /wait %s %s > %s 2>&1 & call echo status %%^errorlevel%%' % (
             home.replace('/', '\\'), self.q(program), ' '.join(self.q(a) if not a.startswith('-') else a for a in args), out)
         said = self.sh(line, False)[1]
         return int(re.search(r'status (-?\d+)', said).group(1)), self.sh('type %s' % out, False)[1]

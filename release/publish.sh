@@ -66,7 +66,7 @@ A native build of **Chrono Trigger** (Super NES, 1995): the whole game as C, com
 ### Download
 - **macOS** (12 or later, Apple silicon and Intel): \`$NAME-macOS.zip\`. Unzip it, move Chrono Trigger to Applications or a folder of your own, and open it. It is signed and notarized.
 - **Windows** (10 or later, 64-bit, Direct3D 12 or 11): \`$NAME-Windows.zip\`. Unzip all of it and open \`chronotrigger.exe\`. It is not signed: if SmartScreen stops it, choose More info, then Run anyway.
-- **Linux** (Vulkan; GTK 3 for the first launch): \`$NAME-Linux-x86_64.tar.gz\` for PCs and the Steam Deck, \`$NAME-Linux-arm64.tar.gz\` for 64-bit ARM. Unpack it and open \`chronotrigger\`. Add to Applications, at the end of the setup, puts it in your desktop's menu, where Steam's Add a Non-Steam Game finds it.
+- **Linux** (Vulkan; GTK 3 for the first launch): \`$NAME-Linux-x86_64.tar.gz\` for PCs and the Steam Deck (glibc 2.27 or later), \`$NAME-Linux-arm64.tar.gz\` for 64-bit ARM (glibc 2.35 or later). Unpack it and open \`chronotrigger\`. Add to Applications, at the end of the setup, puts it in your desktop's menu, where Steam's Add a Non-Steam Game finds it.
 - **Android** (8 or later, with Vulkan): \`$NAME-Android-arm64.apk\` for nearly every phone and tablet, \`$NAME-Android-x86_64.apk\` for a 64-bit Intel or AMD processor. Copy it and your files to the device and open it there.
 - **iPhone and iPad** (iOS 15 or later): \`$NAME-iOS.ipa\`. It is unsigned: sign and install it with a tool such as AltStore or Sideloadly and your own Apple ID, and put your files in Files. With a free Apple ID it has to be signed again every 7 days; the game's data and your saves stay as long as you use the same Apple ID and do not delete the app.
 
