@@ -1,5 +1,6 @@
 /* target_areas.c: the areas on the ground that an action strikes. */
 #include "battle/battle_attacks.h"
+#include "battle/battle_party.h"
 #include "btlgfx/btlgfx.h"
 
 /*
@@ -26,7 +27,7 @@ static u8 middle_of(const StrikeArea *area)
 {
     switch (area->middle) {
     case MIDDLE_FIRST:
-        return is_enemy(turn_actor) ? turn_actor : member_place_of[technique_records[turn_action].characters[0]];
+        return is_enemy(turn_actor) ? turn_actor : technique_doer(turn_action, 0, turn_actor);
     case MIDDLE_SECOND:
         return battle_action.partners[0];
     case MIDDLE_TARGET:

@@ -1,6 +1,7 @@
 /* equipment_in_battle.c: what weapon, armour and helmet do to a member's figures, and what he has of his gear through
    the whole battle. */
 #include "arena/arena.h"
+#include "rift/rift.h"
 #include "battle/battle_party.h"
 
 /*
@@ -61,4 +62,7 @@ void BattleCopyPieceData(u8 member)
         .weapon_effect = weapon->effect,
         .answer_chance = accessory_records[fighter->accessory - FIRST_ACCESSORY].answer_chance,
     };
+    if (rift_on()) {
+        rift_member_begins(fighter);
+    }
 }

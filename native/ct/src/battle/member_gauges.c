@@ -122,7 +122,7 @@ void BattleRestartGaugesAfterTech(void)
     unsigned part;
 
     for (part = 0; part < STEPS && record->characters[part] != CHARACTER_NONE; part++) {
-        u8 member = member_place_of[record->characters[part]];
+        u8 member = technique_doer(turn_action, part, turn_actor);
 
         member_ready[member] = false;
         member_orders[member].menu = MENU_NONE;

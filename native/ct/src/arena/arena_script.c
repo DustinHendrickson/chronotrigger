@@ -1,6 +1,7 @@
 /* arena_script.c: the places that the waves are fought in, and the script that they have in the arena: the seven characters,
    of whom those in the party are there, and the wave's enemies. Nothing of the place's own script runs. */
 #include "arena/arena_parts.h"
+#include "rift/rift.h"
 
 enum { OBJECTS = 1 + CHARACTERS + ARENA_ENEMIES, FUNCTIONS = 16, WORDS = 2 * FUNCTIONS, MOST_CODE = 12 };
 static u8 script[1 + OBJECTS * (WORDS + MOST_CODE)];
@@ -17,7 +18,7 @@ ArenaPlace arena_place(void)
 {
     unsigned wave = arena.wave != 0 ? arena.wave - 1u : 0;
 
-    return places[wave / BOSS_EVERY % COUNT(places)];
+    return places[(rift_on() ? rift_place() : wave / BOSS_EVERY) % COUNT(places)];
 }
 
 /* The code of an object, and where its functions begin: the first with the code, which runs as the place is entered up to

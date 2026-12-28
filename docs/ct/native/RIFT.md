@@ -1,0 +1,50 @@
+# The time rift
+
+A game mode of its own, chosen beside New Game: a run through three ages by paths that part and meet. It is not the
+original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that one keeps to itself: its file is
+`rift.sav`, and it writes to none of the story's saves, autosaves, quick saves or the bestiary.
+
+## A run
+
+- Crono begins alone at level 5, with his first technique, little gear and a few Tonics.
+- Each age is a map of eight steps and a boss. Left and right choose among the nodes that the last one leads to.
+- The menu button on the map opens: items and equipment, the skills and powers found so far, save and quit, end the run.
+- The run is saved whenever the map comes up. A node that was left in the middle is done again, with the same chances.
+- Beaten, or behind the third boss, the run ends and is paid in Time Crystals.
+
+| Node | What it does |
+| --- | --- |
+| Battle | Money and experience |
+| Elite (skull) | Harder; choose a better upgrade afterwards |
+| Shrine (crystal) | Choose one of three upgrades |
+| Event (?) | One of 14, with choices that say what they cost and how likely they are |
+| Shop | Goods, an upgrade for money, healing |
+| Campfire | Rest (60%), train (a level) or study (a skill). Always the step before the boss |
+| Treasure | Choose one of three things. Always the fifth step |
+
+## Upgrades
+
+They last for the run (`rift_cards.c`):
+
+- **Figures**: Power, Magic, Speed, Stamina, Hit, Evade, Magic defense, most HP or MP of one character.
+- **Skills**: any of the 56 techniques that one character has alone, for anybody, up to eight each. Later ages bring the
+  stronger ones. Double and triple techniques are there when those who do them have found the techniques they need.
+- **Powers** for everybody: healing after battles, more damage, more money, and so on.
+
+Technique points teach nothing here.
+
+## What stays
+
+Crystals: one for each step and battle, three for an elite, ten for a boss, 25 for the end, and those found on the way. They
+buy the six other characters, a second and a third place in the party, and gifts for every run (`rift_gifts.c`).
+
+## For who changes it
+
+- `arena_on()` is true in the rift too, so all that keeps the arena apart from the story holds. `rift_on()` is asked where
+  the two differ.
+- `technique_doer()` (`battle/tech_lists.c`) says who does a part of a technique. In the rift one of a single character's
+  is done by whoever has it. All 7 characters were tried with all 56; none stops the battle. Life and Life 2 are not
+  offered to one who is alone.
+- An enemy's defence against blows counts for 160 at the most, whatever its script makes it: a small party may have nothing
+  but weapons.
+- Bosses' hit points and blows are set for each in `rift.c`. Enemies are fewer and weaker for one or two members.

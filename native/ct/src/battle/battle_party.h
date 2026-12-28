@@ -33,13 +33,16 @@ void BattleAccessoryGivesState(void);   /* the guard against confusion */
 void BattleListSingleTechs(u8 member);  /* technique_menu */
 void BattleListDoubleTechs(u8 member);
 void BattleListTripleTechs(u8 member);
+/* The place in the party of the one who does a part of a technique; FIGHTER_NONE. In the rift (rift/rift.h) whoever has
+   a technique of one alone does it himself, whosesoever it is: `member` is the one who has it. */
+u8 technique_doer(u8 technique, unsigned part, u8 member);
 void BattleListItems(void);             /* battle_items, from the bag */
 bool item_for_battle(u8 item);          /* it can be used in a battle, and so has its place in battle_items */
 BattleItem battle_item_of(u8 item, u8 count);   /* the entry of such an item */
 void BattleListWeapons(void);           /* party_weapons */
 /* The magic points a technique costs one who wears `accessory`. */
 u8 BattleSaveMp(u8 accessory, u8 cost);
-void BattlePayMp(u8 character, u8 cost);        /* so lowered, off the points of one who has them */
+void BattlePayMp(u8 member, u8 cost);           /* so lowered, off the points of one who has them */
 
 /* ---- the members' turns ---- */
 
@@ -97,6 +100,7 @@ extern bool money_for_experience;       /* somebody wears ACCESSORY_MONEY */
 void BattleCollectSpoils(u8 fighter);   /* an enemy who falls */
 void BattleExperienceToMoney(void);
 void character_to_level(Character *of, u8 level);   /* as if he had begun at the first */
+void character_next_level(Character *of);
 void BattleShareRewards(void);          /* experience and technique points, also to those who wait outside */
 void BattleLearnTechniques(void);       /* the part of it for technique points */
 

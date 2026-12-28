@@ -8,6 +8,7 @@
 #include "field/field_frame.h"
 #include "input/pads.h"
 #include "menu/menu.h"
+#include "rift/rift.h"
 #include "sound/sound.h"
 #include "system/system.h"
 
@@ -22,6 +23,7 @@ bool arena_on(void)
 void arena_leave(void)
 {
     memset(&arena, 0, sizeof arena);
+    rift_leave();
 }
 
 bool arena_shows(void)
@@ -40,7 +42,7 @@ bool arena_asks_for_menu(void)
 /* ---- from place to place ---- */
 
 /* The page that comes first in the place that is entered next, the wave's. Hands back where that is. */
-static Arrival go_to(ArenaPage page)
+Arrival arena_go_to(ArenaPage page)
 {
     ArenaPlace at;
 
@@ -53,9 +55,9 @@ static Arrival go_to(ArenaPage page)
     return (Arrival){ .place = at.place, .x = at.x, .y = at.y, .facing = FACE_DOWN };
 }
 
-static void show_page(ArenaPage page)
+void arena_show_page(ArenaPage page)
 {
-    exit_taken = go_to(page);
+    exit_taken = arena_go_to(page);
     field_requests.leave = true;
 }
 
@@ -82,7 +84,7 @@ static Arrival enter_lobby(void)
     arena.picked = 0;
     arena.sure = false;
     arena.says = ARENA_SAYS_NOTHING;
-    at = go_to(ARENA_LOBBY);
+    at = arena_go_to(ARENA_LOBBY);
     arena.chosen = arena_run_wave() != 0 ? LOBBY_GO_ON : LOBBY_NEW;
     return at;
 }
@@ -120,7 +122,7 @@ bool arena_is_picked(u8 character)
     return false;
 }
 
-static void sound(void)
+void arena_sound(void)
 {
     enum { HAND_EFFECT = 0 };
 
@@ -141,7 +143,7 @@ static void move_hand(void)
     } while (!arena_line_there(arena.chosen));
     arena.says = ARENA_SAYS_NOTHING;
     arena.sure = false;
-    sound();
+    arena_sound();
 }
 
 /* ---- the lobby and the team ---- */
@@ -155,7 +157,7 @@ static void go_on_with_run(void)
         }
         arena.picked = PARTY;
         SoundRequest(SOUND_MONO, game.settings.mono, 0, 0);
-        show_page(ARENA_HUB);
+        arena_show_page(ARENA_HUB);
     }
 }
 
@@ -210,7 +212,7 @@ static void begin_run(void)
     arena_make_team();
     arena_run_begins();
     arena_run_keep(arena.wave, arena.seed);
-    show_page(ARENA_HUB);
+    arena_show_page(ARENA_HUB);
 }
 
 static void choose_in_team(void)
@@ -255,20 +257,25 @@ static void rest(void)
     }
 }
 
-static void choose_in_hub(void)
+void arena_open_shop(void)
 {
     enum { SHOP_ASKED = 0x80 };
 
+    arena.shows = false;
+    field_requests.menu = true;
+    field_requests.menu_asked = SHOP_ASKED;
+}
+
+static void choose_in_hub(void)
+{
     arena.says = ARENA_SAYS_NOTHING;
     switch ((HubLine)arena.chosen) {
     case HUB_FIGHT:
         arena_run_keep(arena.wave, arena.seed);
-        show_page(ARENA_FIGHT);
+        arena_show_page(ARENA_FIGHT);
         break;
     case HUB_SHOP:
-        arena.shows = false;
-        field_requests.menu = true;
-        field_requests.menu_asked = SHOP_ASKED;
+        arena_open_shop();
         break;
     case HUB_MENU:
         arena.shows = false;
@@ -288,7 +295,7 @@ static void choose_in_hub(void)
 /* ---- the wave ---- */
 
 /* The wave is named for a moment; then its battle begins. */
-static void run_fight(void)
+void arena_run_fight(void)
 {
     enum { NAMED_FOR = 75, BOSS_SONG = 0x29, NO_ESCAPE = 0x80 };       /* SETUP_NO_ESCAPE (btlgfx/btlgfx_screen.h) */
 
@@ -321,16 +328,26 @@ static void wave_won(void)
     arena.won = true;
     arena.says = ARENA_SAYS_WON;
     arena_run_keep(arena.wave, arena.seed);
-    show_page(ARENA_HUB);
+    arena_show_page(ARENA_HUB);
+}
+
+ArenaResult arena_battle_result(void)
+{
+    if (!field_requests.battle_done) {
+        return ARENA_FIGHTS_ON;
+    }
+    field_requests.battle_done = false;
+    return game.story[STORY_BATTLE_RESULT] == BATTLE_LOST ? ARENA_LOST : ARENA_WON;
 }
 
 static void run_fought(void)
 {
-    if (!field_requests.battle_done) {
+    ArenaResult result = arena_battle_result();
+
+    if (result == ARENA_FIGHTS_ON) {
         return;
     }
-    field_requests.battle_done = false;
-    if (game.story[STORY_BATTLE_RESULT] == BATTLE_LOST) {
+    if (result == ARENA_LOST) {
         arena_run_ends();
         arena.page = ARENA_OVER;
         arena.turns = 0;
@@ -347,7 +364,7 @@ static void run_over(void)
     if (arena.turns < SEEN_FOR) {
         arena.turns++;
     } else if (buttons.pressed & (WORK_CONFIRM | WORK_CANCEL)) {
-        sound();
+        arena_sound();
         MenuNewGameMemory();
         exit_taken = enter_lobby();
         field_requests.leave = true;
@@ -361,7 +378,7 @@ static void run_lines(void)
     arena.seed += arena.page != ARENA_HUB;
     move_hand();
     if (buttons.pressed & WORK_CONFIRM) {
-        sound();
+        arena_sound();
         if (arena.page == ARENA_LOBBY) {
             choose_in_lobby();
         } else if (arena.page == ARENA_TEAM) {
@@ -370,7 +387,7 @@ static void run_lines(void)
             choose_in_hub();
         }
     } else if ((buttons.pressed & WORK_CANCEL) && arena.page == ARENA_TEAM) {
-        sound();
+        arena_sound();
         if (arena.picked != 0) {
             arena.picked--;
         } else {
@@ -392,9 +409,13 @@ void arena_turn(void)
         || field_requests.battle || field_requests.leave) {
         return;
     }
+    if (rift_on()) {
+        rift_turn();
+        return;
+    }
     switch ((ArenaPage)arena.page) {
     case ARENA_FIGHT:
-        run_fight();
+        arena_run_fight();
         break;
     case ARENA_FOUGHT:
         run_fought();

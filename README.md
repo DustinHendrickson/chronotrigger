@@ -150,6 +150,8 @@ decompilation stays as it is, the record the native game was written from.
   a quick save that works anywhere ([PAUSE.md](docs/ct/native/PAUSE.md)).
 - **A battle arena** beside New Game: a team of three, wave after wave, with a shop
   between them and a save of its own ([ARENA.md](docs/ct/native/ARENA.md)).
+- **A time rift** beside it: a roguelike run by branching paths, with skills anybody can learn, and crystals that
+  open characters and gifts for the next run ([RIFT.md](docs/ct/native/RIFT.md)).
 - **The movies of the PlayStation version**, for those who have its disc, each
   frame drawn anew at four times its size as it plays, by a small neural net
   taught on these movies ([MOVIES.md](docs/ct/native/MOVIES.md)).

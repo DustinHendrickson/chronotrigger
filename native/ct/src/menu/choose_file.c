@@ -1,7 +1,8 @@
 /* choose_file.c: the screen at the start of the game: choosing a saved game or a new one, a new game with a finished
-   game's things, the arena (arena/arena.h), and deleting a saved game. */
+   game's things, the arena and the rift (arena/arena.h, rift/rift.h), and deleting a saved game. */
 #include "arena/arena.h"
 #include "menu/menu_saves.h"
+#include "rift/rift.h"
 #include "sound/sound.h"
 
 enum { STEP_CHOOSE = 1, STEP_FINISHED, STEP_DELETE };
@@ -19,7 +20,8 @@ static bool game_there(void)
     return save_places_used[0] || save_places_used[1] || save_places_used[2];
 }
 
-/* A new game with a finished game's things is a choice beside the new game, and so is the arena, which is always there. */
+/* A new game with a finished game's things is a choice beside the new game, and so are the arena and the rift,
+   which are always there. */
 static bool new_game_plus_there(void)
 {
     return saved_new_game_plus && game_there();
@@ -42,17 +44,17 @@ static void go_on_to_choice(void)
 
 /* Which of the new games the hand means goes by where it stands, and stays so while it is at a saved one. */
 typedef struct NewGameWord { u8 column, width, text_column, hand_x; } NewGameWord;     /* its window, in cells */
-static const NewGameWord two_words[] = { { 2, 14, 5, 0x08 }, { 16, 14, 18, 0x78 } };
-static const NewGameWord three_words[] = { { 2, 10, 3, 0x08 }, { 12, 11, 13, 0x58 }, { 23, 7, 24, 0xB0 } };
+static const NewGameWord three_words[] = { { 2, 11, 4, 0x08 }, { 13, 9, 15, 0x60 }, { 22, 8, 24, 0xA8 } };
+static const NewGameWord four_words[] = { { 2, 10, 3, 0x08 }, { 12, 5, 13, 0x58 }, { 17, 7, 18, 0x80 }, { 24, 6, 25, 0xB8 } };
 
 unsigned new_game_words(void)
 {
-    return new_game_plus_there() ? COUNT(three_words) : COUNT(two_words);
+    return new_game_plus_there() ? COUNT(four_words) : COUNT(three_words);
 }
 
 static const NewGameWord *word_of(unsigned word)
 {
-    return new_game_plus_there() ? &three_words[word] : &two_words[word];
+    return new_game_plus_there() ? &four_words[word] : &three_words[word];
 }
 
 unsigned new_game_word(void)
@@ -77,6 +79,11 @@ unsigned new_game_word_at(int x)
 }
 
 static bool means_arena(void)
+{
+    return new_game_word() == new_game_words() - 2;
+}
+
+static bool means_rift(void)
 {
     return new_game_word() == new_game_words() - 1;
 }
@@ -112,7 +119,7 @@ static void show_choice(void)
 /*
  * @routine C2:E743 MenuFileShow
  * WHAT IT DOES: Keeps the hand on what can be chosen, and shows what that holds when the hand has come to another one.
- * Left and right change between the new game, the one with a finished game's things, and the arena.
+ * Left and right change between the new game, the one with a finished game's things, the arena and the rift.
  */
 static void MenuFileShow(void)
 {
@@ -139,8 +146,10 @@ static void write_word(unsigned word, const u8 *letters, unsigned count)
 static void draw_new_game(void)
 {
     enum { WINDOW_ROW = 33, WINDOW_ROWS = 4, TITLE_CELLS = 2 * MENU_ROW };
-    static const u8 new_game[] = { 0xAD, 0xBE, 0xD0, 0xEF, 0xA6, 0xBA, 0xC6, 0xBE, 0xEC };     /* New Game+ */
+    static const u8 new_game[] = { 0xAD, 0xBE, 0xD0, 0xEF, 0xA6, 0xBA, 0xC6, 0xBE };
+    static const u8 new_game_plus[] = { 0xAD, 0xA6, 0xEC };     /* NG+ */
     static const u8 arena[] = { 0xA0, 0xCB, 0xBE, 0xC7, 0xBA };
+    static const u8 rift_word[] = { 0xB1, 0xC2, 0xBF, 0xCD };
     u8 look = letter_look;
 
     MenuCommandsRun(LIST_FILES);
@@ -150,11 +159,12 @@ static void draw_new_game(void)
                    DESIGN_OF_MENUS, LOOK_PAGE);
     }
     letter_look = LOOK_IN_FRONT;
-    write_word(0, new_game, COUNT(new_game) - 1);
+    write_word(0, new_game, COUNT(new_game));
     if (new_game_plus_there()) {
-        write_word(1, new_game, COUNT(new_game));
+        write_word(1, new_game_plus, COUNT(new_game_plus));
     }
-    write_word(new_game_words() - 1, arena, COUNT(arena));
+    write_word(new_game_words() - 2, arena, COUNT(arena));
+    write_word(new_game_words() - 1, rift_word, COUNT(rift_word));
     letter_look = look;
     hand_places[FILES_NEW_GAME].x = word_of(0)->hand_x;
 }
@@ -322,6 +332,11 @@ static bool begin_chosen(void)
     if (means_arena()) {
         MenuFileBegin();
         arena_enter();
+        return true;
+    }
+    if (means_rift()) {
+        MenuFileBegin();
+        rift_enter();
         return true;
     }
     if (!game_there()) {

@@ -1,0 +1,38 @@
+/*
+ * rift.h: the time rift: a run through three ages by paths that part and meet, each step of them a battle, a shop, a
+ * camp, a find or something that happens. Not the original's. Crono begins alone; what a run brings in crystals opens
+ * more characters, places for them beside him, and gifts for every run that follows (rift_gifts.c). What is found on the
+ * way, figures, techniques of anybody's and powers for all, is there for that run (rift_cards.c).
+ *
+ * It stands on the arena (arena/arena.h): arena_on() is true in it too, and its battles, places and shop are the arena's.
+ * Like that one it has a file of its own (rift_file.h) and writes to nothing of the story's.
+ */
+#ifndef CT_RIFT_H
+#define CT_RIFT_H
+
+#include "arena/arena.h"
+#include "battle/fighters.h"
+
+bool rift_on(void);
+void rift_enter(void);                  /* from the choice of files, as arena_enter */
+void rift_leave(void);
+
+/* ---- for the arena ---- */
+
+struct ArenaWave;
+void rift_turn(void);
+void rift_draw(void);
+unsigned rift_place(void);              /* which of the arena's places */
+void rift_make_wave(struct ArenaWave *wave);
+unsigned rift_life_percent(void);       /* of an enemy's hit points */
+unsigned rift_damage_percent(bool by_member);
+u8 rift_defence(u8 defence);            /* an enemy's: a small party may have nothing but its weapons */
+void rift_rewards(u32 *experience, u32 *money, u32 *technique_points);
+u32 rift_price(u32 price);
+
+/* ---- for battles ---- */
+
+u8 rift_skill(u8 character, unsigned place);    /* a technique he has, whosesoever; 0 none */
+void rift_member_begins(Fighter *fighter);      /* what the powers do for him through the whole battle */
+
+#endif

@@ -42,9 +42,9 @@ static void put_in_bag(unsigned place, u8 item, u8 count)
     game.bag_counts[place] = count;
 }
 
-void arena_make_team(void)
+void arena_make_characters(void)
 {
-    enum { WHOLE_PRICE = 256, ALL = 0xFF, FIRST = 0x80 };
+    enum { WHOLE_PRICE = 256, ALL = 0xFF };
 
     MenuNewGameMemory();
     game.story[STORY_GAME] = 1;
@@ -59,6 +59,13 @@ void arena_make_team(void)
     for (u8 number = 0; number < CHARACTERS; number++) {
         make_member(number);
     }
+}
+
+void arena_make_team(void)
+{
+    enum { FIRST = 0x80 };
+
+    arena_make_characters();
     for (unsigned place = 0; place < PARTY; place++) {
         game.march[place] = arena.team[place];
         game.joined |= (u8)(FIRST >> arena.team[place]);

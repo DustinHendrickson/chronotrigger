@@ -4,6 +4,7 @@
 #include "arena/arena_parts.h"
 #include "data/battle_enemies_tables.h"
 #include "data/battle_party_tables.h"
+#include "rift/rift.h"
 
 /* The enemies that can come, by their levels: those that fight as they should away from the places they belong to, and that
    any team can beat. */
@@ -40,7 +41,7 @@ static u32 stirred(u32 number)
     return number ^ number >> 16;
 }
 
-static unsigned draw(u32 *chance, unsigned below)
+unsigned arena_chance(u32 *chance, unsigned below)
 {
     *chance = stirred(*chance + 0x9E3779B9u);
     return *chance % below;
@@ -54,35 +55,34 @@ unsigned arena_wave_level(void)
 }
 
 /* Beyond the strongest enemies there are, the strongest come. */
-static unsigned level_looked_for(void)
+static unsigned level_looked_for(unsigned level)
 {
     enum { HIGHEST = 48 };
-    unsigned level = arena_wave_level();
 
     return level < HIGHEST ? level : HIGHEST;
 }
 
-static bool fits(u8 kind)
+static bool fits(u8 kind, unsigned for_level)
 {
     enum { LOWER = 5, HIGHER = 1 };
-    unsigned level = enemy_records[kind].level, meant = level_looked_for();
+    unsigned level = enemy_records[kind].level, meant = level_looked_for(for_level);
 
     return level <= meant + HIGHER && level + LOWER >= meant;
 }
 
-static u8 draw_kind(u32 *chance)
+u8 arena_draw_kind(u32 *chance, unsigned level)
 {
     unsigned fitting = 0, chosen;
 
     for (unsigned n = 0; n < COUNT(usual); n++) {
-        fitting += fits(usual[n]);
+        fitting += fits(usual[n], level);
     }
     if (fitting == 0) {
-        return usual[draw(chance, COUNT(usual))];
+        return usual[arena_chance(chance, COUNT(usual))];
     }
-    chosen = draw(chance, fitting);
+    chosen = arena_chance(chance, fitting);
     for (unsigned n = 0; n < COUNT(usual); n++) {
-        if (fits(usual[n]) && chosen-- == 0) {
+        if (fits(usual[n], level) && chosen-- == 0) {
             return usual[n];
         }
     }
@@ -90,9 +90,9 @@ static u8 draw_kind(u32 *chance)
 }
 
 /* All the hit points of a wave together: its enemies are more, or larger. */
-static unsigned points_meant(void)
+unsigned arena_points_meant(unsigned for_level)
 {
-    unsigned level = level_looked_for();
+    unsigned level = level_looked_for(for_level);
 
     return 60 + 14 * level + 4 * level * level;
 }
@@ -101,17 +101,17 @@ static unsigned points_meant(void)
 static void draw_enemies(ArenaWave *wave, u32 *chance)
 {
     enum { FEWEST = 2, KINDS = 2 };
-    unsigned most = FEWEST + 1 + draw(chance, 2) + (arena.wave > 12), points = 0;
+    unsigned most = FEWEST + 1 + arena_chance(chance, 2) + (arena.wave > 12), points = 0;
     u8 kinds[KINDS];
 
-    kinds[0] = draw_kind(chance);
-    kinds[1] = draw_kind(chance);
+    kinds[0] = arena_draw_kind(chance, arena_wave_level());
+    kinds[1] = arena_draw_kind(chance, arena_wave_level());
     most = most < ARENA_ENEMIES ? most : ARENA_ENEMIES;
     while (wave->count < most) {
         u8 kind = kinds[wave->count % KINDS];
 
         points += enemy_records[kind].hp;
-        if (wave->count >= FEWEST && points > points_meant()) {
+        if (wave->count >= FEWEST && points > arena_points_meant(arena_wave_level())) {
             return;
         }
         wave->kinds[wave->count++] = kind;
@@ -124,6 +124,10 @@ void arena_make_wave(void)
     ArenaWave *wave = &arena.enemies;
 
     memset(wave, 0, sizeof *wave);
+    if (rift_on()) {
+        rift_make_wave(wave);
+        return;
+    }
     wave->boss = arena.wave % BOSS_EVERY == 0;
     if (wave->boss) {
         const Boss *boss = &bosses[(arena.wave / BOSS_EVERY - 1) % COUNT(bosses)];
@@ -152,6 +156,9 @@ u16 arena_strengthened(u8 kind, u16 points)
     enum { MOST = 60000, A_LEVEL = 6, A_LEVEL_OF_A_BOSS = 3 };
     u32 more = points * (100u + levels_above(kind) * (arena.enemies.boss ? A_LEVEL_OF_A_BOSS : A_LEVEL)) / 100;
 
+    if (rift_on()) {
+        more = more * rift_life_percent() / 100;
+    }
     return (u16)(more < MOST ? more : MOST);
 }
 
@@ -160,7 +167,10 @@ unsigned arena_damage_percent(bool by_member)
 {
     enum { A_LEVEL = 3 };
 
-    return by_member || arena.enemies.count == 0 ? 100 : 100 + levels_above(arena.enemies.kinds[0]) * A_LEVEL;
+    unsigned percent = by_member || arena.enemies.count == 0 ? 100
+                                                             : 100 + levels_above(arena.enemies.kinds[0]) * A_LEVEL;
+
+    return rift_on() ? percent * rift_damage_percent(by_member) / 100 : percent;
 }
 
 /* ---- what they bring ---- */
@@ -174,6 +184,9 @@ void arena_rewards(u32 *experience, u32 *money, u32 *technique_points)
     *experience = experience_for_level[level < MOST_LEVEL ? level : MOST_LEVEL - 1] * times;
     *money = (120 + 60 * arena.wave + 5 * arena.wave * arena.wave) * times;
     *technique_points = (5 + 3 * arena.wave) * times;
+    if (rift_on()) {
+        rift_rewards(experience, money, technique_points);
+    }
 }
 
 u32 arena_prize(void)

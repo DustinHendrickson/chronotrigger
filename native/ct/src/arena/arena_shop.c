@@ -2,6 +2,7 @@
    Things that nobody sells in the story have prices of their own here. */
 #include "arena/arena_parts.h"
 #include "data/items_tables.h"
+#include "rift/rift.h"
 
 typedef struct Offer { u8 item; u8 wave; u32 price; } Offer;    /* from which wave on; 0: the item's own price */
 
@@ -26,7 +27,7 @@ static const Offer accessories[] = {
     { 0xBB, 46, 65000 }                                                /* PrismSpecs */
 };
 
-u32 arena_price(u8 item)
+static u32 price_of(u8 item)
 {
     for (unsigned n = 0; n < COUNT(things); n++) {
         if (things[n].item == item && things[n].price != 0) {
@@ -39,6 +40,13 @@ u32 arena_price(u8 item)
         }
     }
     return item_facts[item].value;
+}
+
+u32 arena_price(u8 item)
+{
+    u32 price = price_of(item);
+
+    return rift_on() ? rift_price(price) : price;
 }
 
 /* A weapon that somebody has long before he could buy it is not yet of its full strength in his hands: Magus has no smaller

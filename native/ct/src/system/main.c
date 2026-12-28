@@ -1,5 +1,6 @@
 /* main.c: the game's entry on the engine, and the frame (system.h). */
 #include "arena/arena_file.h"
+#include "rift/rift_file.h"
 #include "battle/bestiary.h"
 #include "field/field.h"
 #include "input/controls.h"
@@ -119,6 +120,7 @@ static void update(const nshvc_input *input)
     loudness_follow();
     bestiary_follow();
     arena_file_follow();
+    rift_file_follow();
     if (!pause_update(input)) {
         turned = false;
         run_frames();

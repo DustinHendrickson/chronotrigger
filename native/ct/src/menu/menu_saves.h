@@ -49,8 +49,8 @@ void MenuSaveShowPlace(void);           /* what save_place holds, in place of an
 /* The hand's places (LIST_FILES): the three games, then these. The hand is further to the right at FILES_NEW_GAME while
    it means a new game with a finished game's things. */
 enum { FILES_NEW_GAME = 3, FILES_YES, FILES_NO };
-/* The words beside each other at FILES_NEW_GAME: the new game, New Game + when it is there, and the arena: how many, the
-   one the hand is at, and the one at a dot of the screen. */
+/* The words beside each other at FILES_NEW_GAME: the new game, New Game + when it is there, the arena and the rift: how many,
+   the one the hand is at, and the one at a dot of the screen. */
 unsigned new_game_words(void);
 unsigned new_game_word(void);
 unsigned new_game_word_at(int x);

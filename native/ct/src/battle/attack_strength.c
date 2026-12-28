@@ -2,6 +2,7 @@
    figures; and the target's defence. */
 #include "battle/battle_attacks.h"
 #include "battle/battle_party.h"
+#include "rift/rift.h"
 
 /* The range of what chance adds, from the figure that the strength comes from: about three tenths of it, and 1. */
 static u16 spread_from(u8 figure)
@@ -119,6 +120,9 @@ u32 BattleTargetDefence(const Attack *attack)
 
     if (attack->step.defence_field != FIELD_NONE) {
         defence = *fighter_field(target, attack->step.defence_field);
+    }
+    if (rift_on() && is_enemy(attack->target) && attack->step.defence_field != FIELD_MAGIC_DEFENCE) {
+        defence = rift_defence((u8)defence);
     }
     if (attack->step.defence_field == FIELD_MAGIC_DEFENCE) {
         defence = defence * 5 / 2;

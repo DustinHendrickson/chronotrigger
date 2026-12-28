@@ -894,7 +894,8 @@ static void pursue_member(void)
 
 /* ---- the choice of files ---- */
 
-/* The windows above the saved games: New Game, and beside it New Game + when a game has been finished, and the arena. */
+/* The windows above the saved games: New Game, and beside it New Game + when a game has been finished, the arena and the
+   rift. */
 static const Area new_game_area = { 8, 8, 248, 40 };
 
 static bool files_tap(s16 column, s16 line)

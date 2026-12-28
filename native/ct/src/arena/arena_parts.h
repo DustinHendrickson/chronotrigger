@@ -45,14 +45,27 @@ typedef enum ArenaWord { ARENA_SAYS_NOTHING, ARENA_SAYS_SURE, ARENA_SAYS_NO_MONE
 bool arena_line_there(unsigned line);   /* of the present page */
 bool arena_is_picked(u8 character);
 
+/* The course, for the rift too (arena.c). */
+typedef enum ArenaResult { ARENA_FIGHTS_ON, ARENA_WON, ARENA_LOST } ArenaResult;
+Arrival arena_go_to(ArenaPage page);    /* the place that is entered next, made ready for a page */
+void arena_show_page(ArenaPage page);   /* leaves for it */
+void arena_run_fight(void);             /* each turn, until the battle begins */
+ArenaResult arena_battle_result(void);  /* asked until it is over */
+void arena_open_shop(void);
+void arena_sound(void);
+
 /* The waves (arena_waves.c). */
+u8 arena_draw_kind(u32 *chance, unsigned level);        /* an enemy of about that level */
+unsigned arena_points_meant(unsigned level);    /* all the hit points of a wave of three members together */
+unsigned arena_chance(u32 *chance, unsigned below);
 void arena_make_wave(void);             /* arena.enemies, by the run and the wave: always the same */
 unsigned arena_wave_level(void);        /* how strong the wave's enemies are meant to be */
 u32 arena_prize(void);
 u32 arena_rest_price(void);
 
 /* The start of a run (arena_team.c). */
-void arena_make_team(void);
+void arena_make_characters(void);       /* a new game with all seven as they begin, none of them there yet */
+void arena_make_team(void);             /* and the three of the arena */
 
 typedef struct ArenaPlace { u16 place; u8 x, y; } ArenaPlace;   /* where the leader stands */
 ArenaPlace arena_place(void);           /* by the wave (arena_script.c) */

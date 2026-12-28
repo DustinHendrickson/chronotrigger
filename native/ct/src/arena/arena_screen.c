@@ -5,6 +5,7 @@
 #include "arena/arena_parts.h"
 #include "data/text_tables.h"
 #include "pause/pause_art.h"
+#include "rift/rift.h"
 
 enum { TEXT = 40 };
 
@@ -237,6 +238,10 @@ void arena_draw(void)
 {
     static ArtScreen screen;
 
+    if (rift_on()) {
+        rift_draw();
+        return;
+    }
     art_clear(&screen);
     switch ((ArenaPage)arena.page) {
     case ARENA_LOBBY:

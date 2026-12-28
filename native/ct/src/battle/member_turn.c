@@ -111,7 +111,7 @@ static void pay_for_technique(const TechniqueRecord *record)
     unsigned part;
 
     for (part = 0; part < STEPS && record->characters[part] != CHARACTER_NONE; part++) {
-        BattlePayMp(record->characters[part], record->costs[part]);
+        BattlePayMp(technique_doer(turn_action, part, turn_actor), record->costs[part]);
     }
 }
 
@@ -168,7 +168,7 @@ static Flow use_technique(u8 member)
             break;
         }
         record = &technique_records[turn_action];
-        order_picture(member_place_of[record->characters[0]], ACTION_TECHNIQUE, turn_action);
+        order_picture(technique_doer(turn_action, 0, turn_actor), ACTION_TECHNIQUE, turn_action);
         if (!BattleMemberTechnique()) {
             break;
         }

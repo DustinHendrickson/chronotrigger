@@ -156,6 +156,21 @@ static u16 less(u16 points, u8 gain)
     return points > gain ? (u16)(points - gain) : 1;
 }
 
+/* The next level, whatever he still wanted for it. */
+void character_next_level(Character *of)
+{
+    const Growing who = {
+        .number = of->number, .level = &of->level, .hp_most = &of->hp_most, .mp_most = &of->mp_most,
+        .wanted = &of->experience_wanted, .first = &of->raised, .figures = &of->abilities
+    };
+    u32 wanted = of->experience_wanted;
+
+    if (of->level < MOST_LEVEL) {
+        add_experience(&of->experience, wanted);
+        spend_experience(&who, wanted);
+    }
+}
+
 /* Makes a character what he would be at a level, had he begun at the first: for the arena, where all begin alike. The points
    that he has when he joins are first brought back to what they were at level 1. */
 void character_to_level(Character *of, u8 level)

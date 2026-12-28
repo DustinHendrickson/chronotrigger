@@ -50,7 +50,7 @@ static bool cannot_use(const TechniqueRecord *technique)
         if (technique->characters[part] == CHARACTER_NONE) {
             continue;
         }
-        member = member_place_of[technique->characters[part]];
+        member = technique_doer(turn_action, part, turn_actor);
         if (member == FIGHTER_NONE) {
             return true;
         }
@@ -66,9 +66,7 @@ static bool cannot_use(const TechniqueRecord *technique)
 /* The place in the party of one who takes part; FIGHTER_NONE. */
 static u8 place_of_part(const TechniqueRecord *technique, unsigned part)
 {
-    u8 character = technique->characters[part];
-
-    return character == CHARACTER_NONE ? FIGHTER_NONE : member_place_of[character];
+    return technique->characters[part] == CHARACTER_NONE ? FIGHTER_NONE : technique_doer(turn_action, part, turn_actor);
 }
 
 /* A step of the technique, with what the technique says for all its steps. */

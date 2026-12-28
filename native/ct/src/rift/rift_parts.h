@@ -1,0 +1,149 @@
+/* rift_parts.h: what the rift's own files share. */
+#ifndef CT_RIFT_PARTS_H
+#define CT_RIFT_PARTS_H
+
+#include "arena/arena_parts.h"
+#include "rift/rift.h"
+
+/* ---- the map (rift_map.c) ---- */
+
+enum { RIFT_ACTS = 3, RIFT_COLUMNS = 5, RIFT_ROWS = 9, BOSS_ROW = RIFT_ROWS - 1, BOSS_COLUMN = RIFT_COLUMNS / 2 };
+typedef enum NodeKind {
+    NODE_NONE, NODE_BATTLE, NODE_ELITE, NODE_BOSS, NODE_SHOP, NODE_EVENT, NODE_SHRINE, NODE_CAMP, NODE_CHEST, NODE_KINDS
+} NodeKind;
+enum { WAY_LEFT = 1, WAY_UP = 2, WAY_RIGHT = 4 };       /* from a node to the row above */
+typedef struct RiftMap {
+    u8 kinds[RIFT_ROWS][RIFT_COLUMNS];  /* the first row is the lowest */
+    u8 ways[RIFT_ROWS][RIFT_COLUMNS];   /* bits of WAY_LEFT and on; all of the last row but one lead to the boss */
+} RiftMap;
+void rift_make_map(RiftMap *map, u32 seed);
+bool rift_can_reach(const RiftMap *map, unsigned row, unsigned from, unsigned to);      /* from that row to the next */
+
+/* ---- what a run finds (rift_cards.c) ---- */
+
+enum { OWN_SKILLS = 8, NO_COLUMN = 0xFF };
+
+typedef enum Power {
+    POWER_BREATH, POWER_SPRING, POWER_EDGE, POWER_SKIN, POWER_GOLD, POWER_STUDY, POWER_GIANTS, POWER_CRYSTALS,
+    POWER_FRIEND, POWER_SANDS, POWER_WARD, POWER_EYE, POWERS
+} Power;
+typedef enum CardKind { CARD_NONE, CARD_FIGURE, CARD_SKILL, CARD_POWER, CARD_ITEM } CardKind;
+typedef enum RiftFigure {
+    FIGURE_POWER, FIGURE_MAGIC, FIGURE_SPEED, FIGURE_STAMINA, FIGURE_HIT, FIGURE_EVADE, FIGURE_WARD, FIGURE_LIFE,
+    FIGURE_MIND, RIFT_FIGURES
+} RiftFigure;
+typedef struct RiftCard { u8 kind, value, amount, who; bool rare; } RiftCard;  /* `value` a RiftFigure, technique, Power, item */
+enum { MOST_CARDS = 4 };
+typedef enum CardSort { CARDS_ANY, CARDS_FINE, CARDS_SKILLS, CARDS_ITEMS } CardSort;
+void rift_deal(CardSort sort);          /* rift.cards */
+void rift_take(const RiftCard *card);
+void rift_raise(Character *who, RiftFigure figure, int amount);
+bool rift_learn(u8 character, u8 technique);    /* false: he has it, or no place for it */
+typedef struct SkillText { const char *name, *does; u8 grade; } SkillText;     /* 1 to 3: how late it comes */
+extern const SkillText skill_texts[1 + CHARACTERS * 8];
+typedef struct PowerText { const char *name, *does; } PowerText;
+extern const PowerText power_texts[POWERS];
+extern const char *const figure_names[RIFT_FIGURES];
+extern const char *const rift_names[CHARACTERS];
+
+/* ---- what happens on the way (rift_events.c) ---- */
+
+enum { EVENT_LINES = 4, EVENT_CHOICES = 3 };
+typedef enum Deed {
+    DOES_NONE, DOES_HEAL, DOES_HURT,    /* in hundredths of the most, everybody */
+    DOES_MONEY,                         /* more the farther it is; below 0 it is taken */
+    DOES_CRYSTALS, DOES_LEVEL, DOES_LIFE,       /* hundredths of the most hit points, for good */
+    DOES_CARDS, DOES_POWER, DOES_FIGHT, DOES_FIGURE     /* everybody's `amount` of one by chance */
+} Deed;
+typedef struct Outcome { const char *says; u8 deed; s8 amount; u8 deed_2; s8 amount_2; } Outcome;
+typedef struct EventChoice { const char *label; u8 odds; Outcome good, bad; } EventChoice;     /* in 100 */
+typedef struct RiftEvent { const char *title, *lines[EVENT_LINES]; EventChoice choices[EVENT_CHOICES]; } RiftEvent;
+extern const RiftEvent rift_events[];
+unsigned rift_event_drawn(void);
+u32 rift_event_money(int amount);
+/* What follows from the choice: `rift.event_says` says it, and `rift.follows` is NODE_SHRINE for cards or NODE_ELITE for a
+   fight. */
+void rift_event_choose(unsigned choice);
+
+/* ---- what stays (rift_gifts.c) ---- */
+
+typedef enum Gift {
+    GIFT_VITALITY, GIFT_MIGHT, GIFT_MIND, GIFT_GUARD, GIFT_SWIFTNESS, GIFT_PURSE, GIFT_SUPPLIES, GIFT_START, GIFT_REDRAW,
+    GIFT_INSIGHT, GIFT_PROSPECTOR, GIFT_PHOENIX, GIFTS
+} Gift;
+enum { UNLOCK_SLOT = CHARACTERS - 1, UNLOCK_GIFTS = CHARACTERS, UNLOCKS = UNLOCK_GIFTS + GIFTS };      /* the lines */
+const char *rift_unlock_name(unsigned line);
+const char *rift_unlock_does(unsigned line);
+void rift_unlock_steps(unsigned line, unsigned *have, unsigned *most);
+u32 rift_unlock_price(unsigned line);   /* of the next step; 0 when there is none */
+bool rift_unlock(unsigned line);        /* false: too few crystals, or nothing more to have */
+unsigned rift_gift(Gift gift);
+bool rift_owned(u8 character);
+unsigned rift_party_places(void);
+u32 rift_crystals_earned(void);         /* by the run as it is */
+void rift_make_team(void);              /* `game`, by rift.team and the gifts */
+
+/* ---- the run ---- */
+
+typedef struct RiftRun {
+    u32 seed;
+    u8 act, rows_done;                  /* of this act; the next node is in row `rows_done` */
+    u8 path[RIFT_ROWS];                 /* the columns that were gone through */
+    u8 skills[CHARACTERS][OWN_SKILLS];
+    u32 powers;                         /* bits */
+    u16 nodes, battles, elites;
+    u8 bosses, redraws, returns;        /* how often the team still rises again */
+    u16 crystals;                       /* found besides */
+    u32 events_seen;                    /* bits */
+} RiftRun;
+
+typedef enum RiftPage {
+    PAGE_LOBBY, PAGE_UNLOCKS, PAGE_TEAM, PAGE_MAP, PAGE_MORE, PAGE_MEMBERS, PAGE_FIGHT, PAGE_FOUGHT, PAGE_CARDS, PAGE_EVENT,
+    PAGE_TOLD, PAGE_CAMP, PAGE_SHOP, PAGE_RETURN, PAGE_END
+} RiftPage;
+typedef enum LobbyChoice { RIFT_GO_ON, RIFT_NEW, RIFT_CRYSTALS, RIFT_LEAVE, RIFT_LOBBY_LINES } LobbyChoice;
+typedef enum MoreChoice { MORE_BACK, MORE_MENU, MORE_TEAM, MORE_SAVE, MORE_GIVE_UP, MORE_LINES } MoreChoice;
+typedef enum CampChoice { CAMP_REST, CAMP_TRAIN, CAMP_STUDY, CAMP_LINES } CampChoice;
+typedef enum ShopChoice { SHOP_GOODS, SHOP_CARDS, SHOP_HEAL, SHOP_LEAVE, SHOP_LINES } ShopChoice;
+
+typedef struct Rift {
+    bool on;
+    u8 page, chosen, top;               /* the first line in view, of a list that is longer than its window */
+    bool sure;
+    const char *says;                   /* at the foot, until the hand moves */
+    u16 turns;
+    u8 team[PARTY], picked;
+    RiftRun run;
+    RiftMap map;
+    u8 node;                            /* NodeKind: the one that they are at */
+    u8 column;
+    u32 chance;                         /* goes on within a node: the same again when that is done again */
+    RiftCard cards[MOST_CARDS];
+    u8 card_count, deals_left;          /* the choices that come after this one, at the start */
+    CardSort sort;
+    u8 event, follows;
+    const char *event_says;
+    char told[2][32];                   /* and what that did */
+    u8 told_lines;
+    u8 member;                          /* whose page is seen */
+    bool cards_bought, won;
+    u32 paid;                           /* crystals, at the end */
+} Rift;
+extern Rift rift;
+
+unsigned rift_draw_below(unsigned below);       /* by chance */
+bool rift_has(Power power);
+unsigned rift_members(void);
+u32 rift_heal_price(void);
+u32 rift_cards_price(void);
+void rift_heal(unsigned percent);       /* everybody; the fallen too */
+void rift_level_up(void);
+unsigned rift_lines(void);              /* of the page */
+bool rift_line_there(unsigned line);
+enum { TEAM_GO = CHARACTERS };          /* the line behind the characters */
+unsigned rift_line_redraw(void);        /* the lines behind the cards */
+unsigned rift_line_nothing(void);
+bool rift_picked(u8 character);
+bool rift_choice_can(unsigned choice);  /* of the event: there is money enough */
+
+#endif

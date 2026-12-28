@@ -1,6 +1,7 @@
 /* tech_lists.c: the lists of techniques in the battle's menu: a member's own, those with one partner, that with two;
    who takes part, and what it costs. */
 #include "battle/battle_party.h"
+#include "rift/rift.h"
 
 /* The place in the party of the character who does a step of a technique; FIGHTER_NONE when he is not in it. */
 static u8 member_for(const TechniqueRecord *record, unsigned part)
@@ -9,6 +10,12 @@ static u8 member_for(const TechniqueRecord *record, unsigned part)
     u8 member = character == CHARACTER_NONE ? FIGHTER_NONE : member_place_of[character];
 
     return member < MEMBERS ? member : FIGHTER_NONE;
+}
+
+u8 technique_doer(u8 technique, unsigned part, u8 member)
+{
+    return part == 0 && technique < FIRST_PAIR_TECHNIQUE && rift_on() ? member
+                                                                      : member_for(&technique_records[technique], part);
 }
 
 /* The one who has a part, or the one with the first part when that is the member himself. */
@@ -28,7 +35,7 @@ static u8 partner_for(const TechniqueRecord *record, unsigned part, u8 member)
  * @routine C1:CB7A BattleTechCostThird
  * WHAT IT DOES: Makes the entry of a technique, with what each member pays for it, lowered by what he wears.
  */
-static TechniqueEntry entry_of(u8 number)
+static TechniqueEntry entry_of(u8 number, u8 of)
 {
     const TechniqueRecord *record = &technique_records[number];
     TechniqueEntry entry = {
@@ -40,9 +47,9 @@ static TechniqueEntry entry_of(u8 number)
     unsigned part;
 
     for (part = 0; part < STEPS; part++) {
-        u8 member = member_for(record, part);
+        u8 member = technique_doer(number, part, of);
 
-        if (member != FIGHTER_NONE) {
+        if (member < MEMBERS) {
             entry.costs[member] = BattleSaveMp(fighters[member].accessory, record->costs[part]);
         }
     }
@@ -63,8 +70,14 @@ void BattleListSingleTechs(u8 member)
         return;
     }
     for (own = 0; own < OWN_TECHNIQUES; own++) {
-        if (game.techniques[character] & (0x80 >> own)) {
-            technique_menu[member][own] = entry_of((u8)(1 + OWN_TECHNIQUES * character + own));
+        if (rift_on()) {
+            u8 skill = rift_skill(character, own);
+
+            if (skill != 0) {
+                technique_menu[member][own] = entry_of(skill, member);
+            }
+        } else if (game.techniques[character] & (0x80 >> own)) {
+            technique_menu[member][own] = entry_of((u8)(1 + OWN_TECHNIQUES * character + own), member);
         }
     }
 }
@@ -95,7 +108,7 @@ void BattleListDoubleTechs(u8 member)
                 continue;
             }
             entry = &technique_menu[member][FIRST_PAIR_ENTRY + listed];
-            *entry = entry_of(number);
+            *entry = entry_of(number, member);
             entry->partners[0] = partner_for(record, 1, member);
             if (++listed == PAIR_ENTRIES) {
                 return;
@@ -123,7 +136,7 @@ void BattleListTripleTechs(u8 member)
             && member_for(record, 1) != FIGHTER_NONE && member_for(record, 2) != FIGHTER_NONE) {
             TechniqueEntry *entry = &technique_menu[member][TRIPLE_ENTRY];
 
-            *entry = entry_of(number);
+            *entry = entry_of(number, member);
             entry->partners[0] = partner_for(record, 1, member);
             entry->partners[1] = partner_for(record, 2, member);
             return;
@@ -151,9 +164,9 @@ u8 BattleSaveMp(u8 accessory, u8 cost)
  * @routine C1:CC71 BattlePayMp
  * WHAT IT DOES: Takes the magic points for a technique from one of those who do it.
  */
-void BattlePayMp(u8 character, u8 cost)
+void BattlePayMp(u8 member, u8 cost)
 {
-    Fighter *fighter = &fighters[member_place_of[character]];
+    Fighter *fighter = &fighters[member];
 
     fighter->mp -= BattleSaveMp(fighter->accessory, cost);
 }
