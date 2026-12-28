@@ -14,15 +14,20 @@
 
 #include "system/game.h"
 
-void quick_save_start(void);            /* once: reads the file */
-const Game *quick_save_game(void);      /* the game in it; NULL for none */
+/* The autosave (system/autosave.h) is another such file, auto.sav, with the saved game and its place alone. */
+typedef enum QuickFile { FILE_QUICK, FILE_AUTO, QUICK_FILES } QuickFile;
+
+void quick_save_start(void);            /* once: reads the files */
+const Game *quick_save_game(QuickFile file);    /* the game in it; NULL for none */
+bool quick_save_stands_free(void);      /* the party does: what is saved now has a place that any build can load */
+bool quick_save_make_auto(void);        /* at the end of an update, while the party stands free */
 
 /* ---- for the pause screen, while the sound is paused and before anything of the frame ---- */
 
 bool quick_save_make(void);             /* over the one there is. False if it could not be written */
-bool quick_save_can_load(void);         /* false: there is none, or it is another build's and has no place */
+bool quick_save_can_load(QuickFile file);         /* false: there is none, or it is another build's and has no place */
 /* The game is that one from the next frame on. False if the file is not good, and then nothing has changed. */
-bool quick_save_load(void);
+bool quick_save_load(QuickFile file);
 
 /* ---- for the start of the game (GameMain) ---- */
 

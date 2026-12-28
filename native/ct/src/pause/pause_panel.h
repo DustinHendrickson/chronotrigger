@@ -6,12 +6,15 @@
 #define CT_PAUSE_PANEL_H
 
 #include "input/controls.h"
+#include "system/quick_save.h"
 #include "system/types.h"
 
 /* The first ACTIONS items are the rows of what the player can do, by Action. */
 typedef enum PauseItem {
     ITEM_RESUME = ACTIONS, ITEM_DEFAULTS,
     ITEM_SAVE, ITEM_LOAD,               /* the quick save (system/quick_save.h) */
+    ITEM_LOAD_AUTO,                     /* the autosave (system/autosave.h) */
+    ITEM_PLAY,                          /* to PAGE_PLAY */
     ITEM_DISPLAY,                       /* to PAGE_DISPLAY */
     ITEM_LANGUAGE,                      /* English or Japanese */
     ITEM_CINEMATIC,
@@ -19,6 +22,8 @@ typedef enum PauseItem {
     ITEM_WINDOW,                        /* on PAGE_DISPLAY: full screen, or a window */
     ITEM_SIZE, ITEM_RATE, ITEM_FILTER,  /* system/display.h */
     ITEM_BACK,
+    ITEM_AUTOSAVE, ITEM_FAST, ITEM_RUN, /* on PAGE_PLAY: by PlayOption */
+    ITEM_PLAY_BACK,
     ITEM_YES, ITEM_NO,                  /* the answers on the quick save's page */
     ITEMS, ITEM_NONE = ITEMS
 } PauseItem;
@@ -30,12 +35,13 @@ typedef enum PausePage {
     PAGE_SAVE,                          /* asks whether it may be written over */
     PAGE_LOAD,                          /* asks whether it is to be loaded */
     PAGE_SAVED,                         /* it was just made */
-    PAGE_DISPLAY                        /* how the picture is shown */
+    PAGE_DISPLAY,                       /* how the picture is shown */
+    PAGE_PLAY                           /* system/play_options.h */
 } PausePage;
 
 /* What the line at the foot says in place of what the chosen item is, until something else is done. */
 typedef enum PauseWord {
-    SAYS_NOTHING, SAYS_NO_QUICK_SAVE,
+    SAYS_NOTHING, SAYS_NO_QUICK_SAVE, SAYS_NO_AUTOSAVE,
     SAYS_OTHER_VERSION,                 /* another build made the quick save, where only that one can go on */
     SAYS_NOT_WRITTEN, SAYS_NOT_LOADED,
     SAYS_ONLY_WINDOW,                   /* full screen there is no size to choose */
@@ -45,6 +51,7 @@ typedef enum PauseWord {
 /* What the screen shows. */
 typedef struct PauseShows {
     PausePage page;
+    QuickFile file;                     /* PAGE_LOAD's */
     PauseWord says;
     PauseItem chosen;
     bool asks_for_key;                  /* the chosen row waits for its new key or button */

@@ -37,8 +37,8 @@ picture. Nothing is blurred and the picture is not darkened.
 
 | Window | What is in it |
 |---|---|
-| Left | Resume, Default Controls, Quick Save, Quick Load, Display, English or Japanese, Cinematics, Quit to Title, Quit Game |
-| Right | the twelve actions of `input/controls.h`, each with its key, or with its button on the controller that was used last |
+| Left | Resume, Default Controls, Quick Save, Quick Load, Autosave, Gameplay, Display, English or Japanese, Cinematics, Quit to Title, Quit Game |
+| Right | the thirteen actions of `input/controls.h`, each with its key, or with its button on the controller that was used last |
 | Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, the screen, the language |
 
 - **Cinematics** cycles Cinematic Quality through Original, Medium and High on macOS and iOS with the movies
@@ -48,7 +48,7 @@ picture. Nothing is blurred and the picture is not darkened.
   Escape, or a click, leaves it as it was. The game has one player, so there is one set.
 - **The two that quit** ask "Really?" and are done when they are chosen a second time. Whatever else is done in
   between takes the question back.
-- **Of two choices** the one in force is white and the other dim, as in the game's settings. Quick Load is dim while
+- **Of two choices** the one in force is white and the other dim, as in the game's settings. Quick Load and Autosave are dim while
   there is nothing to load.
 - **Quick Save and Quit to Title** are not there at the title: there is no game to save or to leave.
 
@@ -71,9 +71,23 @@ On a computer, Display leads to a page with a line for each choice and what is c
 
 All but the first are kept in `display.sav` (`system/display.c`), and are there only with the engine's patch ([BUILD.md](BUILD.md)).
 
+## The gameplay's page
+
+On a computer, Gameplay leads to three things that are on or off. All are on at first, and they are kept in `play.sav`
+(`system/play_options.c`).
+
+| Line | When it is on |
+|---|---|
+| Autosave | The game is saved to `auto.sav` when the party walks free in another place than before (`system/autosave.c`). Autosave on the first page goes on from it |
+| Fast Forward | While the action Fast is held (F, or the right trigger), three frames of the game run in an update. The time played counts one, and movies keep their speed |
+| Always Run | The party runs, and walks while Cancel is held; otherwise it is the other way round, as in the original |
+
+An autosave holds only what the game's own save holds and the place the party stands in, so that any later version can
+go on from it. The first place after the title or after loading is not saved: the player has just come from there.
+
 ## The quick save's page
 
-Before a quick save is written over or loaded it is shown as the menu's screen for saving shows a game, in the window
+Before a quick save is written over or loaded, or an autosave loaded, it is shown as the menu's screen for saving shows a game, in the window
 design of that game: the chapter in the window above; the era, the time, the money and how often it was saved below;
 and the three of the party with faces, names, levels and points. The two windows below lie where the menu has them.
 The window of the chapter is as wide as the screen's, for a quick save has no number.

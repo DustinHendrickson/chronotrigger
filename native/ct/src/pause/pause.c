@@ -6,6 +6,7 @@
 #include "pause/pause_panel.h"
 #include "sound/sound.h"
 #include "system/display.h"
+#include "system/play_options.h"
 #include "system/quick_save.h"
 #include "system/settings.h"
 #include "system/system.h"
@@ -124,26 +125,40 @@ static void make_quick_save(void)
 /* Over an older one only when that has been shown and asked about. */
 static void ask_to_save(void)
 {
-    if (quick_save_game() != NULL) {
+    shows.file = FILE_QUICK;
+    if (quick_save_game(FILE_QUICK) != NULL) {
         go_to(PAGE_SAVE, ITEM_YES);
     } else {
         make_quick_save();
     }
 }
 
-static void ask_to_load(void)
+static void ask_to_load(QuickFile file)
 {
-    if (quick_save_can_load()) {
+    if (quick_save_can_load(file)) {
+        shows.file = file;
         go_to(PAGE_LOAD, ITEM_YES);
+    } else if (quick_save_game(file) != NULL) {
+        shows.says = SAYS_OTHER_VERSION;
     } else {
-        shows.says = quick_save_game() == NULL ? SAYS_NO_QUICK_SAVE : SAYS_OTHER_VERSION;
+        shows.says = file == FILE_AUTO ? SAYS_NO_AUTOSAVE : SAYS_NO_QUICK_SAVE;
     }
+}
+
+static PauseItem load_item(void)
+{
+    return shows.file == FILE_AUTO ? ITEM_LOAD_AUTO : ITEM_LOAD;
 }
 
 /* From another page back to where the screen was. */
 static void leave_page(void)
 {
-    go_to(PAGE_FIRST, shows.page == PAGE_DISPLAY ? ITEM_DISPLAY : shows.page == PAGE_SAVE ? ITEM_SAVE : shows.page == PAGE_LOAD ? ITEM_LOAD : ITEM_RESUME);
+    static const PauseItem from[] = {
+        [PAGE_FIRST] = ITEM_RESUME, [PAGE_SAVE] = ITEM_SAVE, [PAGE_SAVED] = ITEM_RESUME, [PAGE_DISPLAY] = ITEM_DISPLAY,
+        [PAGE_PLAY] = ITEM_PLAY
+    };
+
+    go_to(PAGE_FIRST, shows.page == PAGE_LOAD ? load_item() : from[shows.page]);
 }
 
 /* It is loaded while the sound still stands, which then goes on with the one that was loaded. A quick save made in
@@ -152,10 +167,10 @@ static void answer_yes(void)
 {
     if (shows.page == PAGE_SAVE) {
         make_quick_save();
-    } else if (quick_save_load()) {
+    } else if (quick_save_load(shows.file)) {
         close_screen();
     } else {
-        go_to(PAGE_FIRST, ITEM_LOAD);
+        go_to(PAGE_FIRST, load_item());
         shows.says = SAYS_NOT_LOADED;
     }
 }
@@ -179,13 +194,25 @@ static void choose(PauseItem item)
         ask_to_save();
         break;
     case ITEM_LOAD:
-        ask_to_load();
+        ask_to_load(FILE_QUICK);
+        break;
+    case ITEM_LOAD_AUTO:
+        ask_to_load(FILE_AUTO);
+        break;
+    case ITEM_PLAY:
+        go_to(PAGE_PLAY, ITEM_AUTOSAVE);
+        break;
+    case ITEM_AUTOSAVE:
+    case ITEM_FAST:
+    case ITEM_RUN:
+        play_option_switch((PlayOption)(item - ITEM_AUTOSAVE));
         break;
     case ITEM_YES:
         answer_yes();
         break;
     case ITEM_NO:
     case ITEM_BACK:
+    case ITEM_PLAY_BACK:
         leave_page();
         break;
     case ITEM_DISPLAY:

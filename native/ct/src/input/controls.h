@@ -27,6 +27,7 @@ typedef enum Action {
     ACTION_PREVIOUS, ACTION_NEXT,       /* L, R: pages and members; both held run from a battle */
     ACTION_MAP,                         /* Select: the map of the era on the world; the end of a name */
     ACTION_PAUSE,                       /* the pause screen; the game itself knows nothing of it */
+    ACTION_FAST,                        /* held, the game goes faster (system/play_options.h); it knows nothing of it either */
     ACTIONS
 } Action;
 
@@ -50,6 +51,10 @@ bool controls_pause_pressed(void);                      /* Escape, or ACTION_PAU
 void controls_bind_key(Action action, u8 key);
 void controls_bind_control(Action action, u16 control);
 bool controls_valid(const Bindings *of);                /* whether a file's can be used */
+bool controls_fast_held(void);
+/* Those of a file from before ACTION_FAST: that gets its usual key and button, or others where the player has those. */
+enum { ACTIONS_BEFORE_FAST = ACTION_FAST };
+void controls_add_fast(Bindings *to);
 /* Whether a key, or a controller's button, has just gone down that an action can have. The one that has not is 0. */
 bool controls_caught(u8 *key, u16 *control);
 

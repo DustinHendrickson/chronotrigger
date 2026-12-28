@@ -6,7 +6,7 @@
 #include "system/settings.h"
 
 /* FILE_VERSION goes up when SavedSettings changes. */
-enum { FILE_VERSION = 1 };
+enum { FILE_VERSION = 2 };
 typedef struct SavedSettings {
     u32 version, size;                  /* FILE_VERSION, and that of this record */
     u8 full_screen;
@@ -14,17 +14,45 @@ typedef struct SavedSettings {
     Bindings bindings;
 } SavedSettings;
 
+/* The first version, before the controls had ACTION_FAST. */
+typedef struct FirstSettings {
+    u32 version, size;
+    u8 full_screen;
+    u8 japanese;
+    struct { u8 keys[ACTIONS_BEFORE_FAST]; u16 controls[ACTIONS_BEFORE_FAST]; } bindings;
+} FirstSettings;
+
 static const char settings_file[] = "settings.sav";
 static bool wants_full_screen = true;   /* until the player chooses a window */
 static bool wants_japanese;
+
+static bool read_first(SavedSettings *file)
+{
+    FirstSettings first;
+
+    if (nshvc_save_read(settings_file, &first, sizeof first) != (int)sizeof first || first.version != 1
+        || first.size != sizeof first) {
+        return false;
+    }
+    *file = (SavedSettings){
+        .version = FILE_VERSION, .size = sizeof *file, .full_screen = first.full_screen, .japanese = first.japanese
+    };
+    memcpy(file->bindings.keys, first.bindings.keys, sizeof first.bindings.keys);
+    memcpy(file->bindings.controls, first.bindings.controls, sizeof first.bindings.controls);
+    controls_add_fast(&file->bindings);
+    return true;
+}
 
 /* A file that is not whole, or whose controls could not be played with, is left alone, and everything is as usual. */
 static void settings_load(void)
 {
     SavedSettings file;
 
-    if (nshvc_save_read(settings_file, &file, sizeof file) != (int)sizeof file || file.version != FILE_VERSION
-        || file.size != sizeof file || !controls_valid(&file.bindings)) {
+    if ((nshvc_save_read(settings_file, &file, sizeof file) != (int)sizeof file || file.version != FILE_VERSION
+         || file.size != sizeof file) && !read_first(&file)) {
+        return;
+    }
+    if (!controls_valid(&file.bindings)) {
         return;
     }
     wants_full_screen = file.full_screen != 0;

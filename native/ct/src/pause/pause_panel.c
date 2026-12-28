@@ -16,6 +16,7 @@
 #include "scene/scene.h"
 #include "system/display.h"
 #include "system/language.h"
+#include "system/play_options.h"
 #include "system/quick_save.h"
 #include "system/settings.h"
 
@@ -46,6 +47,7 @@ static const ItemWords item_words[ITEMS] = {
     [ACTION_NEXT] = { { { "Next", "つぎ" } }, { "Next page, flee", "つぎのページ、にげる" } },
     [ACTION_MAP] = { { { "Map", "マップ" } }, { "Map of the world", "ワールドマップ" } },
     [ACTION_PAUSE] = { { { "Pause", "ポーズ" } }, { "This screen", "このがめん" } },
+    [ACTION_FAST] = { { { "Fast", "はやおくり" } }, { "Hold to speed up", "おしているあいだはやい" } },
     [ITEM_RESUME] = { { { "Resume", "つづける" } }, { "Back to the game", "ゲームにもどります" } },
     [ITEM_DEFAULTS] = {
         { { "Default", "そうさを" }, { "Controls", "もとにもどす" } },
@@ -55,6 +57,10 @@ static const ItemWords item_words[ITEMS] = {
     [ITEM_LOAD] = {
         { { "Quick Load", "クイックロード" } }, { "Go on from the quick save", "クイックセーブからつづけます" }
     },
+    [ITEM_LOAD_AUTO] = {
+        { { "Autosave", "オートセーブ" } }, { "Go on from the autosave", "オートセーブからつづけます" }
+    },
+    [ITEM_PLAY] = { { { "Gameplay", "プレイ" } }, { "Autosave, speed, running", "プレイのせってい" } },
     [ITEM_DISPLAY] = { { { "Display", "がめん" } }, { "How the picture is shown", "がめんのせってい" } },
     [ITEM_LANGUAGE] = { { { "English", "English" }, { "にほんご", "にほんご" } }, { "Language", "ことば" } },
     [ITEM_CINEMATIC] = { { { "Cinematics", "ムービー" } }, { "Cinematic Quality", "ムービーのがしつ" } },
@@ -69,16 +75,22 @@ static const ItemWords item_words[ITEMS] = {
     [ITEM_SIZE] = { { { "Window Size", "おおきさ" } }, { "How large the window is", "ウィンドウのおおきさ" } },
     [ITEM_RATE] = { { { "Frame Rate", "フレーム" } }, { "60 is easier on the PC", "60はパソコンにやさしい" } },
     [ITEM_FILTER] = { { { "Filter", "フィルター" } }, { "The look of an old TV", "むかしのテレビのように" } },
-    [ITEM_BACK] = { { { "Back", "もどる" } }, { "To the pause screen", "ポーズにもどります" } }
+    [ITEM_BACK] = { { { "Back", "もどる" } }, { "To the pause screen", "ポーズにもどります" } },
+    [ITEM_AUTOSAVE] = { { { "Autosave", "オートセーブ" } }, { "Saves in each new area", "あたらしいばしょでセーブ" } },
+    [ITEM_FAST] = { { { "Fast Forward", "はやおくり" } }, { "Hold", "おすキー" } },
+    [ITEM_RUN] = { { { "Always Run", "いつもはしる" } }, { "Hold Cancel to walk", "キャンセルであるきます" } },
+    [ITEM_PLAY_BACK] = { { { "Back", "もどる" } }, { "To the pause screen", "ポーズにもどります" } }
 };
 static const Words words[PAUSE_WORDS] = {
     [SAYS_NO_QUICK_SAVE] = { "No quick save yet", "クイックセーブがありません" },
+    [SAYS_NO_AUTOSAVE] = { "No autosave yet", "オートセーブがありません" },
     [SAYS_OTHER_VERSION] = { "Saved by another version", "べつのバージョンのセーブです" },
     [SAYS_NOT_WRITTEN] = { "Could not be saved", "セーブできませんでした" },
     [SAYS_NOT_LOADED] = { "Could not be loaded", "ロードできませんでした" },
     [SAYS_ONLY_WINDOW] = { "Choose Windowed first", "ウィンドウでえらべます" }
 };
 static const Words screen_words[2] = { { "Windowed", "ウィンドウ" }, { "Fullscreen", "ぜんがめん" } };
+static const Words switch_words[2] = { { "Off", "オフ" }, { "On", "オン" } };
 static const Words rate_words[2] = { { "Display", "モニター" }, { "60 FPS", "60 FPS" } };
 static const Words filter_words[FILTERS] = {
     [FILTER_NONE] = { "Off", "なし" }, [FILTER_SCANLINES] = { "Scanlines", "そうさせん" },
@@ -100,9 +112,15 @@ static unsigned in_force(PauseItem item)
     return item == ITEM_LANGUAGE && settings_japanese();
 }
 
+/* The pages with a line for each choice. */
 static bool is_of_display(PauseItem item)
 {
     return item >= ITEM_WINDOW && item <= ITEM_BACK;
+}
+
+static bool is_of_play(PauseItem item)
+{
+    return item >= ITEM_AUTOSAVE && item <= ITEM_PLAY_BACK;
 }
 
 static unsigned label_lines(PauseItem item)
@@ -119,7 +137,7 @@ static const ArtBox list_box = { 8, 16, 13, 20 }, rows_box = { 112, 16, 17, 20 }
 enum {
     LIST_X = 24, FIRST_Y = 26, LINE_DOWN = 10, NAME_WIDE = 10 * LETTER_DOTS,
     LIST_APART = 5,                     /* between an item's last letters and the next one's */
-    ROWS_X = 120, ROW_DOWN = 12, KEY_X = 184, KEY_LETTERS = 7, ROW_WIDE = KEY_X + KEY_LETTERS * LETTER_DOTS - ROWS_X,
+    ROWS_X = 120, ROW_DOWN = 11, KEY_X = 184, KEY_LETTERS = 7, ROW_WIDE = KEY_X + KEY_LETTERS * LETTER_DOTS - ROWS_X,
     FOOT_X = 24, FOOT_Y = 188
 };
 
@@ -129,9 +147,9 @@ enum {
     SHORT_WIDE = 17 * LETTER_DOTS, SHORT_MIDDLE = 96
 };
 
-/* The page of the display: a line for each item, what is chosen behind its name. */
-static const ArtBox display_box = { 8, 16, 30, 20 };
-enum { DISPLAY_Y = 40, DISPLAY_DOWN = 24, VALUE_X = 136, DISPLAY_WIDE = 26 * LETTER_DOTS };
+/* The pages of choices: a line for each item, what is chosen behind its name. */
+static const ArtBox choices_box = { 8, 16, 30, 20 };
+enum { CHOICES_Y = 40, CHOICES_DOWN = 24, VALUE_X = 136, CHOICES_WIDE = 26 * LETTER_DOTS };
 
 bool panel_offers(PausePage page, PauseItem item)
 {
@@ -140,6 +158,9 @@ bool panel_offers(PausePage page, PauseItem item)
     }
     if (item == ITEM_YES || item == ITEM_NO) {
         return page == PAGE_SAVE || page == PAGE_LOAD;
+    }
+    if (is_of_play(item)) {
+        return page == PAGE_PLAY;
     }
     if (page != PAGE_FIRST || item == ITEM_NONE) {
         return false;
@@ -155,7 +176,7 @@ bool panel_offers(PausePage page, PauseItem item)
     if (item == ITEM_CINEMATIC) {
         return movie_quality() != MOVIE_CPU;
     }
-    if (item == ITEM_DISPLAY || item == ITEM_QUIT) {
+    if (item == ITEM_LOAD_AUTO || item == ITEM_PLAY || item == ITEM_DISPLAY || item == ITEM_QUIT) {
         return settings_has_window();
     }
     /* at the title there is no game to save or to leave */
@@ -190,9 +211,25 @@ static Place short_place(PauseItem item)
     return (Place){ SHORT_X, first + short_line_of(item) * SHORT_DOWN, SHORT_WIDE, 1, LETTER_DOTS, SHORT_DOWN };
 }
 
+/* As far apart as they are to be, or closer where there are too many for that. */
+static int list_gap(void)
+{
+    enum { ROOM = 142 };
+    int items = 0, lines = 0, gap;
+
+    for (unsigned item = ITEM_RESUME; item <= ITEM_QUIT; item++) {
+        if (panel_offers(PAGE_FIRST, (PauseItem)item)) {
+            items++;
+            lines += (int)label_lines((PauseItem)item) - 1;
+        }
+    }
+    gap = (ROOM - lines * LINE_DOWN - items * LETTER_DOTS) / (items - 1);
+    return gap < LIST_APART ? gap : LIST_APART;
+}
+
 static Place list_place(PauseItem item)
 {
-    int gap = panel_offers(PAGE_FIRST, ITEM_CINEMATIC) ? 3 : LIST_APART;
+    int gap = list_gap();
     Place place = { LIST_X, FIRST_Y, NAME_WIDE, (int)label_lines(item), 2, 0 };
 
     for (unsigned before = ITEM_RESUME; before < item; before++) {
@@ -212,10 +249,10 @@ static Place item_place(PauseItem item)
             SAVED_NO_Y - SAVED_YES_Y
         };
     }
-    if (is_of_display(item)) {
-        return (Place){
-            LIST_X, DISPLAY_Y + ((int)item - ITEM_WINDOW) * DISPLAY_DOWN, DISPLAY_WIDE, 1, LETTER_DOTS, DISPLAY_DOWN
-        };
+    if (is_of_display(item) || is_of_play(item)) {
+        int line = (int)item - (is_of_play(item) ? ITEM_AUTOSAVE : ITEM_WINDOW);
+
+        return (Place){ LIST_X, CHOICES_Y + line * CHOICES_DOWN, CHOICES_WIDE, 1, LETTER_DOTS, CHOICES_DOWN };
     }
     if (!controls_can_change()) {
         return short_place(item);
@@ -238,12 +275,13 @@ static int hand_line(PauseItem item)
 
 typedef struct Range { unsigned first, end; } Range;
 static const Range rows_range = { 0, ACTIONS }, list_range = { ITEM_RESUME, ITEM_QUIT + 1 };
-static const Range display_range = { ITEM_WINDOW, ITEM_BACK + 1 }, answers_range = { ITEM_YES, ITEM_NO + 1 };
+static const Range display_range = { ITEM_WINDOW, ITEM_BACK + 1 };
+static const Range play_range = { ITEM_AUTOSAVE, ITEM_PLAY_BACK + 1 }, answers_range = { ITEM_YES, ITEM_NO + 1 };
 
 static Range range_of(PauseItem item)
 {
     return (unsigned)item < ACTIONS ? rows_range : item <= ITEM_QUIT ? list_range
-         : is_of_display(item) ? display_range : answers_range;
+         : is_of_display(item) ? display_range : is_of_play(item) ? play_range : answers_range;
 }
 
 static PauseItem next_in_list(PausePage page, PauseItem from, bool up)
@@ -412,7 +450,8 @@ static PauseColour label_colour(PauseItem item, unsigned line)
     if (is_choice(item)) {
         return line == in_force(item) ? COLOUR_WHITE : COLOUR_DIM;
     }
-    return (item == ITEM_LOAD && !quick_save_can_load()) || (item == ITEM_SIZE && !display_has_sizes())
+    return (item == ITEM_LOAD && !quick_save_can_load(FILE_QUICK))
+         || (item == ITEM_LOAD_AUTO && !quick_save_can_load(FILE_AUTO)) || (item == ITEM_SIZE && !display_has_sizes())
          ? COLOUR_DIM : COLOUR_WHITE;
 }
 
@@ -456,6 +495,8 @@ static void draw_foot(ArtScreen *screen, const PauseShows *shows)
         says = in_words(&text_once_more);
     } else if ((unsigned)shows->chosen < ACTIONS) {
         key_name((Action)shows->chosen, key);
+    } else if (shows->chosen == ITEM_FAST) {
+        key_name(ACTION_FAST, key);
     } else if (shows->chosen == ITEM_CINEMATIC) {
         stands = movie_quality() == MOVIE_HIGH ? VER("High", "こうがしつ") :
                  movie_quality() == MOVIE_MEDIUM ? VER("Medium", "ふつう") : VER("Original", "オリジナル");
@@ -488,32 +529,42 @@ static void draw_first_page(ArtScreen *screen, const PauseShows *shows)
     draw_foot(screen, shows);
 }
 
-static void draw_display_page(ArtScreen *screen, const PauseShows *shows)
+/* What is chosen of an item with a line of its own. */
+static const char *choice_of(PauseItem item, char *text, size_t size)
 {
     int wide, high;
-    char size[16];
 
-    art_window(screen, &display_box, game.settings.window_design);
-    for (unsigned item = ITEM_WINDOW; item <= ITEM_BACK; item++) {
-        const char *stands = "";
+    switch (item) {
+    case ITEM_WINDOW:
+        return in_words(&screen_words[settings_full_screen()]);
+    case ITEM_SIZE:
+        display_size(&wide, &high);
+        snprintf(text, size, "%dx%d", wide, high);
+        return text;
+    case ITEM_RATE:
+        return in_words(&rate_words[display_per_update()]);
+    case ITEM_FILTER:
+        return in_words(&filter_words[display_filter()]);
+    case ITEM_AUTOSAVE:
+    case ITEM_FAST:
+    case ITEM_RUN:
+        return in_words(&switch_words[play_option((PlayOption)(item - ITEM_AUTOSAVE))]);
+    default:
+        return "";
+    }
+}
 
-        if (!panel_offers(PAGE_DISPLAY, (PauseItem)item)) {
-            continue;
+static void draw_choices(ArtScreen *screen, const PauseShows *shows)
+{
+    char text[KEY_TEXT];
+
+    art_window(screen, &choices_box, game.settings.window_design);
+    for (unsigned item = ITEM_WINDOW; item <= ITEM_PLAY_BACK; item++) {
+        if (panel_offers(shows->page, (PauseItem)item)) {
+            draw_item(screen, (PauseItem)item, shows);
+            art_text(screen, VALUE_X, item_place((PauseItem)item).y, choice_of((PauseItem)item, text, sizeof text),
+                     label_colour((PauseItem)item, 0));
         }
-        draw_item(screen, (PauseItem)item, shows);
-        if (item == ITEM_WINDOW) {
-            stands = in_words(&screen_words[settings_full_screen()]);
-        } else if (item == ITEM_SIZE) {
-            display_size(&wide, &high);
-            snprintf(size, sizeof size, "%dx%d", wide, high);
-            stands = size;
-        } else if (item == ITEM_RATE) {
-            stands = in_words(&rate_words[display_per_update()]);
-        } else if (item == ITEM_FILTER) {
-            stands = in_words(&filter_words[display_filter()]);
-        }
-        art_text(screen, VALUE_X, item_place((PauseItem)item).y, stands,
-                 item == ITEM_SIZE && !display_has_sizes() ? COLOUR_DIM : COLOUR_WHITE);
     }
     draw_foot(screen, shows);
 }
@@ -523,10 +574,10 @@ static void draw_screen(ArtScreen *screen, const PauseShows *shows)
     art_clear(screen);
     if (shows->page == PAGE_FIRST) {
         draw_first_page(screen, shows);
-    } else if (shows->page == PAGE_DISPLAY) {
-        draw_display_page(screen, shows);
+    } else if (shows->page == PAGE_DISPLAY || shows->page == PAGE_PLAY) {
+        draw_choices(screen, shows);
     } else {
-        saved_draw(screen, quick_save_game(), shows->page);
+        saved_draw(screen, quick_save_game(shows->file), shows->page);
     }
     if (panel_offers(shows->page, shows->chosen)) {
         art_hand(screen, item_place(shows->chosen).x, hand_line(shows->chosen));

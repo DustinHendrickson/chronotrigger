@@ -28,9 +28,10 @@ typedef struct Controller {
 } Controller;
 
 static const Bindings usual = {
-    .keys = { KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, 'X', 'Z', 'S', 'A', 'Q', 'W', KEY_TAB, KEY_RETURN },
+    .keys = { KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, 'X', 'Z', 'S', 'A', 'Q', 'W', KEY_TAB, KEY_RETURN, 'F' },
     .controls = { NSHVC_CTL_UP, NSHVC_CTL_DOWN, NSHVC_CTL_LEFT, NSHVC_CTL_RIGHT, NSHVC_CTL_SOUTH, NSHVC_CTL_EAST,
-                  NSHVC_CTL_NORTH, NSHVC_CTL_WEST, NSHVC_CTL_LB, NSHVC_CTL_RB, NSHVC_CTL_BACK, NSHVC_CTL_MENU }
+                  NSHVC_CTL_NORTH, NSHVC_CTL_WEST, NSHVC_CTL_LB, NSHVC_CTL_RB, NSHVC_CTL_BACK, NSHVC_CTL_MENU,
+                  NSHVC_CTL_RT }
 };
 Bindings bindings;
 
@@ -273,6 +274,11 @@ u16 controls_held(void)
     return held;
 }
 
+bool controls_fast_held(void)
+{
+    return (held >> ACTION_FAST & 1) != 0 && !typing_on();
+}
+
 bool controls_escape_pressed(void)
 {
     return key_pressed(KEY_ESCAPE);
@@ -325,6 +331,27 @@ void controls_bind_control(Action action, u16 control)
 void controls_defaults(void)
 {
     bindings = usual;
+}
+
+/* Letters, then the buttons by their bits: there are more of both than actions. */
+void controls_add_fast(Bindings *to)
+{
+    to->keys[ACTION_FAST] = usual.keys[ACTION_FAST];
+    to->controls[ACTION_FAST] = usual.controls[ACTION_FAST];
+    for (u8 key = 'A'; key <= 'Z' && memchr(to->keys, to->keys[ACTION_FAST], ACTION_FAST) != NULL; key++) {
+        to->keys[ACTION_FAST] = key;
+    }
+    for (unsigned bit = 0; bit < CONTROLS; bit++) {
+        bool taken = false;
+
+        for (unsigned action = 0; action < ACTION_FAST; action++) {
+            taken = taken || to->controls[action] == to->controls[ACTION_FAST];
+        }
+        if (!taken) {
+            break;
+        }
+        to->controls[ACTION_FAST] = (u16)(1u << bit);
+    }
 }
 
 bool controls_valid(const Bindings *of)

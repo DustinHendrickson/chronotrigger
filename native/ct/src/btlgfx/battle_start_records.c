@@ -61,7 +61,8 @@ static void set_first_values(void)
         member_figures[member].nearest_enemy = FIGHTER_NONE;
     }
     for (unsigned enemy = 0; enemy < ENEMIES; enemy++) {
-        enemy_figures[enemy].move = enemy_figures[enemy].kept_move = ENEMY_MOVE_NONE;
+        enemy_figures[enemy].move = ENEMY_MOVE_NONE;
+        enemy_figures[enemy].kept_move = MOVE_NONE;
         enemy_figures[enemy].target = FIGHTER_NONE;
         enemy_figures[enemy].frame_wait = enemy < ENEMIES / 2 ? 1 : 2;
     }

@@ -1,6 +1,7 @@
 /* frame_interrupt.c: what the menus do at the beginning of every frame, the pad with the player's own buttons, and the
    clock that counts the time played. */
 #include "menu/menu_core.h"
+#include "system/play_options.h"
 
 Buttons pad_now, pad_new, pad_again;
 u8 menu_frame_count;
@@ -119,7 +120,7 @@ void play_time_goes_on(void)
         &time->frames, &time->seconds, &time->minute_ones, &time->minute_tens, &time->hour_ones, &time->hour_tens
     };
 
-    if (play_time_stopped) {
+    if (play_time_stopped || extra_frame) {
         return;
     }
     for (unsigned n = 0; n < COUNT(limits); n++) {

@@ -9,9 +9,11 @@
 #include "scene/scene.h"
 #include "sound/sound.h"
 #include "sound/sound_state.h"
+#include "system/autosave.h"
 #include "system/display.h"
 #include "system/flow.h"
 #include "system/language.h"
+#include "system/play_options.h"
 #include "system/quick_save.h"
 #include "system/settings.h"
 #include "system/state.h"
@@ -49,6 +51,7 @@ static void init(void)
     state_start();
     display_start();
     settings_start();
+    play_options_start();
     language_start();
     sound_state_start();
     movie_quality_start();
@@ -75,6 +78,24 @@ static void run_frame(void)
     picture_send();
 }
 
+/* The frames of one update: one, or while the player has it go faster some more, with the same buttons held. A movie
+   has its own time. The sound goes on at its usual pace. */
+static void run_frames(void)
+{
+    bool fast = play_option(PLAY_FAST) && controls_fast_held();
+
+    for (unsigned frame = 0; frame < (fast ? FAST_FRAMES : 1) && (frame == 0 || !movie_shows()); frame++) {
+        extra_frame = frame != 0;
+        pads_read();
+        language_update();
+        run_frame();
+        language_update_ends();
+        movie_follow();
+    }
+    extra_frame = false;
+    autosave_follow();
+}
+
 /* How far ahead of the game its picture is, at the least so many frames. */
 static void run_ahead_by(u32 least)
 {
@@ -93,11 +114,7 @@ static void update(const nshvc_input *input)
     settings_update();
     if (!pause_update(input)) {
         turned = false;
-        pads_read();
-        language_update();
-        run_frame();
-        language_update_ends();
-        movie_follow();
+        run_frames();
         run_ahead_by(0);
     } else if (other_view || turned) {
         turned = true;
