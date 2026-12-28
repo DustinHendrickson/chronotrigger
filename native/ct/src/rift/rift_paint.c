@@ -546,21 +546,19 @@ void paint_title(const char *title)
     paint_text(X, Y, title, gold);
 }
 
-/* The page's own time: from the start when another page or another event comes up. */
-void paint_time(ArtScreen *screen)
+/* The page's own time: from the start when another page comes up, or the same one anew. */
+void paint_time(ArtScreen *screen, u32 page, unsigned turns)
 {
-    static unsigned page, event, node, turns;
-    unsigned node_now = rift.run.act * 100u + rift.run.rows_done;
+    static u32 page_was;
+    static unsigned turns_were;
 
     paint_to = screen;
     paint_clock++;
-    if (page != rift.page || event != rift.event || node != node_now || (rift.turns == 0 && turns != 0)) {
-        page = rift.page;
-        event = rift.event;
-        node = node_now;
+    if (page != page_was || (turns == 0 && turns_were != 0)) {
+        page_was = page;
         paint_clock = 0;
     }
-    turns = rift.turns;
+    turns_were = turns;
 }
 
 
@@ -735,4 +733,68 @@ void paint_money(void)
 
     snprintf(text, sizeof text, "%u G", (unsigned)game.money);
     paint_right(STAGE_RIGHT - 6, STAGE_TOP + 4, text, white);
+}
+
+/* All seven in a row; those who go stand before the others in the light, and who is not there yet is a dark shape. */
+void paint_lineup(u8 picked, u8 there, u8 chosen)
+{
+    enum { FIRST_X = 38, APART = 30, BACK = 9, HEAD = 42 };
+
+    for (int near = 0; near < 2; near++) {              /* those who go stand before the others */
+        for (u8 number = 0; number < CHARACTERS; number++) {
+            int x = FIRST_X + number * APART, y = near ? stage_floor : stage_floor - BACK;
+
+            if ((picked >> number & 1) != near) {
+                continue;
+            }
+            if (near) {
+                paint_glow(x, y - 16, RGB(31, 25, 10));
+            }
+            paint_shadow(x, y, 8);
+            paint_figure(&character_looks[number], x, y, near && chosen >= CHARACTERS ? CHEERS : STANDS, FACES_DOWN, RGB(3, 2, 9),
+                         near ? 0 : (there >> number & 1) ? 5 : 13);
+            if (number == chosen) {
+                paint_arrow(x - 4, y - HEAD - 6 - (int)(paint_clock / 8 % 4), ARROW_DOWN, white);
+            }
+        }
+    }
+}
+
+/* A ribbon over the picture, that opens from the middle. */
+void paint_ribbon(const char *title, const char *below, u16 ink, u16 line)
+{
+    enum { TOP = 8, HIGH = 46 };
+    int half = paint_clock * 10u < SCREEN_WIDTH / 2 ? (int)paint_clock * 10 : SCREEN_WIDTH / 2;
+
+    for (int y = 0; y < HIGH; y++) {
+        u16 colour = y == 0 || y == HIGH - 1 ? line : y == 1 || y == HIGH - 2 ? RGB(1, 1, 3)
+                   : paint_mixed(ink, RGB(1, 1, 3), (unsigned)(y * 14 / HIGH));
+
+        for (int x = SCREEN_WIDTH / 2 - half; x < SCREEN_WIDTH / 2 + half; x++) {
+            art_dot(paint_to, x, TOP + y, colour);
+        }
+    }
+    if (half < SCREEN_WIDTH / 2) {
+        return;
+    }
+    paint_logo(SCREEN_WIDTH / 2, TOP + 3, title, white, line);
+    paint_middle(SCREEN_WIDTH / 2, TOP + 29, below, gold);
+}
+
+/* Counts up to what it is, from `later` on. */
+unsigned paint_counted(unsigned count, unsigned later)
+{
+    enum { LASTS = 40 };
+    unsigned gone = paint_clock < later ? 0 : paint_clock - later;
+
+    return gone >= LASTS ? count : count * gone / LASTS;
+}
+
+void paint_count(int x, int end, int y, const char *name, unsigned count, unsigned later)
+{
+    char text[16];
+
+    snprintf(text, sizeof text, "%u", paint_counted(count, later));
+    paint_text(x, y, name, soft);
+    paint_right(end, y, text, white);
 }

@@ -236,29 +236,14 @@ void rift_draw_told(void)
 
 /* ---- a battle begins ---- */
 
-/* A ribbon over the picture, that opens from the middle. */
 void rift_draw_fight(void)
 {
-    enum { TOP = 8, HIGH = 46, LETTERS = TEXT_X * 4 };
     bool boss = rift.node == NODE_BOSS, elite = rift.node == NODE_ELITE;
-    u16 ink = boss ? RGB(12, 1, 2) : elite ? RGB(9, 1, 11) : RGB(2, 3, 10), line = boss ? bad_red : elite ? violet : gold;
-    int half = paint_clock * 10u < SCREEN_WIDTH / 2 ? (int)paint_clock * 10 : SCREEN_WIDTH / 2;
-    char names[LETTERS];
+    char names[TEXT_X * 4];
 
-    for (int y = 0; y < HIGH; y++) {
-        u16 colour = y == 0 || y == HIGH - 1 ? line : y == 1 || y == HIGH - 2 ? RGB(1, 1, 3)
-                   : paint_mixed(ink, RGB(1, 1, 3), (unsigned)(y * 14 / HIGH));
-
-        for (int x = SCREEN_WIDTH / 2 - half; x < SCREEN_WIDTH / 2 + half; x++) {
-            art_dot(paint_to, x, TOP + y, colour);
-        }
-    }
-    if (half < SCREEN_WIDTH / 2) {
-        return;
-    }
-    paint_logo(SCREEN_WIDTH / 2, TOP + 3, boss ? "Boss battle" : elite ? "Elite battle" : "Battle", white, line);
     rift_enemies(names, sizeof names, &arena.enemies);
-    paint_middle(SCREEN_WIDTH / 2, TOP + 29, names, boss || elite ? gold : white);
+    paint_ribbon(boss ? "Boss battle" : elite ? "Elite battle" : "Battle", names,
+                 boss ? RGB(12, 1, 2) : elite ? RGB(9, 1, 11) : RGB(2, 3, 10), boss ? bad_red : elite ? violet : gold);
 }
 
 /* ---- the run is saved, and ends ---- */
@@ -312,24 +297,6 @@ static const Scene lost_scene = {
     { { false, 87, 128, 0, FACES_DOWN, STANDS, HOVERS, 26 } }
 };
 
-/* Counts up to what it is, from `later` on. */
-static unsigned counted(unsigned count, unsigned later)
-{
-    enum { LASTS = 40 };
-    unsigned gone = paint_clock < later ? 0 : paint_clock - later;
-
-    return gone >= LASTS ? count : count * gone / LASTS;
-}
-
-static void draw_count(int x, int end, int y, const char *name, unsigned count, unsigned later)
-{
-    char text[16];
-
-    snprintf(text, sizeof text, "%u", counted(count, later));
-    paint_text(x, y, name, soft);
-    paint_right(end, y, text, white);
-}
-
 void rift_draw_end(void)
 {
     enum { ROWS = 14, LEFT_END = 116, RIGHT = 140, FIRST = 20, NEXT = 12, APART = 40 };
@@ -349,14 +316,14 @@ void rift_draw_end(void)
     paint_logo(SCREEN_WIDTH / 2, STAGE_TOP + 5, rift.won ? "Time is mended!" : "The rift closes", white,
                rift.won ? gold : bad_red);
     paint_window(112, 14);
-    draw_count(TEXT_X, LEFT_END, 122, "Steps taken", run->nodes, FIRST);
-    draw_count(RIGHT, TEXT_RIGHT, 122, "Battles won", run->battles, FIRST + NEXT);
-    draw_count(TEXT_X, LEFT_END, 137, "Elites beaten", run->elites, FIRST + 2 * NEXT);
-    draw_count(RIGHT, TEXT_RIGHT, 137, "Bosses", run->bosses, FIRST + 3 * NEXT);
+    paint_count(TEXT_X, LEFT_END, 122, "Steps taken", run->nodes, FIRST);
+    paint_count(RIGHT, TEXT_RIGHT, 122, "Battles won", run->battles, FIRST + NEXT);
+    paint_count(TEXT_X, LEFT_END, 137, "Elites beaten", run->elites, FIRST + 2 * NEXT);
+    paint_count(RIGHT, TEXT_RIGHT, 137, "Bosses", run->bosses, FIRST + 3 * NEXT);
     paint_rule(TEXT_X, TEXT_RIGHT, 156);
     paint_icon(TEXT_X, 164, NODE_SHRINE, false);
     paint_text(TEXT_X + 18, 163, "Time Crystals", gold);
-    snprintf(text, sizeof text, "+%u", counted(rift.paid, FIRST + 4 * NEXT));
+    snprintf(text, sizeof text, "+%u", paint_counted(rift.paid, FIRST + 4 * NEXT));
     paint_right(TEXT_RIGHT, 163, text, gold);
     snprintf(text, sizeof text, "You now have %u to spend", (unsigned)rift_stays()->crystals);
     paint_text(TEXT_X + 18, 178, text, soft);

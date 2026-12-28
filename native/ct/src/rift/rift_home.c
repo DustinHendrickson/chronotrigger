@@ -182,34 +182,22 @@ static const Scene team_scene = {
 
 void rift_draw_team(void)
 {
-    enum { ROWS = 14, FIRST_X = 38, APART = 30, BACK = 9, HEAD = 42 };
+    enum { ROWS = 14 };
     static const char *const roles[CHARACTERS] = {
         "Quick sword, lightning on everyone", "Heals, freezes and hastens friends", "Fire, bombs and strong magic",
         "Takes the most hits, heals everyone", "Sword, water magic and healing", "Hits the hardest, has no magic",
         "Fire, ice and lightning on all"
     };
     bool go = rift.chosen == TEAM_GO, owned = !go && rift_owned(rift.chosen), in = !go && rift_picked(rift.chosen);
+    u8 picked = 0, there = 0;
     char text[TEXT];
 
     paint_scene(&team_scene, ROWS, 5, false);
-    for (int near = 0; near < 2; near++) {              /* those who go stand before the others */
-        for (u8 number = 0; number < CHARACTERS; number++) {
-            int x = FIRST_X + number * APART, y = near ? stage_floor : stage_floor - BACK;
-
-            if (rift_picked(number) != (near != 0)) {
-                continue;
-            }
-            if (near) {
-                paint_glow(x, y - 16, RGB(31, 25, 10));
-            }
-            paint_shadow(x, y, 8);
-            paint_figure(&character_looks[number], x, y, near && go ? CHEERS : STANDS, FACES_DOWN, RGB(3, 2, 9),
-                         near ? 0 : rift_owned(number) ? 5 : 13);
-            if (number == rift.chosen) {
-                paint_arrow(x - 4, y - HEAD - 6 - (int)(paint_clock / 8 % 4), ARROW_DOWN, white);
-            }
-        }
+    for (u8 number = 0; number < CHARACTERS; number++) {
+        picked |= (u8)(rift_picked(number) << number);
+        there |= (u8)(rift_owned(number) << number);
     }
+    paint_lineup(picked, there, rift.chosen);
     paint_title("Who goes into the rift?");
     paint_window(112, 14);
     snprintf(text, sizeof text, "%u of %u", rift.picked, rift_party_places());

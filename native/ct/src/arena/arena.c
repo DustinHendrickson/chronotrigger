@@ -132,12 +132,17 @@ void arena_sound(void)
 static void move_hand(void)
 {
     enum { LINES_MOST = 16 };
+    u16 back = BUTTON_UP, on = BUTTON_DOWN;
     u8 step;
 
-    if ((buttons.pressed & (BUTTON_UP | BUTTON_DOWN)) == 0) {
+    if (arena.page == ARENA_TEAM) {     /* they stand side by side */
+        back |= BUTTON_LEFT;
+        on |= BUTTON_RIGHT;
+    }
+    if ((buttons.pressed & (back | on)) == 0) {
         return;
     }
-    step = buttons.pressed & BUTTON_UP ? LINES_MOST - 1 : 1;
+    step = buttons.pressed & back ? LINES_MOST - 1 : 1;
     do {
         arena.chosen = (arena.chosen + step) % LINES_MOST;
     } while (!arena_line_there(arena.chosen));

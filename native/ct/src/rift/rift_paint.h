@@ -1,4 +1,4 @@
-/* rift_paint.h: what the rift's pages are painted with: the game's large letters in any colour, its figures, stages with a
+/* rift_paint.h: what the rift's pages and the arena's are painted with: the game's large letters in any colour, its figures, stages with a
    painted ground, light, windows, rules and bands. Everything is drawn into paint_to; paint_time first. */
 #ifndef CT_RIFT_PAINT_H
 #define CT_RIFT_PAINT_H
@@ -10,14 +10,15 @@
 enum { STAGE_LEFT = 16, STAGE_RIGHT = 240, STAGE_TOP = 8 };
 enum { TEXT_X = 24, TEXT_RIGHT = 232, WINDOW_X = 8, WINDOW_Y = 88, ICON = 11, ALL_LETTERS = 999 };
 #define RGB(r, g, b) ((u16)((r) | (g) << 5 | (b) << 10))        /* 0 to 31 each */
-static const u16 white = RGB(31, 31, 31), soft = RGB(22, 26, 31), faint = RGB(18, 19, 21),
+static const u16 white = RGB(31, 31, 31), soft = RGB(22, 26, 31), faint = RGB(20, 21, 23),
                  good_green = RGB(15, 31, 15), bad_red = RGB(31, 14, 12),
                  gold = RGB(31, 27, 10), violet = RGB(27, 17, 31), sky_blue = RGB(12, 26, 31);
 
 extern ArtScreen *paint_to;
 extern unsigned paint_clock;            /* updates since this page came up */
 extern int stage_foot, stage_horizon, stage_floor;      /* lines of the stage that was painted last */
-void paint_time(ArtScreen *screen);
+/* `page`: any number that is another for another page; `turns`: that it has been up. */
+void paint_time(ArtScreen *screen, u32 page, unsigned turns);
 
 u16 paint_mixed(u16 one, u16 other, unsigned part);     /* `part` of 16 of the other */
 void paint_over(int x, int y, u16 colour, unsigned part);
@@ -67,6 +68,8 @@ void paint_title(const char *title);
 void paint_glow(int x, int y, u16 colour);
 void paint_rising(u16 colour, unsigned later);          /* small stars from everybody */
 void paint_blow(u16 colour, bool shakes);
+void paint_lineup(u8 picked, u8 there, u8 chosen);      /* bits by character; `chosen` past them: nobody */
+void paint_ribbon(const char *title, const char *below, u16 ink, u16 line);     /* no stage, but over the picture */
 
 /* ---- windows ---- */
 
@@ -74,5 +77,7 @@ void paint_window(int y, unsigned rows);
 void paint_rule(int from, int end, int y);
 void paint_band(int from, int end, int y, int high);
 void paint_choice(int from, int end, int y, bool chosen, bool there, const char *label);
+unsigned paint_counted(unsigned count, unsigned later); /* counts up to it, from that time on */
+void paint_count(int x, int end, int y, const char *name, unsigned count, unsigned later);
 
 #endif

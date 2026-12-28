@@ -1,237 +1,279 @@
-/* arena_screen.c: the arena's windows, over the picture and drawn as the pause screen is (pause/pause_art.h). */
+/* arena_screen.c: the arena's pages: small stages above a text, painted as the rift's are (rift/rift_paint.h). */
 #include <stdio.h>
 
 #include "arena/arena_file.h"
 #include "arena/arena_parts.h"
-#include "data/text_tables.h"
-#include "pause/pause_art.h"
 #include "rift/rift.h"
+#include "rift/rift_pages.h"
+#include "rift/rift_paint.h"
 
-enum { TEXT = 40 };
+enum { TEXT = 64, MIDDLE = SCREEN_WIDTH / 2, LOW_Y = 112, LOW_ROWS = 14, FIRST_Y = 122, RULE_Y = 190, INFO_Y = 196 };
 
-static void window(ArtScreen *screen, ArtBox box)
-{
-    art_window(screen, &box, game.settings.window_design);
-}
+/* Torches on both sides, under an evening sky. */
+#define TORCHES(left, right) { { false, 115, left, 0, FACES_DOWN, STANDS, ON_GROUND, 6 }, \
+                               { false, 115, right, 0, FACES_DOWN, STANDS, ON_GROUND, 6 } }
+static const Scene arena_scene = {
+    RGB(8, 5, 14), RGB(29, 14, 8), RGB(11, 6, 8), RGB(17, 12, 8), true, MOTES_EMBERS, 0, TORCHES(36, 220)
+};
+static const Scene team_scene = {
+    RGB(8, 5, 14), RGB(29, 14, 8), RGB(11, 6, 8), RGB(17, 12, 8), true, MOTES_EMBERS, 0, { { 0 } }
+};
+static const Scene hub_scene = {
+    RGB(8, 5, 14), RGB(29, 14, 8), RGB(11, 6, 8), RGB(17, 12, 8), true, MOTES_EMBERS, 0, TORCHES(146, 220)
+};
+static const Scene boss_scene = {
+    RGB(6, 1, 3), RGB(24, 3, 4), RGB(8, 2, 4), RGB(12, 6, 6), false, MOTES_EMBERS, 0, TORCHES(146, 220)
+};
+static const Scene over_scene = {
+    RGB(4, 2, 5), RGB(16, 4, 6), RGB(5, 3, 5), RGB(9, 7, 8), false, MOTES_DUST, 0, { { 0 } }
+};
 
-static void put_number(ArtScreen *screen, int right, int y, const char *before, u32 number, const char *behind)
-{
-    char text[TEXT];
-
-    snprintf(text, sizeof text, "%s%u%s", before, (unsigned)number, behind);
-    art_text(screen, right - (int)art_letters(text) * LETTER_DOTS, y, text, COLOUR_WHITE);
-}
-
-static unsigned name_letters(const u8 *name)
+static const char *name_of(char text[TEXT], u8 number)
 {
     unsigned letters = 0;
 
-    while (letters < NAME_LETTERS - 1 && name[letters] != 0) {
+    while (letters < NAME_LETTERS - 1 && game.names[number][letters] != 0) {
         letters++;
     }
-    return letters;
+    return paint_name(text, game.names[number], letters);
 }
 
-/* ---- the line at the foot ---- */
-
-static const char *says_of_line(char text[TEXT])
+static bool boss_comes(void)
 {
-    static const char *const lobby[] = {
-        [LOBBY_GO_ON] = "Go on with the saved run", [LOBBY_NEW] = "Choose a team and begin at wave 1",
-        [LOBBY_LEAVE] = "Back to the title"
-    };
-    static const char *const hub[] = {
-        [HUB_FIGHT] = "The next wave of enemies", [HUB_SHOP] = "New wares come as you go on",
-        [HUB_MENU] = "Equipment, items and techs", [HUB_REST] = NULL, [HUB_LEAVE] = "You can go on from here later"
-    };
-    static const char *const fighters[CHARACTERS] = {
-        [CRONO] = "Crono: sword, Lightning", [MARLE] = "Marle: bow, Water and healing", [LUCCA] = "Lucca: gun, Fire",
-        [ROBO] = "Robo: fists, Shadow and healing", [FROG] = "Frog: sword, Water and healing",
-        [AYLA] = "Ayla: great strength, no magic", [MAGUS] = "Magus: scythe, magic of all kinds"
-    };
+    return arena.wave % BOSS_EVERY == 0;
+}
 
-    switch ((ArenaPage)arena.page) {
-    case ARENA_LOBBY:
-        return arena.chosen < LOBBY_LINES ? lobby[arena.chosen] : "";
-    case ARENA_TEAM:
-        return arena.chosen < CHARACTERS ? fighters[arena.chosen] : "Begin with these three";
-    default:
-        if (arena.chosen == HUB_REST) {
-            snprintf(text, TEXT, "Heal everybody for %u G", (unsigned)arena_rest_price());
-            return text;
+/* ---- the lobby ---- */
+
+static void draw_lobby(void)
+{
+    enum { DOWN = 18, CHOICES_END = 136, SIDE = 150, APART = 34 };
+    static const char *const says[LOBBY_LINES] = {
+        [LOBBY_GO_ON] = "Go on with your saved run", [LOBBY_NEW] = "Choose a team and begin at wave 1",
+        [LOBBY_LEAVE] = "Back to the title screen"
+    };
+    const ArenaRecord *record = arena_record();
+    bool sure = arena.says == ARENA_SAYS_SURE;
+    char text[TEXT];
+
+    paint_scene(&arena_scene, LOW_ROWS, 5, false);
+    for (unsigned place = 0; place < PARTY; place++) {          /* the run's team, or the best there was */
+        static const s8 sides[PARTY] = { 0, -1, 1 };
+        int x = MIDDLE + sides[place] * APART;
+
+        if (game.march[place] < CHARACTERS) {
+            paint_shadow(x, stage_floor, 8);
+            paint_figure(&character_looks[game.march[place]], x, stage_floor, STANDS, FACES_DOWN, 0, 0);
         }
-        return arena.chosen < HUB_LINES ? hub[arena.chosen] : "";
+    }
+    paint_logo(MIDDLE, STAGE_TOP + 6, "Battle Arena", white, RGB(31, 20, 6));
+    paint_window(LOW_Y, LOW_ROWS);
+    paint_choice(TEXT_X, CHOICES_END, FIRST_Y, arena.chosen == LOBBY_GO_ON, arena_line_there(LOBBY_GO_ON), "Continue");
+    paint_choice(TEXT_X, CHOICES_END, FIRST_Y + DOWN, arena.chosen == LOBBY_NEW, true, "New run");
+    paint_choice(TEXT_X, CHOICES_END, FIRST_Y + 2 * DOWN, arena.chosen == LOBBY_LEAVE, true, "Leave");
+    if (arena_line_there(LOBBY_GO_ON)) {
+        snprintf(text, sizeof text, "%u", arena_run_wave());
+        paint_text(SIDE, FIRST_Y, "At wave", soft);
+        paint_right(TEXT_RIGHT, FIRST_Y, text, white);
+    }
+    if (record->best != 0) {
+        paint_text(SIDE, FIRST_Y + DOWN, "Best wave", soft);
+        snprintf(text, sizeof text, "%u", record->best);
+        paint_right(TEXT_RIGHT, FIRST_Y + DOWN, text, gold);
+        paint_text(SIDE, FIRST_Y + 2 * DOWN, "with", soft);
+        for (unsigned place = 0; place < PARTY; place++) {
+            art_face(paint_to, TEXT_RIGHT - (int)(PARTY - place) * (ART_FACE + 1), FIRST_Y + 2 * DOWN - 2, record->best_team[place]);
+        }
+    } else {
+        paint_text(SIDE, FIRST_Y + DOWN, "No record yet", soft);
+    }
+    paint_rule(TEXT_X, TEXT_RIGHT, RULE_Y);
+    paint_text(TEXT_X, INFO_Y, sure ? "Ends your saved run! Choose again: yes" : says[arena.chosen % LOBBY_LINES],
+               sure ? gold : soft);
+}
+
+/* ---- three of the seven ---- */
+
+static void draw_team(void)
+{
+    static const char *const roles[CHARACTERS] = {
+        [CRONO] = "Sword and lightning", [MARLE] = "Bow, water magic and healing", [LUCCA] = "Gun and fire magic",
+        [ROBO] = "Fists, shadow magic and healing", [FROG] = "Sword, water magic and healing",
+        [AYLA] = "Great strength, no magic", [MAGUS] = "Scythe, magic of all kinds"
+    };
+    bool begins = arena.chosen >= CHARACTERS, in = !begins && arena_is_picked(arena.chosen), full = arena.picked == PARTY;
+    char text[TEXT], name[TEXT];
+    u8 picked = 0;
+
+    for (u8 number = 0; number < CHARACTERS; number++) {
+        picked |= (u8)(arena_is_picked(number) << number);
+    }
+    paint_scene(&team_scene, LOW_ROWS, 5, false);
+    paint_lineup(picked, 0xFF, arena.chosen);
+    paint_title("Choose your three fighters");
+    paint_window(LOW_Y, LOW_ROWS);
+    snprintf(text, sizeof text, "%u of %u", arena.picked, PARTY);
+    paint_text(TEXT_X, FIRST_Y, begins ? "Your team" : name_of(name, arena.chosen), gold);
+    if (begins) {
+        int x = TEXT_X;
+
+        paint_right(TEXT_RIGHT, FIRST_Y, text, white);
+        for (unsigned n = 0; n < arena.picked; n++) {
+            snprintf(text, sizeof text, "%s%s", name_of(name, arena.team[n]), n + 1u < arena.picked ? ", " : "");
+            paint_text(x, FIRST_Y + 16, text, white);
+            x += paint_width(text);
+        }
+        if (arena.picked == 0) {
+            paint_text(TEXT_X, FIRST_Y + 16, "Nobody yet", white);
+        }
+    } else {
+        paint_right(TEXT_RIGHT, FIRST_Y, in ? "In the team" : "Ready", in ? good_green : white);
+        paint_text(TEXT_X, FIRST_Y + 16, roles[arena.chosen], white);
+    }
+    paint_rule(TEXT_X, TEXT_RIGHT, 159);
+    paint_choice(TEXT_X, TEXT_RIGHT, 168, begins, full, "Begin the fight");
+    paint_rule(TEXT_X, TEXT_RIGHT, RULE_Y);
+    snprintf(text, sizeof text, "%u of %u chosen", arena.picked, PARTY);
+    if (arena.says == ARENA_SAYS_THREE) {
+        paint_text(TEXT_X, INFO_Y, "Choose three fighters first", gold);
+    } else {
+        paint_text(TEXT_X, INFO_Y, begins ? (full ? "Wave 1 is waiting" : text) : in ? "Choose again to leave them out"
+                   : full ? "Your team is full" : text, soft);
     }
 }
 
-static void draw_foot(ArtScreen *screen)
+/* ---- between two waves ---- */
+
+/* The face, the level, and how much life and magic there is. */
+static void draw_member(int y, const Character *who)
 {
-    enum { X = 24, Y = 194 };
+    enum { X = 140, TEXT_AT = 160, BAR_AT = 211 };
     char text[TEXT];
-    const char *says = "";
+
+    art_face(paint_to, X, y + 1, who->number);
+    snprintf(text, sizeof text, "Lv %u", who->level);
+    paint_text(TEXT_AT, y - 2, text, soft);
+    snprintf(text, sizeof text, "%u MP", who->mp);
+    paint_right(TEXT_RIGHT, y - 2, text, sky_blue);
+    snprintf(text, sizeof text, "%u/%u", who->hp, who->hp_most_with_gear);
+    paint_text(TEXT_AT, y + 11, text, paint_life_colour(who) == bad_red ? bad_red : white);
+    paint_bar(BAR_AT, y + 14, TEXT_RIGHT - BAR_AT, who->hp, who->hp_most_with_gear, paint_life_colour(who));
+}
+
+static void draw_hub_info(void)
+{
+    static const char *const hub[HUB_LINES] = {
+        [HUB_FIGHT] = "The next enemies are waiting", [HUB_SHOP] = "More for sale the further you get",
+        [HUB_MENU] = "Equipment, items and techs", [HUB_REST] = "Everyone gets all HP and MP back",
+        [HUB_LEAVE] = "You can continue from here later"
+    };
+    const char *says = hub[arena.chosen % HUB_LINES];
+    u16 colour = soft;
+    char text[TEXT];
 
     switch ((ArenaWord)arena.says) {
-    case ARENA_SAYS_SURE:
-        says = "This ends the saved run. Again?";
-        break;
     case ARENA_SAYS_NO_MONEY:
         says = "Not enough money";
+        colour = bad_red;
         break;
     case ARENA_SAYS_RESTED:
-        says = "Everybody is well again";
+        says = "Everyone is well again";
+        colour = good_green;
         break;
     case ARENA_SAYS_FULL:
-        says = "Nobody needs it";
-        break;
-    case ARENA_SAYS_THREE:
-        says = "Choose three first";
+        says = "Nobody needs a rest";
+        colour = gold;
         break;
     case ARENA_SAYS_WON:
-        snprintf(text, sizeof text, "Wave %u won: %u G prize%s", arena.wave - 1u, (unsigned)arena.prize,
-                 arena.new_best ? ". New best!" : "");
+        snprintf(text, sizeof text, "Wave %u won: +%u G", arena.wave - 1u, (unsigned)arena.prize);
         says = text;
+        colour = gold;
+        if (arena.new_best) {
+            paint_right(TEXT_RIGHT, INFO_Y, "New best!", good_green);
+        }
         break;
     default:
-        says = says_of_line(text);
+        if (arena.chosen == HUB_FIGHT && boss_comes()) {
+            says = "A boss is waiting";
+            colour = bad_red;
+        }
         break;
     }
-    window(screen, (ArtBox){ 8, 184, 30, 4 });
-    art_text_large(screen, X, Y, says, COLOUR_LARGE);
+    paint_text(TEXT_X, INFO_Y, says, colour);
 }
 
-/* ---- the pages ---- */
-
-static void draw_line(ArtScreen *screen, int x, int y, unsigned line, const char *text)
+static void draw_hub(void)
 {
-    art_text(screen, x, y, text, COLOUR_WHITE);
-    if (arena.chosen == line) {
-        art_hand(screen, x, y);
-    }
-}
-
-static void draw_lobby(ArtScreen *screen)
-{
-    enum { X = 80, FIRST_Y = 104, DOWN = 16 };
-    const ArenaRecord *record = arena_record();
-    char text[TEXT];
-
-    window(screen, (ArtBox){ 48, 24, 20, 7 });
-    art_text_large(screen, 88, 34, "Battle Arena", COLOUR_LARGE);
-    if (record->best != 0) {
-        snprintf(text, sizeof text, "Best: %u", record->best);
-        art_text(screen, 64, 56, text, COLOUR_YELLOW);
-        for (unsigned place = 0; place < PARTY; place++) {
-            art_face(screen, 152 + (int)place * 16, 52, record->best_team[place]);
-        }
-    } else {
-        art_text(screen, 72, 56, "No waves won yet", COLOUR_WHITE);
-    }
-    window(screen, (ArtBox){ 48, 88, 20, 9 });
-    if (arena_line_there(LOBBY_GO_ON)) {
-        snprintf(text, sizeof text, "Go on: wave %u", arena_run_wave());
-        draw_line(screen, X, FIRST_Y, LOBBY_GO_ON, text);
-    } else {
-        art_text(screen, X, FIRST_Y, "Go on", COLOUR_DIM);
-    }
-    draw_line(screen, X, FIRST_Y + DOWN, LOBBY_NEW, "New run");
-    draw_line(screen, X, FIRST_Y + 2 * DOWN, LOBBY_LEAVE, "Leave");
-}
-
-static void draw_team(ArtScreen *screen)
-{
-    enum { X = 64, NAME_X = 88, FIRST_Y = 32, DOWN = 17, IN_FACE = 4, MARK_X = 144 };
-
-    window(screen, (ArtBox){ 32, 8, 24, 21 });
-    art_text(screen, 64, 18, "Choose three", COLOUR_YELLOW);
-    for (unsigned number = 0; number < CHARACTERS; number++) {
-        int y = FIRST_Y + (int)number * DOWN;
-
-        art_face(screen, X, y, number);
-        art_codes(screen, NAME_X, y + IN_FACE, game.names[number], name_letters(game.names[number]),
-                  arena_is_picked((u8)number) ? COLOUR_YELLOW : COLOUR_WHITE);
-        if (arena_is_picked((u8)number)) {
-            art_text(screen, MARK_X, y + IN_FACE, "in", COLOUR_YELLOW);
-        }
-        if (arena.chosen == number) {
-            art_hand(screen, X, y + IN_FACE);
-        }
-    }
-    art_text(screen, X, FIRST_Y + CHARACTERS * DOWN + IN_FACE, "Begin",
-             arena.picked == PARTY ? COLOUR_WHITE : COLOUR_DIM);
-    if (arena.chosen == TEAM_BEGIN) {
-        art_hand(screen, X, FIRST_Y + CHARACTERS * DOWN + IN_FACE);
-    }
-}
-
-static void draw_member(ArtScreen *screen, int y, const Character *who)
-{
-    enum { X = 128, NAME_X = 148, RIGHT = 240 };
-    char text[TEXT];
-
-    art_face(screen, X, y, who->number);
-    art_codes(screen, NAME_X, y, game.names[who->number], name_letters(game.names[who->number]), COLOUR_WHITE);
-    put_number(screen, RIGHT, y, "LV ", who->level, "");
-    snprintf(text, sizeof text, "%3u/%3u %2u", who->hp, who->hp_most_with_gear, who->mp);
-    art_text(screen, NAME_X, y + 10, text, who->hp <= who->hp_most_with_gear / 4 ? COLOUR_YELLOW : COLOUR_WHITE);
-}
-
-static void draw_hub(ArtScreen *screen)
-{
-    enum { X = 32, FIRST_Y = 48, DOWN = 16, TEAM_Y = 24, TEAM_DOWN = 26 };
+    enum { CHOICES_END = 126, LINES_Y = 98, DOWN = 18, MEMBERS_Y = 100, MEMBERS_DOWN = 30 };
     static const char *const lines[HUB_LINES] = {
-        [HUB_SHOP] = "Shop", [HUB_MENU] = "Menu", [HUB_REST] = "Rest", [HUB_LEAVE] = "Save, quit"
+        [HUB_SHOP] = "Shop", [HUB_MENU] = "Equip", [HUB_REST] = "Rest", [HUB_LEAVE] = "Save and quit"
     };
+    bool boss = boss_comes(), won = arena.says == ARENA_SAYS_WON;
     char text[TEXT];
 
-    window(screen, (ArtBox){ 8, 16, 14, 16 });
-    snprintf(text, sizeof text, "Wave %u", arena.wave);
-    art_text_large(screen, 24, 26, text, COLOUR_LARGE);
-    for (unsigned line = 0; line < HUB_LINES; line++) {
-        draw_line(screen, X, FIRST_Y + (int)line * DOWN, line,
-                  line != HUB_FIGHT ? lines[line] : arena.wave % BOSS_EVERY == 0 ? "Fight boss" : "Fight");
+    paint_scene(boss ? &boss_scene : &hub_scene, 11, 17, false);
+    paint_party(false, won ? CHEERS : STANDS);
+    if (won) {
+        paint_rising(gold, 0);
+        paint_rising(white, 26);
     }
-    window(screen, (ArtBox){ 120, 16, 16, 16 });
+    snprintf(text, sizeof text, boss ? "Wave %u: boss" : "Wave %u", arena.wave);
+    paint_title(text);
+    paint_money();
+    snprintf(text, sizeof text, "Best wave %u", arena_record()->best);
+    paint_right(STAGE_RIGHT - 6, STAGE_TOP + 18, text, soft);
+    paint_window(WINDOW_Y, 16);
+    for (unsigned line = 0; line < HUB_LINES; line++) {
+        paint_choice(TEXT_X, CHOICES_END, LINES_Y + (int)line * DOWN, line == arena.chosen, true,
+                     line != HUB_FIGHT ? lines[line] : boss ? "Fight boss" : "Fight");
+    }
+    snprintf(text, sizeof text, "%u G", (unsigned)arena_rest_price());
+    paint_right(CHOICES_END, LINES_Y + HUB_REST * DOWN, text, arena_rest_price() <= game.money ? gold : bad_red);
     for (unsigned place = 0; place < PARTY; place++) {
         if (member_there(place)) {
-            draw_member(screen, TEAM_Y + 2 + (int)place * TEAM_DOWN, member_of(place));
+            draw_member(MEMBERS_Y + (int)place * MEMBERS_DOWN, member_of(place));
         }
     }
-    put_number(screen, 240, 112, "", game.money, " G");
-    put_number(screen, 240, 126, "Best wave ", arena_record()->best, "");
+    paint_rule(TEXT_X, TEXT_RIGHT, RULE_Y);
+    draw_hub_info();
 }
 
-/* The wave as it begins, and a boss by his name. */
-static void draw_fight(ArtScreen *screen)
-{
-    const u8 *name = enemy_names[arena.enemies.kinds[0]];
-    unsigned letters = NAME_ROW;
-    char text[TEXT];
+/* ---- the wave begins ---- */
 
-    window(screen, (ArtBox){ 72, 8, 14, arena.enemies.boss ? 6 : 4 });
-    snprintf(text, sizeof text, arena.enemies.boss ? "Boss wave %u" : "Wave %u", arena.wave);
-    art_text_large(screen, 128 - (int)art_letters(text) * 4, 18, text, COLOUR_LARGE);
-    if (!arena.enemies.boss) {
-        return;
-    }
-    while (letters > 0 && name[letters - 1] == NAME_END) {
-        letters--;
-    }
-    art_codes(screen, 128 - (int)letters * 4, 36, name, letters, COLOUR_YELLOW);
+static void draw_fight(void)
+{
+    char title[TEXT], names[2 * TEXT];
+
+    snprintf(title, sizeof title, arena.enemies.boss ? "Boss wave %u" : "Wave %u", arena.wave);
+    rift_enemies(names, sizeof names, &arena.enemies);
+    paint_ribbon(title, names, arena.enemies.boss ? RGB(12, 1, 2) : RGB(2, 3, 10), arena.enemies.boss ? bad_red : gold);
 }
 
-static void draw_over(ArtScreen *screen)
-{
-    char text[TEXT];
+/* ---- the team was beaten ---- */
 
-    window(screen, (ArtBox){ 40, 72, 22, 8 });
-    snprintf(text, sizeof text, "Beaten in wave %u", arena.wave);
-    art_text_large(screen, 72, 84, text, COLOUR_LARGE);
-    if (arena.wave > 1) {
-        snprintf(text, sizeof text, "Waves won   %u", arena.wave - 1u);
-        art_text(screen, 72, 104, text, COLOUR_WHITE);
+static void draw_over(void)
+{
+    enum { APART = 52, FALL_AT = 24, FIRST = 20, NEXT = 14, DOWN = 15 };
+    bool best = arena.new_best && arena.wave > 1;
+
+    paint_scene(&over_scene, LOW_ROWS, 11, false);
+    for (unsigned place = 0; place < PARTY; place++) {
+        int x = MIDDLE + ((int)place - 1) * APART;
+
+        paint_shadow(x, stage_floor, 8);
+        paint_figure(&character_looks[arena.team[place]], x, stage_floor, paint_clock < FALL_AT ? KNEELS : FALLEN, FACES_DOWN,
+                     0, 0);
     }
-    snprintf(text, sizeof text, "Best wave   %u", arena_record()->best);
-    art_text(screen, 72, 116, text, arena.new_best ? COLOUR_YELLOW : COLOUR_WHITE);
+    paint_blow(RGB(20, 2, 4), true);
+    paint_logo(MIDDLE, STAGE_TOP + 6, "Defeated!", white, bad_red);
+    paint_window(LOW_Y, LOW_ROWS);
+    paint_count(TEXT_X, TEXT_RIGHT, FIRST_Y - 1, "Beaten in wave", arena.wave, FIRST);
+    paint_count(TEXT_X, TEXT_RIGHT, FIRST_Y - 1 + DOWN, "Waves won", arena.wave - 1u, FIRST + NEXT);
+    paint_count(TEXT_X, TEXT_RIGHT, FIRST_Y - 1 + 2 * DOWN, "Best wave", arena_record()->best, FIRST + 2 * NEXT);
+    paint_rule(TEXT_X, TEXT_RIGHT, 170);
+    paint_text(TEXT_X, 176, best ? "A new best! It stays on record." : "This run is over. Try another team?",
+               best ? gold : soft);
+    paint_choice(TEXT_X, TEXT_RIGHT, 197, true, true, "Continue");
 }
 
 void arena_draw(void)
@@ -243,25 +285,13 @@ void arena_draw(void)
         return;
     }
     art_clear(&screen);
+    paint_time(&screen, 0x80000000u | arena.page | (u32)arena.wave << 8, 1);
     switch ((ArenaPage)arena.page) {
-    case ARENA_LOBBY:
-        draw_lobby(&screen);
-        break;
-    case ARENA_TEAM:
-        draw_team(&screen);
-        break;
-    case ARENA_HUB:
-        draw_hub(&screen);
-        break;
-    case ARENA_FIGHT:
-        draw_fight(&screen);
-        break;
-    default:
-        draw_over(&screen);
-        break;
-    }
-    if (arena.page != ARENA_FIGHT && arena.page != ARENA_OVER) {
-        draw_foot(&screen);
+    case ARENA_LOBBY: draw_lobby(); break;
+    case ARENA_TEAM: draw_team(); break;
+    case ARENA_HUB: draw_hub(); break;
+    case ARENA_FIGHT: draw_fight(); break;
+    default: draw_over(); break;
     }
     panel_put(&screen);
 }

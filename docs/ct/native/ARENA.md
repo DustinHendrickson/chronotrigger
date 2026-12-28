@@ -21,7 +21,7 @@ written: no saved game, quick save, autosave or bestiary page. A quick save of t
 | `arena_script.c` | the places, and a script of its own for them: the party and the wave's enemies |
 | `arena_waves.c` | which enemies come, how strong they are, what they bring |
 | `arena_team.c`, `arena_shop.c` | the new team; the wares and their prices |
-| `arena_screen.c`, `arena_file.c` | the windows; the save |
+| `arena_screen.c`, `arena_file.c` | the pages, painted with the same brushes as the rift's (`rift/rift_paint.h`); the save |
 
 The game asks `arena_on()` where the arena differs. Battles, shop and menus are the game's own.
 

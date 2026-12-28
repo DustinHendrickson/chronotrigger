@@ -338,7 +338,7 @@ static void draw_more(void)
 void rift_draw(void)
 {
     art_clear(&screen);
-    paint_time(&screen);
+    paint_time(&screen, rift.page | (u32)rift.event << 8 | (rift.run.act * 100u + rift.run.rows_done) << 16, rift.turns);
     switch ((RiftPage)rift.page) {
     case PAGE_LOBBY: rift_draw_lobby(); break;
     case PAGE_UNLOCKS: rift_draw_unlocks(); break;
