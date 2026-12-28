@@ -5,6 +5,7 @@
 #include "pause/pause.h"
 #include "pause/pause_panel.h"
 #include "sound/sound.h"
+#include "system/display.h"
 #include "system/quick_save.h"
 #include "system/settings.h"
 #include "system/system.h"
@@ -139,10 +140,10 @@ static void ask_to_load(void)
     }
 }
 
-/* From the quick save's page back to where the screen was. */
+/* From another page back to where the screen was. */
 static void leave_page(void)
 {
-    go_to(PAGE_FIRST, shows.page == PAGE_SAVE ? ITEM_SAVE : shows.page == PAGE_LOAD ? ITEM_LOAD : ITEM_RESUME);
+    go_to(PAGE_FIRST, shows.page == PAGE_DISPLAY ? ITEM_DISPLAY : shows.page == PAGE_SAVE ? ITEM_SAVE : shows.page == PAGE_LOAD ? ITEM_LOAD : ITEM_RESUME);
 }
 
 /* It is loaded while the sound still stands, which then goes on with the one that was loaded. A quick save made in
@@ -184,10 +185,27 @@ static void choose(PauseItem item)
         answer_yes();
         break;
     case ITEM_NO:
+    case ITEM_BACK:
         leave_page();
+        break;
+    case ITEM_DISPLAY:
+        go_to(PAGE_DISPLAY, ITEM_WINDOW);
         break;
     case ITEM_WINDOW:
         settings_switch_full_screen();
+        break;
+    case ITEM_SIZE:
+        if (display_has_sizes()) {
+            display_next_size();
+        } else {
+            shows.says = SAYS_ONLY_WINDOW;
+        }
+        break;
+    case ITEM_RATE:
+        display_switch_per_update();
+        break;
+    case ITEM_FILTER:
+        display_next_filter();
         break;
     case ITEM_LANGUAGE:
         settings_switch_language();

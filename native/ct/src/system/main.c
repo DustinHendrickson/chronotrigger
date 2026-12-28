@@ -9,6 +9,7 @@
 #include "scene/scene.h"
 #include "sound/sound.h"
 #include "sound/sound_state.h"
+#include "system/display.h"
 #include "system/flow.h"
 #include "system/language.h"
 #include "system/quick_save.h"
@@ -17,6 +18,7 @@
 #include "system/system.h"
 #include "system/window_shapes.h"
 #include "video/picture.h"
+#include "video/screen_filter.h"
 #include "video/view.h"
 
 static const FrameWork *frame_work;
@@ -45,6 +47,7 @@ void system_restart(void)
 static void init(void)
 {
     state_start();
+    display_start();
     settings_start();
     language_start();
     sound_state_start();
@@ -125,6 +128,7 @@ static void draw(float between)
     }
     touch_draw(touch_shows() && !pause_is_up());
     pause_draw();
+    screen_filter_draw();
 }
 
 /* On the audio thread. */

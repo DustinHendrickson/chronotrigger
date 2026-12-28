@@ -1,0 +1,468 @@
+diff --git a/cmake/NshvcGame.cmake b/cmake/NshvcGame.cmake
+index e06aa50..facaf4b 100644
+--- a/cmake/NshvcGame.cmake
++++ b/cmake/NshvcGame.cmake
+@@ -153,7 +153,7 @@ ${_network}  <application android:label=\"${G_TITLE}\" ${_icon}android:hasCode=\
+       endif()
+     endif()
+     add_custom_command(TARGET ${target} POST_BUILD
+-      COMMAND ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../tools/nshvc-shaders ${CMAKE_CURRENT_SOURCE_DIR}/${G_SHADERS} ${_where}/shaders ${NSHVC_RENDER} ${_metal}
++      COMMAND ${NSHVC_PYTHON} ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../tools/nshvc-shaders ${CMAKE_CURRENT_SOURCE_DIR}/${G_SHADERS} ${_where}/shaders ${NSHVC_RENDER} ${_metal}
+       VERBATIM)
+   endif()
+ endfunction()
+diff --git a/include/nshvc/nshvc.h b/include/nshvc/nshvc.h
+index 2d50047..a070712 100644
+--- a/include/nshvc/nshvc.h
++++ b/include/nshvc/nshvc.h
+@@ -579,6 +579,8 @@ typedef struct nshvc_display {
+     uint8_t keyboard;               /* the player has a hardware keyboard */
+     uint8_t full_screen;            /* (6.5) the window fills its display, or is going to */
+     uint8_t full_screen_switch;     /* (6.5) nshvc_full_screen can switch it (the desktop hosts) */
++    int32_t room_width, room_height;    /* the largest picture that a window has room for on its display, in pixels;
++                                       0: nshvc_window_size does nothing here */
+ } nshvc_display;
+ nshvc_display nshvc_display_info(void);
+ /* (6.5) the window full screen (on) or a window (off), as the player's own
+@@ -588,10 +590,22 @@ nshvc_display nshvc_display_info(void);
+    init returns: called in init, the game opens full screen (macOS shows the
+    window, then moves it to full screen, its own way). */
+ void nshvc_full_screen(int on);
++/* This engine has the calls that native/ct's display options need, which are not in nativeshvc as it is published:
++   nshvc_window_size, nshvc_picture_per_update and nshvc_overlay_shade, and nshvc_display's room */
++#define NSHVC_DISPLAY_OPTIONS 1
++/* the window's picture so many pixels wide and high, no more than there is room for, in the middle of its display. Full
++   screen, it is the size that the window will have after it. The system may take a moment. Windows alone, so far */
++void nshvc_window_size(int32_t width, int32_t height);
++/* on: no picture is drawn twice for the same update, so there are never more than update_hz a second, however fast the
++   display is. Off, as it is at first: as many as the display shows. The updates are the same either way */
++void nshvc_picture_per_update(int on);
+ /* the game's UI over the picture: its image's corners top left, top right and
+    bottom left, in window pixels; alpha 0-1; no image: off. RGBA images only. */
+ #define NSHVC_OVERLAYS 32
+ void nshvc_overlay_set(uint32_t id, nshvc_image i, const float corners[6], float alpha);
++/* the same, but the image darkens or brightens what is under it: each colour becomes twice the product of the two, so
++   half (128) leaves it nearly as it is, 0 makes it black and 255 twice as bright. Black stays black. The image is opaque */
++void nshvc_overlay_shade(uint32_t id, nshvc_image i, const float corners[6]);
+ /* the game takes text: the system's on-screen keyboard where there is no
+    keyboard; what is typed reads with nshvc_text_read, and as it was typed with
+    nshvc_text_typed */
+diff --git a/src/engine/compose.c b/src/engine/compose.c
+index fbe0611..79c3cda 100644
+--- a/src/engine/compose.c
++++ b/src/engine/compose.c
+@@ -2037,7 +2037,7 @@ static void overlay_draws(void)
+         u->i[0][0] = (int32_t)im->w;
+         u->i[0][1] = (int32_t)im->h;
+         d->tex[0] = (int32_t)im->tex;
+-        d->blend = RR_BLEND_OVER;
++        d->blend = o->shade ? RR_BLEND_SHADE : RR_BLEND_OVER;
+         d->space = RR_SPACE_TARGET;
+     }
+ }
+diff --git a/src/engine/loop.c b/src/engine/loop.c
+index 63b9b34..a4a3b42 100644
+--- a/src/engine/loop.c
++++ b/src/engine/loop.c
+@@ -49,6 +49,8 @@ static uint64_t updates;
+ static uint64_t started_ns;
+ static int paused;
+ static uint64_t paused_at, paused_total;
++static int per_update;        /* nshvc_picture_per_update */
++static uint64_t drawn_after = UINT64_MAX;   /* the updates that the last picture was drawn after */
+ static int returned;          /* the next update is the first after the background */
+ 
+ /* the threads' handshake, all under hs_lock */
+@@ -66,6 +68,7 @@ static rr_frame *hs_packet;
+ 
+ static atomic_int quit_asked;
+ static atomic_int full_screen_asked = -1;
++static atomic_ullong size_asked;     /* a window's width << 32 | height; 0: nothing asked */
+ static atomic_int away;      /* the app is in the background (HOST_EV_AWAY) */
+ static int away_holds;       /* nshvc_background_hold; the game thread's own */
+ 
+@@ -141,6 +144,12 @@ nshvc_display nshvc_display_info(void)
+         int asked = atomic_load(&full_screen_asked);
+         d.full_screen = (uint8_t)(asked >= 0 ? asked : host_window_full_screen() != 0);
+     }
++    {
++        int w = 0, h = 0;
++        host_window_room(&w, &h);
++        d.room_width = w;
++        d.room_height = h;
++    }
+     return d;
+ }
+ 
+@@ -152,6 +161,19 @@ void nshvc_full_screen(int on)
+         atomic_store(&full_screen_asked, on != 0);
+ }
+ 
++/* the same way: the system thread sizes the window, after any switch asked */
++void nshvc_window_size(int32_t width, int32_t height)
++{
++    if (eng_on("nshvc_window_size", ENG_GAME) && !eng_ahead && width > 0 && height > 0)
++        atomic_store(&size_asked, (unsigned long long)width << 32 | (unsigned long long)height);
++}
++
++void nshvc_picture_per_update(int on)
++{
++    if (eng_on("nshvc_picture_per_update", ENG_GAME) && !eng_ahead)
++        per_update = on != 0;
++}
++
+ void nshvc_text_input(int on)
+ {
+     if (eng_on("nshvc_text_input", ENG_GAME) && !eng_ahead)
+@@ -525,7 +547,7 @@ static void run_live(void)
+ #define DUE(n) (base_ns + ((n) - base_n) * NS_PER_S / hz)
+     while (!ended()) {
+         uint64_t now;
+-        int take = 0;
++        int take = 0, rests;
+         if (away_holds && atomic_load(&away))
+             hold_while_away();
+         now = game_ns();
+@@ -540,12 +562,14 @@ static void run_live(void)
+             if (updates != before)
+                 run_ahead();
+         }
++        /* this update has its picture, and is to have no other: the next one is waited for */
++        rests = per_update && !paused && drawn_after == updates;
+         host_mutex_lock(hs_lock);
+         if (hs_updates != updates) {
+             hs_updates = updates;
+             host_cond_broadcast(render_wake);
+         }
+-        if (!hs_want && !hs_quit && !atomic_load(&quit_asked)) {
++        if ((!hs_want || rests) && !hs_quit && !atomic_load(&quit_asked)) {
+             if (paused) {
+                 host_cond_wait(game_wake, hs_lock, HOST_WAIT_FOREVER);
+             } else {
+@@ -555,7 +579,7 @@ static void run_live(void)
+             }
+         }
+         /* once the run has ended the render thread's request stands: no picture is drawn after */
+-        if (hs_want && !ended()) {
++        if (hs_want && !rests && !ended()) {
+             hs_want = 0;
+             take = 1;
+         }
+@@ -572,6 +596,7 @@ static void run_live(void)
+                 }
+             }
+             one_draw(between);
++            drawn_after = updates;
+         }
+     }
+ #undef DUE
+@@ -704,6 +729,11 @@ int nshvc_run(const nshvc_game *g, int argc, char **argv)
+                     atomic_compare_exchange_strong(&full_screen_asked, &asked, -1);
+                 }
+             }
++            {
++                unsigned long long size = atomic_exchange(&size_asked, 0);
++                if (size)
++                    host_window_set_size((int)(size >> 32), (int)(size & 0xFFFFFFFFu));
++            }
+             if (show) {
+                 /* after the switch above: a game that asked in init opens full screen */
+                 host_window_show();
+diff --git a/src/engine/picture.c b/src/engine/picture.c
+index 5162242..2dedb0a 100644
+--- a/src/engine/picture.c
++++ b/src/engine/picture.c
+@@ -699,9 +699,8 @@ void nshvc_lines(uint32_t first, uint32_t count, nshvc_line_field f, const int32
+         eng_report("nshvc_lines", "field %d: %u values not taken, the first at line %u", (int)f, bad, at);   /* one report a call */
+ }
+ 
+-void nshvc_overlay_set(uint32_t id, nshvc_image i, const float corners[6], float alpha)
++static void overlay_put(const char *call, uint32_t id, nshvc_image i, const float corners[6], float alpha, int shade)
+ {
+-    static const char call[] = "nshvc_overlay_set";
+     if (!eng_on(call, ENG_GAME))
+         return;
+     if (id >= NSHVC_OVERLAYS || (i.id && (i.id >= eng_nimages || eng_images_of[i.id].format != NSHVC_IMAGE_RGBA)) || (i.id && !corners)) {
+@@ -714,6 +713,17 @@ void nshvc_overlay_set(uint32_t id, nshvc_image i, const float corners[6], float
+     if (i.id)
+         memcpy(overlays[id].corners, corners, sizeof overlays[id].corners);
+     overlays[id].alpha = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha;
++    overlays[id].shade = shade;
++}
++
++void nshvc_overlay_set(uint32_t id, nshvc_image i, const float corners[6], float alpha)
++{
++    overlay_put("nshvc_overlay_set", id, i, corners, alpha, 0);
++}
++
++void nshvc_overlay_shade(uint32_t id, nshvc_image i, const float corners[6])
++{
++    overlay_put("nshvc_overlay_shade", id, i, corners, 1, 1);
+ }
+ 
+ /* ---- draw lists ---- */
+diff --git a/src/engine/picture.h b/src/engine/picture.h
+index 59adaa5..508cb46 100644
+--- a/src/engine/picture.h
++++ b/src/engine/picture.h
+@@ -78,7 +78,7 @@ typedef struct {
+ typedef struct { int x0; uint32_t state; } eng_part;   /* from screen column x0 on */
+ typedef struct { uint32_t first, count; } eng_row;
+ 
+-typedef struct { uint32_t image; float corners[6]; float alpha; } eng_overlay;
++typedef struct { uint32_t image; float corners[6]; float alpha; int shade; } eng_overlay;
+ typedef struct { uint32_t list, image; } eng_to_image;     /* a list drawn into an image (6.16) */
+ 
+ /* the picture as draw left it */
+diff --git a/src/host/android/host_android.c b/src/host/android/host_android.c
+index 10c0fa8..c8fc574 100644
+--- a/src/host/android/host_android.c
++++ b/src/host/android/host_android.c
+@@ -882,6 +882,8 @@ int host_keyboard_attached(void) { return (AConfiguration_getKeyboard(app->confi
+ int host_full_screen_switch(void) { return 0; }
+ int host_window_full_screen(void) { return 1; }
+ void host_window_set_full_screen(int on) { (void)on; }
++void host_window_room(int *w, int *h) { *w = *h = 0; }
++void host_window_set_size(int w, int h) { (void)w; (void)h; }
+ void host_window_show(void) {}
+ 
+ /* ---- sound ---- */
+diff --git a/src/host/host.h b/src/host/host.h
+index db29ea9..03862b8 100644
+--- a/src/host/host.h
++++ b/src/host/host.h
+@@ -155,6 +155,11 @@ float host_display_scale(void);
+ int  host_full_screen_switch(void);
+ int  host_window_full_screen(void);
+ void host_window_set_full_screen(int on);
++/* host_window_room: the largest picture a window has room for on its display, 0 where a window is not sized by the
++   game, from any thread. host_window_set_size: the window's picture so large, or as large as there is room for, on the
++   thread that opened the window; full screen, the window's size after it. */
++void host_window_room(int *w, int *h);
++void host_window_set_size(int w, int h);
+ /* the next event, waiting up to wait_ms for one; 1 if *ev was filled */
+ int  host_poll_event(host_event *ev, uint32_t wait_ms);
+ void host_message_box(const char *text, const char *caption);
+diff --git a/src/host/ios/host_ios.m b/src/host/ios/host_ios.m
+index d482dd8..24d3924 100644
+--- a/src/host/ios/host_ios.m
++++ b/src/host/ios/host_ios.m
+@@ -289,6 +289,8 @@ int host_keyboard_attached(void) { return atomic_load(&s_hwkb); }
+ int host_full_screen_switch(void) { return 0; }
+ int host_window_full_screen(void) { return 1; }
+ void host_window_set_full_screen(int on) { (void)on; }
++void host_window_room(int *w, int *h) { *w = *h = 0; }
++void host_window_set_size(int w, int h) { (void)w; (void)h; }
+ void host_window_show(void) {}
+ 
+ /* ---- touch: every touch to the game (HOST_EV_TOUCH), in points ------------------- */
+diff --git a/src/host/linux/host_linux.c b/src/host/linux/host_linux.c
+index 9d65745..d2f21d3 100644
+--- a/src/host/linux/host_linux.c
++++ b/src/host/linux/host_linux.c
+@@ -390,6 +390,8 @@ void host_window_show(void)
+ }
+ 
+ int host_full_screen_switch(void) { return win != 0; }
++void host_window_room(int *w, int *h) { *w = *h = 0; }
++void host_window_set_size(int w, int h) { (void)w; (void)h; }
+ int host_window_full_screen(void) { return atomic_load(&full_now); }
+ void host_window_set_full_screen(int on)
+ {
+diff --git a/src/host/macos/host_macos.m b/src/host/macos/host_macos.m
+index 3e8c3eb..db4576c 100644
+--- a/src/host/macos/host_macos.m
++++ b/src/host/macos/host_macos.m
+@@ -362,6 +362,8 @@ static _Atomic int s_full, s_open;
+ static int s_moving, s_want = -1, s_shown;
+ 
+ int host_full_screen_switch(void) { return atomic_load(&s_open); }
++void host_window_room(int *w, int *h) { *w = *h = 0; }
++void host_window_set_size(int w, int h) { (void)w; (void)h; }
+ int host_window_full_screen(void) { return atomic_load(&s_full); }
+ 
+ void host_window_set_full_screen(int on)
+diff --git a/src/host/null/host_null.c b/src/host/null/host_null.c
+index 959c39d..d120ff2 100644
+--- a/src/host/null/host_null.c
++++ b/src/host/null/host_null.c
+@@ -150,4 +150,6 @@ int host_keyboard_attached(void) { return 0; }
+ int host_full_screen_switch(void) { return 0; }
+ int host_window_full_screen(void) { return 0; }
+ void host_window_set_full_screen(int on) { (void)on; }
++void host_window_room(int *w, int *h) { *w = *h = 0; }
++void host_window_set_size(int w, int h) { (void)w; (void)h; }
+ void host_window_show(void) {}
+diff --git a/src/host/windows/host_windows.c b/src/host/windows/host_windows.c
+index 553caaa..175d56e 100644
+--- a/src/host/windows/host_windows.c
++++ b/src/host/windows/host_windows.c
+@@ -236,6 +236,66 @@ void host_window_set_full_screen(int on)
+         toggle_full_screen();
+ }
+ 
++/* how much larger a window is than its picture, by its title and borders */
++static void window_frame(int *w, int *h)
++{
++    typedef BOOL (WINAPI *ForDpi)(LPRECT, DWORD, BOOL, DWORD, UINT);
++    HMODULE u = GetModuleHandleA("user32.dll");
++    ForDpi for_dpi = u ? (ForDpi)(void *)GetProcAddress(u, "AdjustWindowRectExForDpi") : NULL;
++    RECT r = { 0, 0, 0, 0 };
++    if (!for_dpi || !for_dpi(&r, WS_OVERLAPPEDWINDOW, FALSE, 0, (UINT)window_dpi(s_win)))
++        AdjustWindowRect(&r, WS_OVERLAPPEDWINDOW, FALSE);
++    *w = r.right - r.left;
++    *h = r.bottom - r.top;
++}
++
++static int window_monitor(MONITORINFO *mi)
++{
++    mi->cbSize = sizeof *mi;
++    return s_win && GetMonitorInfoA(MonitorFromWindow(s_win, MONITOR_DEFAULTTOPRIMARY), mi);
++}
++
++void host_window_room(int *w, int *h)
++{
++    MONITORINFO mi;
++    int fw, fh;
++    *w = *h = 0;
++    if (!window_monitor(&mi))
++        return;
++    window_frame(&fw, &fh);
++    *w = mi.rcWork.right - mi.rcWork.left - fw;
++    *h = mi.rcWork.bottom - mi.rcWork.top - fh;
++    if (*w < 0 || *h < 0)
++        *w = *h = 0;
++}
++
++void host_window_set_size(int w, int h)
++{
++    MONITORINFO mi;
++    RECT r;
++    int fw, fh, rw, rh;
++    host_window_room(&rw, &rh);
++    if (w < 1 || h < 1 || !rw || !rh || !window_monitor(&mi))
++        return;
++    window_frame(&fw, &fh);
++    w = (w < rw ? w : rw) + fw;
++    h = (h < rh ? h : rh) + fh;
++    r.left = (mi.rcWork.left + mi.rcWork.right - w) / 2;
++    r.top = (mi.rcWork.top + mi.rcWork.bottom - h) / 2;
++    r.right = r.left + w;
++    r.bottom = r.top + h;
++    if (host_window_full_screen()) {
++        /* the place to go back to, which Windows counts from the work area's corner */
++        OffsetRect(&r, mi.rcMonitor.left - mi.rcWork.left, mi.rcMonitor.top - mi.rcWork.top);
++        s_place.rcNormalPosition = r;
++        s_place.showCmd = SW_SHOWNORMAL;
++        return;
++    }
++    if (IsZoomed(s_win) || IsIconic(s_win))
++        ShowWindow(s_win, SW_RESTORE);
++    SetWindowPos(s_win, NULL, r.left, r.top, w, h, SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE);
++}
++
+ /* the mouse: where the pointer is (points, from the client area's top
+    left), how far it moved since the last, the buttons held */
+ static void pointer_event(HWND h, WPARAM wp, LPARAM lp)
+diff --git a/src/render/d3d11/rr_d3d11.c b/src/render/d3d11/rr_d3d11.c
+index 3e49aa6..3afad4d 100644
+--- a/src/render/d3d11/rr_d3d11.c
++++ b/src/render/d3d11/rr_d3d11.c
+@@ -894,10 +894,16 @@ static const Pipe *pipe_of(const rr_cmd *c, int kind, int samples, int own)
+     /* blending, where the target can blend: an integer target never does */
+     memset(&bd, 0, sizeof bd);
+     bd.RenderTarget[0].RenderTargetWriteMask = c->blend == RR_BLEND_NOCOLOUR ? 0 : D3D11_COLOR_WRITE_ENABLE_ALL;
+-    bd.RenderTarget[0].BlendEnable = c->blend == RR_BLEND_OVER && !integer_kind(kind);
++    bd.RenderTarget[0].BlendEnable = (c->blend == RR_BLEND_OVER || c->blend == RR_BLEND_SHADE) && !integer_kind(kind);
+     bd.RenderTarget[0].BlendOp = bd.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
+     bd.RenderTarget[0].SrcBlend = bd.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
+     bd.RenderTarget[0].DestBlend = bd.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_INV_SRC_ALPHA;
++    if (c->blend == RR_BLEND_SHADE) {
++        bd.RenderTarget[0].SrcBlend = D3D11_BLEND_DEST_COLOR;
++        bd.RenderTarget[0].DestBlend = D3D11_BLEND_SRC_COLOR;
++        bd.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ZERO;
++        bd.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ONE;
++    }
+     for (k = 1; k < 8; k++)
+         bd.RenderTarget[k] = bd.RenderTarget[0];
+     memset(&rd, 0, sizeof rd);
+diff --git a/src/render/d3d12/rr_d3d12.c b/src/render/d3d12/rr_d3d12.c
+index bcae162..804da94 100644
+--- a/src/render/d3d12/rr_d3d12.c
++++ b/src/render/d3d12/rr_d3d12.c
+@@ -656,11 +656,17 @@ static void blend_of(D3D12_RENDER_TARGET_BLEND_DESC *a, int blend, int kind)
+ {
+     memset(a, 0, sizeof *a);
+     a->RenderTargetWriteMask = blend == RR_BLEND_NOCOLOUR ? 0 : D3D12_COLOR_WRITE_ENABLE_ALL;
+-    a->BlendEnable = blend == RR_BLEND_OVER && !integer_kind(kind);
++    a->BlendEnable = (blend == RR_BLEND_OVER || blend == RR_BLEND_SHADE) && !integer_kind(kind);
+     a->LogicOp = D3D12_LOGIC_OP_NOOP;
+     a->BlendOp = a->BlendOpAlpha = D3D12_BLEND_OP_ADD;
+     a->SrcBlend = a->SrcBlendAlpha = D3D12_BLEND_ONE;
+     a->DestBlend = a->DestBlendAlpha = D3D12_BLEND_INV_SRC_ALPHA;
++    if (blend == RR_BLEND_SHADE) {
++        a->SrcBlend = D3D12_BLEND_DEST_COLOR;
++        a->DestBlend = D3D12_BLEND_SRC_COLOR;
++        a->SrcBlendAlpha = D3D12_BLEND_ZERO;
++        a->DestBlendAlpha = D3D12_BLEND_ONE;
++    }
+ }
+ 
+ typedef struct { UINT64 key, key2; ID3D12PipelineState *p; int used; } PipeSlot;   /* key2: the rasteriser state and the depth bias */
+diff --git a/src/render/metal/rr_metal.m b/src/render/metal/rr_metal.m
+index 403a6b5..8395f6b 100644
+--- a/src/render/metal/rr_metal.m
++++ b/src/render/metal/rr_metal.m
+@@ -345,11 +345,17 @@ static MTLPixelFormat kind_format(int kind)
+ /* blending, where the target can blend: an integer target never does */
+ static void blend_of(MTLRenderPipelineColorAttachmentDescriptor *a, int blend, int kind)
+ {
+-    a.blendingEnabled = blend == RR_BLEND_OVER && !integer_kind(kind);
++    a.blendingEnabled = (blend == RR_BLEND_OVER || blend == RR_BLEND_SHADE) && !integer_kind(kind);
+     a.writeMask = blend == RR_BLEND_NOCOLOUR ? MTLColorWriteMaskNone : MTLColorWriteMaskAll;
+     a.rgbBlendOperation = a.alphaBlendOperation = MTLBlendOperationAdd;
+     a.sourceRGBBlendFactor = a.sourceAlphaBlendFactor = MTLBlendFactorOne;
+     a.destinationRGBBlendFactor = a.destinationAlphaBlendFactor = MTLBlendFactorOneMinusSourceAlpha;
++    if (blend == RR_BLEND_SHADE) {
++        a.sourceRGBBlendFactor = MTLBlendFactorDestinationColor;
++        a.destinationRGBBlendFactor = MTLBlendFactorSourceColor;
++        a.sourceAlphaBlendFactor = MTLBlendFactorZero;
++        a.destinationAlphaBlendFactor = MTLBlendFactorOne;
++    }
+ }
+ 
+ static id<MTLRenderPipelineState> pipe_of(const rr_cmd *c, int kind, int samples)
+diff --git a/src/render/rr.h b/src/render/rr.h
+index 38925e4..85f50c4 100644
+--- a/src/render/rr.h
++++ b/src/render/rr.h
+@@ -119,6 +119,7 @@ enum {
+     RR_BLEND_REPLACE,           /* rgba = s */
+     RR_BLEND_NOCOLOUR,          /* nothing written */
+     RR_BLEND_OVER,              /* rgba = s + rgba * (1 - s.a): premultiplied */
++    RR_BLEND_SHADE,             /* rgb = 2 * s * rgb, a as it is */
+     RR_BLENDS
+ };
+ /* depth: off; tested "nearer or equal" and written; or tested the same and not written (RR_DEPTH_KEEP); or written
+diff --git a/src/render/vulkan/rr_vulkan.c b/src/render/vulkan/rr_vulkan.c
+index 1b9f9f2..3002525 100644
+--- a/src/render/vulkan/rr_vulkan.c
++++ b/src/render/vulkan/rr_vulkan.c
+@@ -606,10 +606,16 @@ static void blend_of(VkPipelineColorBlendAttachmentState *a, int blend, int kind
+ {
+     memset(a, 0, sizeof *a);
+     a->colorWriteMask = blend == RR_BLEND_NOCOLOUR ? 0 : 0xF;
+-    a->blendEnable = blend == RR_BLEND_OVER && !integer_kind(kind);
++    a->blendEnable = (blend == RR_BLEND_OVER || blend == RR_BLEND_SHADE) && !integer_kind(kind);
+     a->colorBlendOp = a->alphaBlendOp = VK_BLEND_OP_ADD;
+     a->srcColorBlendFactor = a->srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+     a->dstColorBlendFactor = a->dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
++    if (blend == RR_BLEND_SHADE) {
++        a->srcColorBlendFactor = VK_BLEND_FACTOR_DST_COLOR;
++        a->dstColorBlendFactor = VK_BLEND_FACTOR_SRC_COLOR;
++        a->srcAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
++        a->dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
++    }
+ }
+ 
+ /* the render pass of a side target of `samples`, made when first asked for */

@@ -37,7 +37,7 @@ picture. Nothing is blurred and the picture is not darkened.
 
 | Window | What is in it |
 |---|---|
-| Left | Resume, Default Controls, Quick Save, Quick Load, Fullscreen or Windowed, English or Japanese, Cinematics, Quit to Title, Quit Game |
+| Left | Resume, Default Controls, Quick Save, Quick Load, Display, English or Japanese, Cinematics, Quit to Title, Quit Game |
 | Right | the twelve actions of `input/controls.h`, each with its key, or with its button on the controller that was used last |
 | Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, the screen, the language |
 
@@ -57,6 +57,19 @@ Up and down go round a window, left and right go over to the other. The mouse an
 On a phone or a tablet the actions, and with them the controls as they were, are there only while a controller is
 connected. Without one there is a single window in the middle, and each item is 24 dots high. There is no window to
 switch and no program to end there.
+
+## The display's page
+
+On a computer, Display leads to a page with a line for each choice and what is chosen behind it. Choosing a line goes on to the next.
+
+| Line | Choices |
+|---|---|
+| Screen | Fullscreen, Windowed |
+| Window Size | 960x720 to 2560x1440, those the display has room for; dim while full screen |
+| Frame Rate | Display: as many pictures as it shows. 60 FPS: one for each update of the game. The game runs at the same speed |
+| Filter | Off, Scanlines, CRT (`video/screen_filter.c`) |
+
+All but the first are kept in `display.sav` (`system/display.c`), and are there only with the engine's patch ([BUILD.md](BUILD.md)).
 
 ## The quick save's page
 

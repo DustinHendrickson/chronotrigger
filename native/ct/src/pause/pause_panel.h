@@ -12,10 +12,13 @@
 typedef enum PauseItem {
     ITEM_RESUME = ACTIONS, ITEM_DEFAULTS,
     ITEM_SAVE, ITEM_LOAD,               /* the quick save (system/quick_save.h) */
-    ITEM_WINDOW,                        /* full screen, or a window */
+    ITEM_DISPLAY,                       /* to PAGE_DISPLAY */
     ITEM_LANGUAGE,                      /* English or Japanese */
     ITEM_CINEMATIC,
     ITEM_TITLE, ITEM_QUIT,
+    ITEM_WINDOW,                        /* on PAGE_DISPLAY: full screen, or a window */
+    ITEM_SIZE, ITEM_RATE, ITEM_FILTER,  /* system/display.h */
+    ITEM_BACK,
     ITEM_YES, ITEM_NO,                  /* the answers on the quick save's page */
     ITEMS, ITEM_NONE = ITEMS
 } PauseItem;
@@ -26,7 +29,8 @@ typedef enum PausePage {
     PAGE_FIRST,
     PAGE_SAVE,                          /* asks whether it may be written over */
     PAGE_LOAD,                          /* asks whether it is to be loaded */
-    PAGE_SAVED                          /* it was just made */
+    PAGE_SAVED,                         /* it was just made */
+    PAGE_DISPLAY                        /* how the picture is shown */
 } PausePage;
 
 /* What the line at the foot says in place of what the chosen item is, until something else is done. */
@@ -34,6 +38,7 @@ typedef enum PauseWord {
     SAYS_NOTHING, SAYS_NO_QUICK_SAVE,
     SAYS_OTHER_VERSION,                 /* another build made the quick save, where only that one can go on */
     SAYS_NOT_WRITTEN, SAYS_NOT_LOADED,
+    SAYS_ONLY_WINDOW,                   /* full screen there is no size to choose */
     PAUSE_WORDS
 } PauseWord;
 

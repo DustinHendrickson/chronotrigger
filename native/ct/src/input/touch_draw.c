@@ -12,6 +12,7 @@
 #include "input/touch.h"
 #include "input/touch_art.h"
 #include "system/game.h"
+#include "video/screen_filter.h"
 
 enum { FIRST_OVERLAY = 2 };             /* the picture and the pause screen have those before */
 #define SEEN_THROUGH 0.85f
@@ -174,7 +175,7 @@ static void lay(const Control *control)
 {
     float right = control->left + (float)control->wide, bottom = control->top + (float)control->high;
 
-    if (FIRST_OVERLAY + shown >= NSHVC_OVERLAYS) {
+    if (FIRST_OVERLAY + shown >= FILTER_OVERLAY) {
         return;
     }
     nshvc_overlay_set(FIRST_OVERLAY + shown, control->image,
