@@ -76,6 +76,10 @@ endif()
 nshvc_game(ct SOURCES ${ordered_sources} ${game_assets} SHADERS shaders ICON ${game_icon} TITLE "Chrono Trigger")
 target_include_directories(ct PRIVATE src)
 target_compile_definitions(ct PRIVATE ${state_definitions})
+option(CT_ENGLISH_ONLY "game.dat was made with convert.py --english-only: there is no Japanese to change to" OFF)
+if(CT_ENGLISH_ONLY)
+  target_compile_definitions(ct PRIVATE CT_ENGLISH_ONLY)
+endif()
 target_compile_options(ct PRIVATE -std=gnu11 -Wall -Wextra -fno-common)
 
 # Phones and tablets are held on their side: no upright picture. The engine leaves that to the game (builder/ has packages of

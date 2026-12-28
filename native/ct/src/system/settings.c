@@ -83,7 +83,11 @@ void settings_switch_full_screen(void)
 
 bool settings_japanese(void)
 {
+#ifdef CT_ENGLISH_ONLY
+    return false;
+#else
     return wants_japanese;
+#endif
 }
 
 void settings_switch_language(void)

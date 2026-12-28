@@ -122,6 +122,11 @@ bool panel_offers(PausePage page, PauseItem item)
     if ((unsigned)item < ACTIONS || item == ITEM_DEFAULTS) {
         return controls_can_change();
     }
+#ifdef CT_ENGLISH_ONLY
+    if (item == ITEM_LANGUAGE) {
+        return false;
+    }
+#endif
     if (item == ITEM_CINEMATIC) {
         return movie_quality() != MOVIE_CPU;
     }

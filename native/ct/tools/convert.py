@@ -2,6 +2,7 @@
 """convert.py: makes assets/game.dat, the game's data in both languages, from the player's own two cartridges.
 
     python3 native/ct/tools/convert.py      (from the repository's root)
+    python3 native/ct/tools/convert.py --english-only       (from the American cartridge alone: build with CT_ENGLISH_ONLY)
 
 Each part's tables are described in convert/<part>.py by a function
 build(rom, pack): it reads the cartridge through `rom` (convert/cartridge.py)
@@ -66,12 +67,37 @@ def both_versions():
     return packs
 
 
+KANA_GLYPHS = 768       # src/data/pause_tables.h
+
+
+def english_only():
+    """The American version alone. What the game opens of the Japanese one whichever language is shown has something of
+    the right size in its place, which is never seen: a build with CT_ENGLISH_ONLY has no Japanese to change to."""
+    names = parts()
+    rest = [part for part in names if part != ALONE]
+    made = {}
+    with concurrent.futures.ProcessPoolExecutor(2) as pool:
+        for job in [pool.submit(convert, 'us', of) for of in ([ALONE], rest)]:
+            sections, shared, _ = job.result()
+            made.update(sections)
+            SHARED.update(shared)
+    english, stand_in = Pack(), Pack()
+    english.sections = [section for part in names for section in made[part]]
+    english.names = {section[0] for section in english.sections}
+    element, _ = english.shape('text_glyphs')
+    stand_in.raw('text_glyphs', english.data('text_glyphs').ljust(KANA_GLYPHS * element, b'\0'), element)
+    element, _ = english.shape('pause_letters_latin')
+    stand_in.raw('pause_letters_kana', english.data('pause_letters_latin'), element)
+    return english, stand_in
+
+
 def main(argv):
-    if argv:
+    alone = argv == ['--english-only']
+    if argv and not alone:
         sys.exit(__doc__)
     out = os.path.join(os.path.dirname(HERE), 'assets', 'game.dat')
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    sections = write(out, *both_versions())
+    sections = write(out, *(english_only() if alone else both_versions()))
     print('%s: %d sections, %d bytes' % (out, sections, os.path.getsize(out)))
     if movies.take(os.path.dirname(out)):
         print('with the movies')
