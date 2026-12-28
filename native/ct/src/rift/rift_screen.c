@@ -9,6 +9,7 @@
 #include "pause/pause_art.h"
 #include "rift/rift_file.h"
 #include "rift/rift_parts.h"
+#include "rift/rift_scene.h"
 
 enum { TEXT = 48, MIDDLE = SCREEN_WIDTH / 2 };
 static ArtScreen screen;
@@ -813,44 +814,6 @@ static void draw_wear(void)
     foot(rift.chosen == line ? "Put it on later: Equip, on the map" : "The old piece goes into the bag");
 }
 
-static void draw_event(void)
-{
-    const RiftEvent *event = &rift_events[rift.event];
-    char text[TEXT];
-
-    window(8, 8, 30, 22);
-    title_at(24, 20, event->title);
-    for (unsigned n = 0; n < EVENT_LINES && event->lines[n] != NULL; n++) {
-        text_at(24, 48 + (int)n * 12, event->lines[n], COLOUR_WHITE);
-    }
-    for (unsigned n = 0; n < EVENT_CHOICES; n++) {
-        line_at(40, 104 + (int)n * 20, n, event->choices[n].label);
-    }
-    for (unsigned n = 0; n < EVENT_CHOICES; n++) {
-        const Outcome *good = &event->choices[n].good, *bad = &event->choices[n].bad;
-        const Outcome *paid = good->deed == DOES_MONEY ? good : bad->deed == DOES_MONEY ? bad : NULL;
-
-        if (n == rift.chosen && paid != NULL) {
-            snprintf(text, sizeof text, "%s %u G. You have %u G", paid->amount < 0 && paid == good ? "Costs" : "About",
-                     (unsigned)rift_event_money(paid->amount), (unsigned)game.money);
-            foot(text);
-            return;
-        }
-    }
-    foot("What will you do?");
-}
-
-static void draw_told(void)
-{
-    window(8, 48, 30, 12);
-    title_at(24, 62, rift.event_says != NULL ? rift.event_says : "");
-    for (unsigned n = 0; n < rift.told_lines; n++) {
-        text_at(24, 88 + (int)n * 14, rift.told[n], COLOUR_YELLOW);
-    }
-    line_at(40, 124, 0, "");
-    text_at(40, 124, "Go on", COLOUR_WHITE);
-}
-
 static void draw_side_party(void)
 {
     window(152, 16, 12, 20);
@@ -861,25 +824,6 @@ static void draw_side_party(void)
         snprintf(text, sizeof text, "%u G", (unsigned)game.money);
         text_right(236, 158, text, COLOUR_WHITE);
     }
-}
-
-static void draw_camp(void)
-{
-    static const char *const lines[CAMP_LINES] = { [CAMP_REST] = "Rest", [CAMP_TRAIN] = "Train", [CAMP_STUDY] = "Study",
-                                                      [CAMP_PARTY] = "Equip" };
-    static const char *const says[CAMP_LINES] = {
-        [CAMP_REST] = "Heal 60% of HP and MP", [CAMP_TRAIN] = "Everybody gains a level",
-        [CAMP_STUDY] = "Choose one new skill", [CAMP_PARTY] = "Equipment and items"
-    };
-
-    window(8, 16, 17, 20);
-    title_at(24, 28, "Campfire");
-    icon_at(112, 28, NODE_CAMP, false);
-    for (unsigned line = 0; line < CAMP_LINES; line++) {
-        line_at(40, 64 + (int)line * 20, line, lines[line]);
-    }
-    draw_side_party();
-    foot(says[rift.chosen % CAMP_LINES]);
 }
 
 static void draw_shop(void)
@@ -964,9 +908,9 @@ void rift_draw(void)
     case PAGE_MEMBERS: draw_members(); break;
     case PAGE_FIGHT: draw_fight(); break;
     case PAGE_CARDS: draw_cards(); break;
-    case PAGE_EVENT: draw_event(); break;
-    case PAGE_TOLD: draw_told(); break;
-    case PAGE_CAMP: draw_camp(); break;
+    case PAGE_EVENT: rift_draw_event(&screen); break;
+    case PAGE_TOLD: rift_draw_told(&screen); break;
+    case PAGE_CAMP: rift_draw_camp(&screen); break;
     case PAGE_SHOP: draw_shop(); break;
     case PAGE_WEAR: draw_wear(); break;
     case PAGE_RETURN: draw_return(); break;

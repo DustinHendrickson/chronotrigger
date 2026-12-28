@@ -3,72 +3,162 @@
 
 #include "rift/rift_parts.h"
 
-#define NOTHING { NULL, 0, 0, 0, 0 }
+#define NOTHING { NULL, DOES_NONE, 0, DOES_NONE, 0 }
 const RiftEvent rift_events[] = {
-    { "The old fountain", { "Clear water rises from a", "crack in time. It hums." }, {
-        { "Drink: heal 40%", 100, { "Cool and sweet.", DOES_HEAL, 40, 0, 0 }, NOTHING },
-        { "Dive in: 60% great gift", 60, { "Something waits below!", DOES_CARDS, CARDS_FINE, 0, 0 },
-          { "Cold hands pull you down.", DOES_HURT, 25, 0, 0 } },
-        { "Leave it", 100, { "You walk on.", 0, 0, 0, 0 }, NOTHING } } },
-    { "Melchior's cart", { "An old smith mends a wheel", "and asks you for a hand." }, {
-        { "Help: 15% HP for a level", 100, { "Hard work makes you strong.", DOES_HURT, 15, DOES_LEVEL, 1 }, NOTHING },
-        { "Buy a tale: learn a skill", 100, { "He knows every old trick.", DOES_MONEY, -10, DOES_CARDS, CARDS_SKILLS }, NOTHING },
-        { "Walk past", 100, { "He grumbles and hammers on.", 0, 0, 0, 0 }, NOTHING } } },
-    { "The Nu", { "A Nu sleeps on the path.", "Something shines below it." }, {
-        { "Scratch it: 50% crystals", 50, { "It giggles and rolls over.", DOES_CRYSTALS, 5, 0, 0 },
-          { "Nu! It slaps everybody.", DOES_HURT, 30, 0, 0 } },
-        { "Wait: heal 20%", 100, { "You nap beside it.", DOES_HEAL, 20, 0, 0 }, NOTHING },
-        { "Go around", 100, { "It snores.", 0, 0, 0, 0 }, NOTHING } } },
-    { "Norstein's bet", { "Double or nothing, says a", "man with a silver point." }, {
-        { "Bet: 50% win", 50, { "Heads! He pays up.", DOES_MONEY, 12, 0, 0 },
-          { "Tails. He laughs.", DOES_MONEY, -12, 0, 0 } },
-        { "Tip the table: fight", 100, { "His friends stand up.", DOES_FIGHT, 0, 0, 0 }, NOTHING },
-        { "Not today", 100, { "Come back richer, he says.", 0, 0, 0, 0 }, NOTHING } } },
-    { "A torn gate", { "Blue light flickers. Beyond", "it stands another you." }, {
-        { "Trade life for power", 100, { "It takes 12% max HP.", DOES_LIFE, -12, DOES_CARDS, CARDS_FINE }, NOTHING },
-        { "Trade power for life", 100, { "You feel larger, not wiser.", DOES_LIFE, 12, DOES_FIGURE, -2 }, NOTHING },
-        { "Look away", 100, { "The gate closes.", 0, 0, 0, 0 }, NOTHING } } },
-    { "The lost child", { "A child cries for a cat.", "Growls come from the wood." }, {
-        { "Search: fight an elite", 100, { "It was no cat.", DOES_FIGHT, 0, 0, 0 }, NOTHING },
-        { "Pay for a new cat", 100, { "A smile, and a lucky charm.", DOES_MONEY, -6, DOES_FIGURE, 2 }, NOTHING },
-        { "Hurry on", 100, { "The crying fades.", 0, 0, 0, 0 }, NOTHING } } },
-    { "Ozzie's toll", { "A green guard blocks a", "bridge. Pay the great me!" }, {
-        { "Pay the toll: heal 25%", 100, { "He even has tea.", DOES_MONEY, -8, DOES_HEAL, 25 }, NOTHING },
-        { "Push him: 65% find money", 65, { "He drops his purse.", DOES_MONEY, 14, 0, 0 },
-          { "A trap door opens!", DOES_HURT, 25, 0, 0 } },
-        { "Swim across: lose 10% HP", 100, { "Wet, but across.", DOES_HURT, 10, 0, 0 }, NOTHING } } },
-    { "The black altar", { "Cold flames ask for blood", "and offer a power." }, {
-        { "Give 35% HP: a power", 100, { "The flames go out.", DOES_HURT, 35, DOES_POWER, 1 }, NOTHING },
-        { "Break it: crystals, hurts", 100, { "Splinters fly.", DOES_CRYSTALS, 5, DOES_HURT, 15 }, NOTHING },
-        { "Back away", 100, { "The flames watch you go.", 0, 0, 0, 0 }, NOTHING } } },
-    { "Gato's song", { "A singing robot wants to", "spar. Beat me up, it sings." }, {
-        { "Spar: a level for 20% HP", 100, { "Win or lose, you learn.", DOES_HURT, 20, DOES_LEVEL, 1 }, NOTHING },
-        { "Sing along: 70% money", 70, { "Silver points for all!", DOES_MONEY, 10, 0, 0 },
-          { "Out of tune. How sad.", DOES_NONE, 0, 0, 0 } },
-        { "Cover your ears", 100, { "La la la...", 0, 0, 0, 0 }, NOTHING } } },
-    { "The time egg", { "An egg ticks in the sand.", "It is warm." }, {
-        { "Keep it warm: 50% a power", 50, { "It hatches into light.", DOES_POWER, 1, 0, 0 },
-          { "It hatches and bites.", DOES_HURT, 20, 0, 0 } },
-        { "Sell it", 100, { "A trader takes it gladly.", DOES_MONEY, 9, 0, 0 }, NOTHING },
-        { "Bury it again", 100, { "The ticking stops.", 0, 0, 0, 0 }, NOTHING } } },
-    { "Mystic camp", { "Imps play cards around a", "fire and wave at you." }, {
-        { "Join them: 60% money", 60, { "You clean them out.", DOES_MONEY, 12, 0, 0 },
-          { "They clean you out.", DOES_MONEY, -8, 0, 0 } },
-        { "Share the fire: heal 25%", 100, { "Good stew, for imps.", DOES_HEAL, 25, 0, 0 }, NOTHING },
-        { "Attack: fight an elite", 100, { "Their chief wakes up.", DOES_FIGHT, 0, 0, 0 }, NOTHING } } },
-    { "Zeal's library", { "Books float by. One opens", "all by itself." }, {
-        { "Read it: learn a skill", 75, { "The words stay with you.", DOES_CARDS, CARDS_SKILLS, 0, 0 },
-          { "The words burn!", DOES_HURT, 20, 0, 0 } },
-        { "Study: a level for 15% HP", 100, { "Your eyes hurt.", DOES_LEVEL, 1, DOES_HURT, 15 }, NOTHING },
-        { "Close the book", 100, { "It sighs.", 0, 0, 0, 0 }, NOTHING } } },
-    { "The wishing bell", { "Leene's bell stands here,", "out of its time." }, {
-        { "Ring it: max HP up 8%", 100, { "Its sound goes through you.", DOES_LIFE, 8, 0, 0 }, NOTHING },
-        { "Chip it: 6 crystals", 100, { "It was full of crystal.", DOES_CRYSTALS, 6, 0, 0 }, NOTHING },
-        { "Listen: heal 35%", 100, { "Peace, for a while.", DOES_HEAL, 35, 0, 0 }, NOTHING } } },
-    { "A locked chest", { "It has a black seal, and", "it hums as you come near." }, {
-        { "Force it, for 25% HP", 100, { "The seal burns, then gives.", DOES_HURT, 25, DOES_CARDS, CARDS_FINE }, NOTHING },
-        { "Pay a locksmith", 100, { "Click. He asks nothing.", DOES_MONEY, -14, DOES_CARDS, CARDS_FINE }, NOTHING },
-        { "Leave it", 100, { "Some seals are for good.", 0, 0, 0, 0 }, NOTHING } } }
+    { "The Old Fountain",
+      "Clear water wells up from a crack in time, humming softly.", {
+        { "Drink the water", 100,
+          { "The water is cool and sweet. Everyone feels better.", DOES_HEAL, 40, DOES_NONE, 0 },
+          NOTHING },
+        { "Dive to the bottom", 60,
+          { "Something bright is waiting for you down there!", DOES_CARDS, CARDS_FINE, DOES_NONE, 0 },
+          { "Cold hands grab at you from the dark!", DOES_HURT, 25, DOES_NONE, 0 } },
+        { "Leave it alone", 100,
+          { "You decide not to risk it.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "Melchior's Cart",
+      "Melchior the swordsmith is stuck in the mud. Can you help him out?", {
+        { "Push the cart", 100,
+          { "It takes all your strength, and you come out stronger.", DOES_HURT, 15, DOES_LEVEL, 1 },
+          NOTHING },
+        { "Buy a fighting lesson", 100,
+          { "The old man knows every trick there is.", DOES_MONEY, -10, DOES_CARDS, CARDS_SKILLS },
+          NOTHING },
+        { "Wish him luck", 100,
+          { "He grumbles and goes back to work.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "The Sleeping Nu",
+      "A Nu is fast asleep in the road. Something glitters underneath it.", {
+        { "Scratch its back", 50,
+          { "It giggles and rolls over. Crystals!", DOES_CRYSTALS, 5, DOES_NONE, 0 },
+          { "Nu! It wakes up and slaps everyone.", DOES_HURT, 30, DOES_NONE, 0 } },
+        { "Take a nap beside it", 100,
+          { "Its snoring is strangely soothing.", DOES_HEAL, 20, DOES_NONE, 0 },
+          NOTHING },
+        { "Tiptoe around it", 100,
+          { "It mumbles something and sleeps on.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "Norstein Bekkler",
+      "A mask floats out of the dark. Care for a little wager?", {
+        { "Take the bet", 50,
+          { "You win! The mask pays up with a scowl.", DOES_MONEY, 12, DOES_NONE, 0 },
+          { "You lose! The mask howls with laughter.", DOES_MONEY, -12, DOES_NONE, 0 } },
+        { "Call him a cheat", 100,
+          { "You will regret that! His guards step out of the dark.", DOES_FIGHT, 0, DOES_NONE, 0 },
+          NOTHING },
+        { "Walk away", 100,
+          { "Come back when you feel lucky, he calls.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "The Torn Gate",
+      "A time gate flickers before you. On the other side stands another you.", {
+        { "Offer some of your life", 100,
+          { "The other you nods, and hands you something.", DOES_LIFE, -12, DOES_CARDS, CARDS_FINE },
+          NOTHING },
+        { "Offer some of your skill", 100,
+          { "You feel tougher, but a little less sure of yourself.", DOES_LIFE, 12, DOES_FIGURE, -2 },
+          NOTHING },
+        { "Step back", 100,
+          { "The gate folds shut without a sound.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "The Lost Cat",
+      "A child is crying for a lost cat. Something growls in the bushes.", {
+        { "Search the bushes", 100,
+          { "That was definitely not a cat!", DOES_FIGHT, 0, DOES_NONE, 0 },
+          NOTHING },
+        { "Buy the child a new cat", 100,
+          { "The child beams, and gives you a lucky charm.", DOES_MONEY, -6, DOES_FIGURE, 2 },
+          NOTHING },
+        { "Keep walking", 100,
+          { "The crying fades behind you.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "Ozzie's Toll",
+      "The Great Ozzie blocks the bridge. Nobody crosses for free!", {
+        { "Pay the toll", 100,
+          { "Ozzie is so pleased that he serves you tea.", DOES_MONEY, -8, DOES_HEAL, 25 },
+          NOTHING },
+        { "Shove him aside", 65,
+          { "He runs off and drops his purse!", DOES_MONEY, 14, DOES_NONE, 0 },
+          { "He pulls a lever, and the floor drops away!", DOES_HURT, 25, DOES_NONE, 0 } },
+        { "Swim across instead", 100,
+          { "The water is freezing, but you make it.", DOES_HURT, 10, DOES_NONE, 0 },
+          NOTHING } } },
+    { "The Black Altar",
+      "Cold flames, and a dark statue. It wants blood, and offers power.", {
+        { "Offer your blood", 100,
+          { "The flames go out. Something new stirs in you.", DOES_HURT, 35, DOES_POWER, 1 },
+          NOTHING },
+        { "Smash the statue", 100,
+          { "It bursts into sharp, glittering splinters.", DOES_CRYSTALS, 5, DOES_HURT, 15 },
+          NOTHING },
+        { "Back away slowly", 100,
+          { "The flames seem to watch you leave.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "Gato Wants to Play",
+      "A big robot rolls up, singing. He would love a sparring match!", {
+        { "Spar with Gato", 100,
+          { "He hits hard, but you learn a lot.", DOES_HURT, 20, DOES_LEVEL, 1 },
+          NOTHING },
+        { "Sing along", 70,
+          { "What a duet! He showers you with coins.", DOES_MONEY, 10, DOES_NONE, 0 },
+          { "You are badly out of tune. Gato looks hurt.", DOES_NONE, 0, DOES_NONE, 0 } },
+        { "Cover your ears", 100,
+          { "He sings even louder as you leave.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "The Ticking Egg",
+      "A warm egg lies in the sand. It is ticking like a clock.", {
+        { "Keep it warm", 50,
+          { "It hatches into a burst of pure light!", DOES_POWER, 1, DOES_NONE, 0 },
+          { "It hatches, and whatever it is, it bites!", DOES_HURT, 20, DOES_NONE, 0 } },
+        { "Sell it to a trader", 100,
+          { "The trader does not ask any questions.", DOES_MONEY, 9, DOES_NONE, 0 },
+          NOTHING },
+        { "Bury it again", 100,
+          { "The ticking slowly fades away.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "Imps at the Fire",
+      "Some imps are playing cards by a fire. They wave you over.", {
+        { "Join the card game", 60,
+          { "You win every single hand!", DOES_MONEY, 12, DOES_NONE, 0 },
+          { "They were cheating the whole time!", DOES_MONEY, -8, DOES_NONE, 0 } },
+        { "Share their stew", 100,
+          { "It is surprisingly good, for imp cooking.", DOES_HEAL, 25, DOES_NONE, 0 },
+          NOTHING },
+        { "Attack the camp", 100,
+          { "Their chief was only pretending to sleep!", DOES_FIGHT, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "The Library of Zeal",
+      "Books drift through the air. One of them opens right in front of you.", {
+        { "Read the glowing page", 75,
+          { "The words burn themselves into your memory.", DOES_CARDS, CARDS_SKILLS, DOES_NONE, 0 },
+          { "The page bursts into flames!", DOES_HURT, 20, DOES_NONE, 0 } },
+        { "Study all night", 100,
+          { "You are exhausted, but much wiser.", DOES_LEVEL, 1, DOES_HURT, 15 },
+          NOTHING },
+        { "Close the book", 100,
+          { "It sighs and floats away.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } },
+    { "Leene's Bell",
+      "A great bell hangs here, far from its own time. The air is calm.", {
+        { "Ring the bell", 100,
+          { "The sound goes right through you, and stays.", DOES_LIFE, 8, DOES_NONE, 0 },
+          NOTHING },
+        { "Chip off a piece", 100,
+          { "The metal is full of time crystals!", DOES_CRYSTALS, 6, DOES_NONE, 0 },
+          NOTHING },
+        { "Sit and listen", 100,
+          { "For a moment, everything is at peace.", DOES_HEAL, 35, DOES_NONE, 0 },
+          NOTHING } } },
+    { "The Sealed Chest",
+      "A chest with a black seal. It hums louder as you come closer.", {
+        { "Force it open", 100,
+          { "The seal burns your hands, then gives way.", DOES_HURT, 25, DOES_CARDS, CARDS_FINE },
+          NOTHING },
+        { "Pay a locksmith", 100,
+          { "One click, and it is open.", DOES_MONEY, -14, DOES_CARDS, CARDS_FINE },
+          NOTHING },
+        { "Leave it sealed", 100,
+          { "Some things are sealed for a reason.", DOES_NONE, 0, DOES_NONE, 0 },
+          NOTHING } } }
 };
 
 unsigned rift_event_drawn(void)
@@ -110,9 +200,11 @@ static void change_life(int percent)
     }
 }
 
-static void add_told(const char *format, unsigned amount, const char *name)
+static void add_told(Deed deed, bool good, const char *format, unsigned amount, const char *name)
 {
     if (rift.told_lines < COUNT(rift.told)) {
+        rift.told_deed[rift.told_lines] = (u8)deed;
+        rift.told_good[rift.told_lines] = good;
         snprintf(rift.told[rift.told_lines++], sizeof rift.told[0], format, amount, name);
     }
 }
@@ -125,11 +217,11 @@ static void do_deed(Deed deed, int amount)
     switch (deed) {
     case DOES_HEAL:
         rift_heal(size);
-        add_told("Everybody heals %u%%.%s", size, "");
+        add_told(deed, true, "Everyone recovers %u%% HP%s", size, "");
         break;
     case DOES_HURT:
         hurt(size);
-        add_told("Everybody loses %u%% HP.%s", size, "");
+        add_told(deed, false, "Everyone loses %u%% HP%s", size, "");
         break;
     case DOES_MONEY:
         if (amount < 0) {
@@ -138,19 +230,19 @@ static void do_deed(Deed deed, int amount)
         } else {
             game.money = game.money + money < MOST_MONEY ? game.money + money : MOST_MONEY;
         }
-        add_told(amount < 0 ? "You pay %u G.%s" : "You get %u G.%s", (unsigned)money, "");
+        add_told(deed, amount > 0, amount < 0 ? "You pay %u G%s" : "You gain %u G%s", (unsigned)money, "");
         break;
     case DOES_CRYSTALS:
         rift.run.crystals += (u16)size;
-        add_told("You find %u crystals.%s", size, "");
+        add_told(deed, true, "You find %u Time Crystals%s", size, "");
         break;
     case DOES_LEVEL:
         rift_level_up();
-        add_told("Everybody gains %u level.%s", 1, "");
+        add_told(deed, true, "Everyone gains %u level%s", 1, "");
         break;
     case DOES_LIFE:
         change_life(amount);
-        add_told(amount < 0 ? "Max HP falls by %u%%.%s" : "Max HP rises by %u%%.%s", size, "");
+        add_told(deed, amount > 0, amount < 0 ? "Max HP goes down by %u%%%s" : "Max HP goes up by %u%%%s", size, "");
         break;
     case DOES_FIGURE: {
         RiftFigure figure = (RiftFigure)rift_draw_below(FIGURE_WARD + 1);
@@ -158,7 +250,7 @@ static void do_deed(Deed deed, int amount)
         for (unsigned place = 0; place < rift_members(); place++) {
             rift_raise(member_of(place), figure, amount);
         }
-        add_told(amount < 0 ? "All lose %u %s." : "All gain %u %s.", size, figure_names[figure]);
+        add_told(deed, amount > 0, amount < 0 ? "Everyone loses %u %s" : "Everyone gains %u %s", size, figure_names[figure]);
         break;
     }
     case DOES_POWER: {
@@ -168,7 +260,7 @@ static void do_deed(Deed deed, int amount)
             power = (Power)((power + 1) % POWERS);
         }
         rift.run.powers |= 1u << power;
-        add_told("New power%.0u: %s.", 0, power_texts[power].name);
+        add_told(deed, true, "New power%.0u: %s", 0, power_texts[power].name);
         break;
     }
     case DOES_CARDS:

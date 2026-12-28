@@ -14,6 +14,8 @@ original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that o
 - Below the map, behind the nodes: Equip (the game's own menu: equipment, items, techniques; yellow when the bag holds
   something better), Skills (figures, gear, skills and powers) and More (save and quit, end the run). The menu button
   opens the same menu. Camps and shops lead to it too, and gear that is chosen can be put on at once.
+- What happens on the way, and a camp, is shown on a small stage (`rift/rift_scene.c`) with the game's own figures. Texts and
+  effects are in `rift/rift_events.c`, the look of each stage in `scenes[]`, in the same order.
 - The run is saved whenever the map comes up. A node that was left in the middle is done again, with the same chances.
 - Beaten, or behind the third boss, the run ends and is paid in Time Crystals.
 

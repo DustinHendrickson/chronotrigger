@@ -50,7 +50,7 @@ extern const char *const rift_names[CHARACTERS];
 
 /* ---- what happens on the way (rift_events.c) ---- */
 
-enum { EVENT_LINES = 4, EVENT_CHOICES = 3 };
+enum { EVENT_CHOICES = 3 };
 typedef enum Deed {
     DOES_NONE, DOES_HEAL, DOES_HURT,    /* in hundredths of the most, everybody */
     DOES_MONEY,                         /* more the farther it is; below 0 it is taken */
@@ -59,7 +59,7 @@ typedef enum Deed {
 } Deed;
 typedef struct Outcome { const char *says; u8 deed; s8 amount; u8 deed_2; s8 amount_2; } Outcome;
 typedef struct EventChoice { const char *label; u8 odds; Outcome good, bad; } EventChoice;     /* in 100 */
-typedef struct RiftEvent { const char *title, *lines[EVENT_LINES]; EventChoice choices[EVENT_CHOICES]; } RiftEvent;
+typedef struct RiftEvent { const char *title, *says; EventChoice choices[EVENT_CHOICES]; } RiftEvent;
 extern const RiftEvent rift_events[];
 unsigned rift_event_drawn(void);
 u32 rift_event_money(int amount);
@@ -128,6 +128,8 @@ typedef struct Rift {
     u8 event, follows;
     const char *event_says;
     char told[2][32];                   /* and what that did */
+    u8 told_deed[2];                    /* Deed */
+    bool told_good[2];
     u8 told_lines;
     u8 member;                          /* whose page is seen */
     u8 ahead;                           /* how many steps farther than usual the map is seen */

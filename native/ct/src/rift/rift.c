@@ -1,4 +1,5 @@
 /* rift.c: the rift's course: the lobby, the way from node to node, what each does, and the end (rift.h). */
+#include <stdio.h>
 #include <string.h>
 
 #include "battle/battle_party.h"
@@ -781,11 +782,13 @@ static void choose_in_camp(void)
     switch ((CampChoice)rift.chosen) {
     case CAMP_REST:
         rift_heal(A_REST);
-        rift.event_says = "You sleep under the stars.";
+        rift.event_says = "You sleep under the stars, and wake up rested.";
+        rift.told_deed[0] = DOES_HEAL;
         break;
     case CAMP_TRAIN:
         rift_level_up();
-        rift.event_says = "Everybody gains a level.";
+        rift.event_says = "You practise until the fire burns low.";
+        rift.told_deed[0] = DOES_LEVEL;
         break;
     case CAMP_PARTY:
         open_menu();
@@ -795,6 +798,10 @@ static void choose_in_camp(void)
         rift_deal(CARDS_SKILLS);
         return;
     }
+    rift.told_good[0] = true;
+    snprintf(rift.told[0], sizeof rift.told[0],
+             rift.chosen == CAMP_REST ? "Everyone recovers %u%% HP and MP" : "Everyone gains a level", (unsigned)A_REST);
+    rift.told_lines = 1;
     show(PAGE_TOLD);
 }
 
