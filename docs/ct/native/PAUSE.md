@@ -37,10 +37,13 @@ picture. Nothing is blurred and the picture is not darkened.
 
 | Window | What is in it |
 |---|---|
-| Left | Resume, Default Controls, Quick Save, Quick Load, Fullscreen or Windowed, English or Japanese, Quit to Title, Quit Game |
+| Left | Resume, Default Controls, Quick Save, Quick Load, Fullscreen or Windowed, English or Japanese, Cinematics, Quit to Title, Quit Game |
 | Right | the twelve actions of `input/controls.h`, each with its key, or with its button on the controller that was used last |
 | Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, the screen, the language |
 
+- **Cinematics** cycles Cinematic Quality through Original, Medium and High on macOS and iOS with the movies
+  installed. The foot shows the current choice. The [first-launch test](MOVIES.md#drawn-larger) sets the
+  default. A change applies when playback resumes and is saved for later launches.
 - **A key or a button** is chosen anew by choosing the action and pressing it. What had it before gets the other's.
   Escape, or a click, leaves it as it was. The game has one player, so there is one set.
 - **The two that quit** ask "Really?" and are done when they are chosen a second time. Whatever else is done in

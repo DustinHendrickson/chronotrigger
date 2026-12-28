@@ -1,0 +1,82 @@
+/* Link with movie_quality.c and -DCT_MOVIE_METAL. Simulate slow and missing devices without a GPU. */
+#include <assert.h>
+#include "movie/movie.h"
+#include "nshvc/nshvc.h"
+
+static int saved = -1, selected, limit, frames;
+static bool available = true, present = true;
+static double now;
+
+int nshvc_save_read(const char *name, void *data, u32 size)
+{
+    if (saved < 0) return -1;
+    *(u8 *)data = saved;
+    return 1;
+}
+
+int nshvc_save_write(const char *name, const void *data, u32 size)
+{
+    saved = *(const u8 *)data;
+    return 1;
+}
+
+bool movie_is_there(Movie movie) { return present; }
+void movie_stream_to(Movie movie, u32 at) {}
+void movie_stream_close(void) {}
+const u8 *movie_stream_frame(u32 n, u32 *size)
+{
+    static u8 sample[8];
+    *size = sizeof sample;
+    return sample;
+}
+u32 movie_frame_coarse(const u8 *data, u32 size) { return 0; }
+void movie_frame_unpack(const u8 *data, u32 size, u32 *pixels) {}
+void movie_smooth(const u32 *pixels, u32 coarse, MovieParts *parts) {}
+double nshvc_seconds(void) { return now; }
+
+bool movie_net_select(unsigned width)
+{
+    selected = width;
+    return !width || available;
+}
+void movie_net_begin(const MovieParts *parts, Movie movie, u32 n)
+{
+    frames++;
+    now += n == 60 || (n == 64 && selected > limit) ? 0.060 : 0.020;
+}
+const u32 *movie_net_end(void)
+{
+    static u32 pixel;
+    return &pixel;
+}
+
+int main(void)
+{
+    present = false;
+    movie_quality_start();
+    assert(saved == -1 && movie_quality() == MOVIE_CPU);
+    present = true;
+    int tiers[] = { MOVIE_HIGH, MOVIE_MEDIUM, MOVIE_ORIGINAL };
+    for (unsigned i = 0; i < 3; i++) {
+        saved = -1;
+        limit = tiers[i];
+        movie_quality_start();
+        assert(movie_quality() == limit && saved == limit && selected == limit);
+    }
+    frames = 0;
+    limit = MOVIE_HIGH;
+    movie_quality_start();
+    assert(!frames && movie_quality() == MOVIE_ORIGINAL);
+    movie_quality_cycle();
+    assert(saved == MOVIE_MEDIUM);
+    movie_quality_cycle();
+    assert(saved == MOVIE_HIGH);
+    available = false;
+    movie_quality_start();
+    assert(movie_quality() == MOVIE_ORIGINAL && saved == MOVIE_HIGH);
+    available = true;
+    movie_quality_start();
+    assert(!frames && movie_quality() == MOVIE_HIGH);
+    movie_quality_cycle();
+    assert(saved == MOVIE_ORIGINAL);
+}

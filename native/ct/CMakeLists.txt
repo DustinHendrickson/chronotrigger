@@ -96,3 +96,15 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
   add_to_package(${plist} "</dict>\n</plist>"
     "\t<key>UIRequiresFullScreen</key><true/>\n\t<key>UISupportedInterfaceOrientations</key>${sides}\n\t<key>UISupportedInterfaceOrientations~ipad</key>${sides}\n")
 endif()
+
+# Keep the trained weights in the executable, including in data-free builder packages.
+if(APPLE AND NSHVC_HOST MATCHES "^(macos|ios)$")
+  enable_language(OBJC)
+  target_sources(ct PRIVATE src/movie/movie_gpu.m)
+  target_compile_definitions(ct PRIVATE CT_MOVIE_METAL)
+  set_source_files_properties(src/movie/movie_gpu.m PROPERTIES
+    COMPILE_OPTIONS "-fobjc-arc"
+    COMPILE_DEFINITIONS "MODEL_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/models/\""
+    OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/models/c96.bin;${CMAKE_CURRENT_SOURCE_DIR}/models/c160.bin")
+  target_link_libraries(ct PRIVATE "-framework MetalPerformanceShadersGraph")
+endif()

@@ -74,7 +74,7 @@ static bool frame_begin(Frame *frame, u32 number, bool with_net)
 }
 
 /* Puts the frame into the image of its size. The result is how long that had to wait for the net, in ms. */
-static double frame_send(const Frame *frame, nshvc_image small, nshvc_image large)
+static double frame_send(Frame *frame, nshvc_image small, nshvc_image large)
 {
     static u32 texels[MOVIE_WIDTH * PICTURE_HEIGHT];
     double before = nshvc_seconds(), waited;
@@ -87,6 +87,12 @@ static double frame_send(const Frame *frame, nshvc_image small, nshvc_image larg
     }
     made = movie_net_end();
     waited = (nshvc_seconds() - before) * 1000.0;
+    if (!made) {
+        frame->is_large = false;
+        movie_join(&frame->parts, texels);
+        nshvc_image_write(small, texels);
+        return waited;
+    }
     nshvc_image_write(large, made);
     return waited;
 }
@@ -151,10 +157,19 @@ static nshvc_image image_now(bool with_net, bool *is_large)
     static u8 sent_movie;               /* what the image has */
     static u32 sent_number;
     static bool sent_large;
+    static int previous = MOVIE_CPU;
     u32 number = movie_frame_due();
-
-    with_net = with_net && nshvc_cores() > 1;
-    pace_judge();
+    int quality = movie_quality();
+    if (previous != quality) {
+        movie_net_end();
+        next.number = sent_number = 0;
+        next.is_large = sent_large = false;
+        previous = quality;
+    }
+    if (quality == MOVIE_CPU) {
+        with_net = with_net && nshvc_cores() > 1;
+        pace_judge();
+    }
     if (small.id == 0) {
         small = nshvc_image_create(MOVIE_WIDTH, PICTURE_HEIGHT, NSHVC_IMAGE_RGBA);
         large = nshvc_image_create(MOVIE_NET_WIDTH, MOVIE_NET_HEIGHT, NSHVC_IMAGE_RGBA);
@@ -168,7 +183,16 @@ static nshvc_image image_now(bool with_net, bool *is_large)
         sent_number = 0;
         sent_large = false;
     }
-    if (number != sent_number) {
+    if (quality == MOVIE_ORIGINAL && number != sent_number) {
+        static u32 pixels[MOVIE_WIDTH * MOVIE_HEIGHT];
+        u32 size;
+        const u8 *data = movie_stream_frame(number, &size);
+        if (data) {
+            movie_frame_unpack(data, size, pixels);
+            nshvc_image_write(small, pixels + PICTURE_TOP * MOVIE_WIDTH);
+            sent_number = number;
+        }
+    } else if (number != sent_number) {
         bool is_ready = next.number == number && next.movie == movie_shown.movie;
 
         if (is_ready || frame_begin(&next, number, with_net && !pace.rests)) {
@@ -178,7 +202,7 @@ static nshvc_image image_now(bool with_net, bool *is_large)
             sent_large = next.is_large;
             if (pace.rests && with_net) {
                 pace_try(&next);
-            } else if (is_ready && next.is_large) {
+            } else if (quality == MOVIE_CPU && is_ready && next.is_large) {
                 pace_waited(waited);
             }
         }
@@ -262,14 +286,21 @@ void movie_draw(void)
         shown.inputs[SHARPER] = sharper;
         shown.inputs[GRAIN] = grain;
     }
-    image = image_now(wide > TWICE_WIDTH, &is_large);
-    if (wide > TWICE_WIDTH) {
+    bool enhance = movie_quality() > 0 || (movie_quality() == MOVIE_CPU && wide > TWICE_WIDTH);
+    image = image_now(enhance, &is_large);
+    if (enhance && movie_quality() > 0) {
+        /* The GPU model already restores detail. Use the picture directly so
+           held frames stay identical, without the animated grain pass. */
+        shown.inputs[SHARPER] = 0.32f;
+        shown.inputs[GRAIN] = 0.0f;
+    } else if (enhance) {
         image = sheet_of(image, is_large ? NULL : &along_edges);
         shown.inputs[GRAIN_STEP] = (float)wide > grain_across ? grain_across / (float)wide : 1.0f;
         grain_places(&shown.inputs[GRAIN_PLACES]);
     }
     nshvc_screen_set(&screen);
     nshvc_draw_list_clear(list, (u32)width, (u32)height);
-    nshvc_draw_image(list, image, &place, wide > TWICE_WIDTH ? &shown : wide > MOVIE_WIDTH ? &along_edges : NULL);
+    bool edges = movie_quality() == MOVIE_CPU && wide > MOVIE_WIDTH;
+    nshvc_draw_image(list, image, &place, enhance ? &shown : edges ? &along_edges : NULL);
     nshvc_picture_lists(&list, 1, (u32)movie_shown.faded * 255 / FADE_UPDATES << 24);      /* black over it */
 }

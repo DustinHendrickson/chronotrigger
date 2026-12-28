@@ -192,6 +192,9 @@ static void choose(PauseItem item)
     case ITEM_LANGUAGE:
         settings_switch_language();
         break;
+    case ITEM_CINEMATIC:
+        movie_quality_cycle();
+        break;
     case ITEM_TITLE:
         if (chosen_twice(item)) {
             close_screen();

@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "movie/movie.h"
 #include "pause/pause_art.h"
 #include "pause/pause_panel.h"
 #include "pause/pause_saved.h"
@@ -55,6 +56,7 @@ static const ItemWords item_words[ITEMS] = {
     },
     [ITEM_WINDOW] = { { { "Fullscreen", "ぜんがめん" }, { "Windowed", "ウィンドウ" } }, { "Screen", "がめん" } },
     [ITEM_LANGUAGE] = { { { "English", "English" }, { "にほんご", "にほんご" } }, { "Language", "ことば" } },
+    [ITEM_CINEMATIC] = { { { "Cinematics", "ムービー" } }, { "Cinematic Quality", "ムービーのがしつ" } },
     [ITEM_TITLE] = {
         { { "Quit to", "タイトルに" }, { "Title", "もどる" } },
         { "Unsaved progress is lost", "セーブしていないぶんはきえます" }
@@ -120,6 +122,9 @@ bool panel_offers(PausePage page, PauseItem item)
     if ((unsigned)item < ACTIONS || item == ITEM_DEFAULTS) {
         return controls_can_change();
     }
+    if (item == ITEM_CINEMATIC) {
+        return movie_quality() != MOVIE_CPU;
+    }
     if (item == ITEM_WINDOW || item == ITEM_QUIT) {
         return settings_has_window();
     }
@@ -157,14 +162,15 @@ static Place short_place(PauseItem item)
 
 static Place list_place(PauseItem item)
 {
+    int gap = panel_offers(PAGE_FIRST, ITEM_CINEMATIC) ? 3 : LIST_APART;
     Place place = { LIST_X, FIRST_Y, NAME_WIDE, (int)label_lines(item), 2, 0 };
 
     for (unsigned before = ITEM_RESUME; before < item; before++) {
         if (panel_offers(PAGE_FIRST, (PauseItem)before)) {
-            place.y += ((int)label_lines((PauseItem)before) - 1) * LINE_DOWN + LETTER_DOTS + LIST_APART;
+            place.y += ((int)label_lines((PauseItem)before) - 1) * LINE_DOWN + LETTER_DOTS + gap;
         }
     }
-    place.high = (place.lines - 1) * LINE_DOWN + LETTER_DOTS + LIST_APART;
+    place.high = (place.lines - 1) * LINE_DOWN + LETTER_DOTS + gap;
     return place;
 }
 
@@ -413,6 +419,9 @@ static void draw_foot(ArtScreen *screen, const PauseShows *shows)
         says = in_words(&text_once_more);
     } else if ((unsigned)shows->chosen < ACTIONS) {
         key_name((Action)shows->chosen, key);
+    } else if (shows->chosen == ITEM_CINEMATIC) {
+        stands = movie_quality() == MOVIE_HIGH ? VER("High", "こうがしつ") :
+                 movie_quality() == MOVIE_MEDIUM ? VER("Medium", "ふつう") : VER("Original", "オリジナル");
     } else if (is_choice(shows->chosen)) {
         stands = in_words(&item_words[shows->chosen].label[in_force(shows->chosen)]);
     }

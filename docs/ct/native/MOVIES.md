@@ -37,16 +37,102 @@ beforehand.
 
 ## Drawn larger
 
-The pictures are 320 by 178 dots and are shown at six times that size and more. How they are made larger was worked out for
-the Final Fantasy VI port's movies, and is the same here:
+The picture is 320 by 178 dots. On macOS and iOS, **Pause → Cinematics** changes Cinematic Quality.
+High uses a 160-channel Metal model and Medium uses 96 channels. Original shows the decoded picture
+without smoothing, neural enlargement, sharpening or grain. Changes take effect when playback resumes.
 
-1. **A small neural net draws each frame anew at four times its size** (`movie_net.c`): seven layers with 15,672 numbers,
-   which are in the program (`movie_net_weights.h`). It is plain C on the processor, with no library, no connection and
-   nothing asked of the GPU. Two of the engine's other threads make a frame while the one before it shows.
+**First launch with the movies installed.** The game tries High first, then Medium. It warms up on frame 60
+of the opening and times frames 61 through 64, including unpacking, smoothing, inference and colour conversion.
+Each must take at most 50 ms, leaving a quarter of the 15 fps interval for other work. If neither passes,
+the game selects Original. It saves the choice in `cinematic.sav` beside the settings. Removing just that
+file repeats the test. A manual choice overrides the test and persists across launches.
+
+**Training.** In the existing `build/ct/movie-net` MLX workspace, run
+`python3 ../../../native/ct/tools/movie_library.py`. It uses the native `look` decoder, scene list
+`parts.json`, `net7.py`, `teach.py`, teacher weights and `shared.safetensors`. It samples up to three
+frames per scene across all twelve files and holds one frame per file out of this training run.
+The best of two epochs at 96 channels seeds the 160-channel model. Then run
+`python3 ../../../native/ct/tools/movie_temporal.py` for four epochs per width. Keep those checkpoints for the sequence run below.
+The game embeds both exports. It never trains during startup or playback.
+
+The training run used 4,200 crops and 48 validation crops. Mean validation loss against the teacher
+was 0.04038 for the shared 16-channel starting model, 0.03885 for Medium and 0.03816 for High.
+These figures measure the training objective. The scene-specific CPU tables below use a separate test.
+
+**Temporal stability.** The second run uses 1,160 crops of three consecutive frames and 152 validation
+crops from scenes held out of this stage. It penalizes changes in quiet areas while preserving colour,
+gradients and contrast from the original checkpoints. Epoch three gave the best combined score at both widths.
+
+At playback, `movie_temporal.c` searches up to three source pixels in each direction for matching 8×8 blocks.
+It blends the two brightness inputs only where both brightness and colour agree. Large changes, scene
+boundaries, seeks, a change of model and a change of film discard history. The startup test includes this work.
+
+The following values measure brightness jitter before the final shader, in levels out of 255. Each crop uses
+the difference between the middle picture and the average of its neighbours, weighted towards quiet pixels
+using the same source mask for every comparison. The source brightness plane scored 1.33 at native resolution.
+
+| Model | Before | Training alone | Training and motion filtering |
+|---|---:|---:|---:|
+| Medium | 2.17 | 2.13 | 1.74 |
+| High | 2.14 | 2.09 | 1.71 |
+
+To reproduce the comparison from the MLX workspace after training, run
+
+```sh
+cc -O3 -dynamiclib -I../../../native/ct/src -I../../../../nativeshvc/include \
+  ../../../native/ct/src/movie/movie_temporal.c -o temporal/filter.dylib
+python3 ../../../native/ct/tools/movie_temporal.py --evaluate
+```
+
+### Sequence training for the shipped Metal weights
+
+Run these commands from the same MLX workspace. The reference pass runs the game’s motion filter
+on 385 seven-frame clips from the twelve movies. The first two frames establish history. For each
+remaining frame it averages four Real-ESRGAN predictions after reversing the horizontal and vertical
+flips. In the two versions of each ending, overlapping scenes stay in the same split.
+
+```sh
+python3 ../../../native/ct/tools/movie_reference.py
+python3 ../../../native/ct/tools/movie_sequence.py
+python3 ../../../native/ct/tools/movie_sequence.py --refine
+python3 ../../../native/ct/tools/movie_sequence.py --select
+python3 ../../../native/ct/tools/movie_sequence.py --select --test
+```
+
+The first pass trains on 313 clips and scores 37 validation clips after each epoch. It stopped after
+12 epochs per width, five epochs past the best combined validation score. The next eight epochs start
+from the best reconstruction and put more weight on quiet regions. The selection step checks eleven
+blends using only validation scores. High uses 20% of the first pass and 80% of the refinement.
+Medium uses the refinement alone. Copy `sequence/selected/cWIDTH/library.bin` to
+`native/ct/models/cWIDTH.bin` for widths 96 and 160 before building.
+
+The final test used 35 clips reserved for this stage. Earlier checkpoints may have seen frames from
+these scenes. These numbers compare the previously shipped temporal models with the selected ones
+using identical motion filtering and unsharpened model output. Jitter is the RMS brightness change
+relative to the average of the two neighbouring frames, weighted toward quiet areas. Brightness error
+is the mean absolute difference from the four-view reference. Both use a scale of 0 to 255.
+
+| Tier | Previous jitter | Selected jitter | Previous brightness error | Selected brightness error |
+|---|---:|---:|---:|---:|
+| High | 1.082 | 0.982 | 2.748 | 2.676 |
+| Medium | 1.099 | 0.999 | 2.812 | 2.723 |
+
+From `native/ct`, run `sh tests/movie_playback.sh` with the disc assets installed for a separate
+native test. It decodes 26 frames per file and measures the last 24, including conversion to RGB.
+Each row gives the movie number, brightness jitter and horizontal edge contrast. These use brightness
+alone for the mask. Timing excludes presentation. Run with the training process stopped.
+
+**Enhanced playback**
+
+1. A seven-layer network draws the picture at four times its size while the preceding frame shows.
+   Metal Performance Shaders Graph runs the convolutions on Apple devices. Other hosts use the
+   scene-specific C implementation in `movie_net.c` and `movie_net_weights.h`.
 2. **The GPU makes it as large as the window, along its edges**, and a little sharper (`shaders/movie.shade`, after the first
    pass of AMD's FidelityFX Super Resolution 1.0).
-3. **The grain of film lies over it** (`movie_grain.c`), because a picture drawn so much larger looks too smooth. It is another
-   one 24 times a second, strongest in the middle tones, and black and white have none. `grain` in `movie_draw.c` says how strong.
+3. Medium and High use a sharpening strength of 0.32 and skip the animated grain so a held picture stays
+   still. The CPU path retains its original sharpening and 24 Hz grain.
+
+## CPU playback on other hosts
 
 **What the net has learnt.** It began as ArtCNN C4F16 DS, which draws clean lines, by way of the net that the Final Fantasy
 VII port's films were taught with, and was then taught on these movies by the example of a net a hundred times as large
@@ -99,3 +185,13 @@ What the record says for certain is what each scene shows, and so which movie be
 PlayStation version changes to a movie is in its program, not in the record. For most the scene has one place that fits.
 For three it has more than one: `MOVIE_ROBO` could also come as the dome is entered for the first time, `MOVIE_MAGUS` as
 his dark hall is, and `MOVIE_ENDING_LAST` by itself elsewhere behind the end.
+
+
+## Testing the quality setting
+
+From `native/ct`, run the simulated timing and preference checks without a GPU.
+
+```sh
+cc -DCT_MOVIE_METAL -Isrc -I../../../nativeshvc/include tests/movie_quality.c src/movie/movie_quality.c -o build/test-quality
+build/test-quality
+```

@@ -76,6 +76,7 @@ extern MovieShown movie_shown;
 u32 movie_frame_due(void);              /* the number of the frame that shows, from 1; 0: none yet */
 
 bool movie_is_there(Movie movie);
+void movie_stream_close(void);
 void movie_stream_to(Movie movie, u32 at);      /* reads on, or anew, until all that is needed at that time is there */
 const u8 *movie_stream_frame(u32 number, u32 *size);    /* a frame's packed data; NULL: the file has it not */
 
@@ -106,9 +107,17 @@ void movie_join_row(const float *bright, const float *red, const float *blue, un
 /* The picture as it is, without the net. */
 void movie_join(const MovieParts *parts, u32 *texels);
 
+/* On Metal, the saved channel count selects a graph. Other hosts use the adaptive CPU path. */
+enum { MOVIE_CPU = -1, MOVIE_ORIGINAL = 0, MOVIE_MEDIUM = 96, MOVIE_HIGH = 160 };
+void movie_quality_start(void);
+int movie_quality(void);
+void movie_quality_cycle(void);
+
 /* A picture at four times its size. The engine's other threads make it, while the game goes on; `parts` has to stay as
    it is until the end, which waits for them. The frame's number says which of the net's tables is the scene's. */
 enum { NET_TIMES = 4, MOVIE_NET_WIDTH = NET_TIMES * MOVIE_WIDTH, MOVIE_NET_HEIGHT = NET_TIMES * PICTURE_HEIGHT };
+void movie_temporal(float *input, bool continuous);
+bool movie_net_select(unsigned width);
 void movie_net_begin(const MovieParts *parts, Movie movie, u32 number);
 const u32 *movie_net_end(void);
 bool movie_net_is_done(void);           /* so nobody would have to wait */

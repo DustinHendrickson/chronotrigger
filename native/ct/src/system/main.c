@@ -48,6 +48,7 @@ static void init(void)
     settings_start();
     language_start();
     sound_state_start();
+    movie_quality_start();
     quick_save_start();
     picture_reset();
 }

@@ -55,11 +55,18 @@ bool movie_is_there(Movie movie)
     return true;
 }
 
-static void open_anew(Movie movie)
+void movie_stream_close(void)
 {
     if (open_movie != MOVIE_NONE) {
         nshvc_asset_close(file);
+        open_movie = MOVIE_NONE;
+        movie_sound_off();
     }
+}
+
+static void open_anew(Movie movie)
+{
+    movie_stream_close();
     if (kept == NULL) {
         kept = malloc(FRAMES_KEPT * sizeof *kept);
         if (kept == NULL) {

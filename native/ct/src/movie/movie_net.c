@@ -11,7 +11,8 @@
  * The weights are in several tables, each for the scenes it draws best (movie_net_weights.h). All were taught from the
  * same first one, so where one scene turns into another the table can turn into the next one's too.
  *
- * It is plain sums, so it runs on any processor and is the same everywhere. It is a lot of them, 900 million a frame.
+ * On Apple devices the wider models run as a Metal graph, with the same inputs and output layout.
+ * The small net uses plain sums, so it runs on any processor and is the same everywhere. It is a lot of them, 900 million a frame.
  * So a frame is made while the one before it shows, by the engine's other threads: the picture is cut into bands, a
  * job each, which know as many rows beyond their own as a dot can depend on.
  */
@@ -19,6 +20,7 @@
 #include <string.h>
 
 #include "movie/movie.h"
+#include "movie/movie_gpu.h"
 #include "movie/movie_net_weights.h"
 #include "nshvc/nshvc.h"
 
@@ -100,10 +102,10 @@ static float *dots_of(float *layer, unsigned row, unsigned numbers)
 }
 
 /* The picture's rows from `top` on as the first layer has them, each number a part of white. */
-static void put_in(Band *band, unsigned top, unsigned rows)
+static void put_in(float *input, unsigned stride, unsigned top, unsigned rows)
 {
     for (unsigned row = 0; row < rows; row++) {
-        float red[MOVIE_WIDTH], blue[MOVIE_WIDTH], *in = dots_of(band->in, row, FIRST_INPUTS);
+        float red[MOVIE_WIDTH], blue[MOVIE_WIDTH], *in = input + row * stride * FIRST_INPUTS;
         unsigned first, second;
         float part = movie_between(top + row, 2, COLOUR_HEIGHT, &first, &second);
 
@@ -116,7 +118,6 @@ static void put_in(Band *band, unsigned top, unsigned rows)
             in[x * FIRST_INPUTS + 3] = red[x] / 255.0f;
         }
     }
-    memset(band->in + (rows + 1) * LINE * FIRST_INPUTS, 0, LINE * FIRST_INPUTS * sizeof(float));
 }
 
 /* All seven layers. The row below the last is nothing, whatever a band with more rows left there. */
@@ -194,9 +195,15 @@ static void make_band(void *context, u32 number)
     unsigned from = number * BAND, top = number == 0 ? 0 : from - BEYOND;
     unsigned rows = (number + 1 == BANDS ? PICTURE_HEIGHT : from + BAND + BEYOND) - top;
 
-    (void)context;
-    put_in(&bands[number], top, rows);
-    run_layers(&bands[number], rows);
+    Band *band = &bands[number];
+    if (context) {
+        const float *output = context;
+        memcpy(band->made, output + top * MOVIE_WIDTH * LAST_NUMBERS, rows * sizeof band->made[0]);
+    } else {
+        put_in(dots_of(band->in, 0, FIRST_INPUTS), LINE, top, rows);
+        memset(band->in + (rows + 1) * LINE * FIRST_INPUTS, 0, LINE * FIRST_INPUTS * sizeof(float));
+        run_layers(band, rows);
+    }
     make_colour(&bands[number], top, rows);
     for (unsigned row = NET_TIMES * from; row < NET_TIMES * (from + BAND); row++) {
         make_row(&bands[number], top, row);
@@ -249,12 +256,66 @@ static void choose_table(Movie movie, u32 number)
     mix_table(net_scenes[now].table, part);
 }
 
+#ifdef CT_MOVIE_METAL
+static void *graph;
+static float *input;
+static bool failed, continuous;
+static Movie previous_movie;
+static u32 previous_frame;
+
+static bool follows(Movie movie, u32 number)
+{
+    if (failed || movie != previous_movie || number != previous_frame + 1) return false;
+    for (unsigned i = 0; i < sizeof net_scenes / sizeof net_scenes[0]; i++) {
+        if (net_scenes[i].movie == movie && net_scenes[i].from == number) return false;
+    }
+    return true;
+}
+
+/* One job owns the shared Metal buffers through the last colour conversion. */
+static void make_gpu(void *context, u32 number)
+{
+    (void)context;
+    (void)number;
+    put_in(input, MOVIE_WIDTH, 0, PICTURE_HEIGHT);
+    movie_temporal(input, continuous);
+    const float *output = movie_gpu_run(graph);
+    failed = !output;
+    if (failed) {
+        atomic_store(&bands_left, 0);
+        return;
+    }
+    for (unsigned i = 0; i < BANDS; i++) {
+        make_band((void *)output, i);
+    }
+}
+
+bool movie_net_select(unsigned width)
+{
+    movie_net_end();
+    movie_gpu_free(graph);
+    previous_movie = MOVIE_NONE;
+    failed = false;
+    graph = width ? movie_gpu_new(MOVIE_WIDTH, PICTURE_HEIGHT, width, &input) : NULL;
+    return !width || graph;
+}
+#endif
+
 void movie_net_begin(const MovieParts *parts, Movie movie, u32 number)
 {
     movie_net_end();
     source = parts;
-    choose_table(movie, number);
     atomic_store(&bands_left, BANDS);
+#ifdef CT_MOVIE_METAL
+    if (graph) {
+        continuous = follows(movie, number);
+        previous_movie = movie;
+        previous_frame = number;
+        in_work = nshvc_jobs_begin(make_gpu, NULL, 1);
+        return;
+    }
+#endif
+    choose_table(movie, number);
     in_work = nshvc_jobs_begin(make_band, NULL, BANDS);
 }
 
@@ -262,6 +323,9 @@ const u32 *movie_net_end(void)
 {
     nshvc_jobs_wait(in_work);
     in_work.id = 0;
+#ifdef CT_MOVIE_METAL
+    if (failed) return NULL;
+#endif
     return texels;
 }
 
