@@ -8,9 +8,11 @@
 #include "input/controls.h"
 #include "system/types.h"
 
-/* The first ACTIONS items are the rows of what the player can do, by Action. */
+/* The first ACTIONS items are the rows of what the player can do, by Action, with their defaults
+   below them. The others are in the list's order. */
 typedef enum PauseItem {
-    ITEM_RESUME = ACTIONS, ITEM_DEFAULTS,
+    ITEM_DEFAULTS = ACTIONS,            /* all controls as they were */
+    ITEM_RESUME,
     ITEM_SAVE, ITEM_LOAD,               /* the quick save (system/quick_save.h) */
     ITEM_WINDOW,                        /* full screen, or a window */
     ITEM_LANGUAGE,                      /* the restored script, English or Japanese */

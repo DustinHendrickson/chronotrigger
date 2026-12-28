@@ -2,10 +2,10 @@
  * pause.h: the pause screen. Escape, or the pause control, stops the game wherever it is: the updates of the game do
  * not run, the sound holds, and the picture stays as it was under the screen. It looks like the settings of the
  * game's own menu. On its right are the key and the controller button of everything the player can do, each to be
- * chosen anew; on its left the few things that are no part of the game: back to it, the usual controls, the quick
- * save and loading it, full screen or a window, the language, the title, and the end of the program. The line at the
- * foot says what the one is that the hand is on. The quick save is shown, before it is written over or loaded, as the
- * menu shows a saved game.
+ * chosen anew, and below them the usual ones; on its left the few things that are no part of the game: back to it, the
+ * quick save and loading it, full screen or a window, the language, the movies, the title, and the end of the program.
+ * The line at the foot says what the one is that the hand is on, and what it stands at. The quick save is shown, before
+ * it is written over or loaded, as the menu shows a saved game.
  */
 #ifndef CT_PAUSE_H
 #define CT_PAUSE_H

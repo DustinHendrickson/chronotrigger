@@ -37,12 +37,15 @@ picture. Nothing is blurred and the picture is not darkened.
 
 | Window | What is in it |
 |---|---|
-| Left | Resume, Default Controls, Quick Save, Quick Load, Fullscreen or Windowed, Language, Cinematics, Quit to Title, Quit Game |
-| Right | the twelve actions of `input/controls.h`, each with its key, or with its button on the controller that was used last |
-| Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, the screen, the language |
+| Left | in three groups: Resume, Quick Save, Quick Load; Screen, Language, Cinematics; To Title, Quit Game |
+| Right | the twelve actions of `input/controls.h`, each with its key, or with its button on the controller that was used last; below them Defaults, which puts all of them back |
+| Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, or what the setting is set to |
 
-- **Language** cycles through Restored, English and Japanese; its second line names the one that is shown. Restored
-  is passed over when the game's data has none of it ([RESTORED.md](RESTORED.md)).
+- **An item** is one line and at most ten letters, as wide as its window. A setting has only its name there, and choosing it
+  goes on to its next value.
+- **Screen** is Fullscreen or Windowed.
+- **Language** cycles through Restored, English and Japanese. Restored is passed over when the game's data
+  has none of it ([RESTORED.md](RESTORED.md)).
 - **Cinematics** cycles Cinematic Quality through Original, Medium and High on macOS and iOS with the movies
   installed. The foot shows the current choice. The [first-launch test](MOVIES.md#drawn-larger) sets the
   default. A change applies when playback resumes and is saved for later launches.
@@ -50,14 +53,13 @@ picture. Nothing is blurred and the picture is not darkened.
   Escape, or a click, leaves it as it was. The game has one player, so there is one set.
 - **The two that quit** ask "Really?" and are done when they are chosen a second time. Whatever else is done in
   between takes the question back.
-- **Of two choices** the one in force is white and the other dim, as in the game's settings. Quick Load is dim while
-  there is nothing to load.
-- **Quick Save and Quit to Title** are not there at the title: there is no game to save or to leave.
+- **Quick Load** is dim while there is nothing to load.
+- **Quick Save and To Title** are not there at the title: there is no game to save or to leave.
 
 Up and down go round a window, left and right go over to the other. The mouse and a finger choose what they touch.
 
 On a phone or a tablet the actions, and with them the controls as they were, are there only while a controller is
-connected. Without one there is a single window in the middle, and each item is 24 dots high. There is no window to
+connected. Without one there is a single window in the middle, and each item is 20 dots high. There is no window to
 switch and no program to end there.
 
 ## The quick save's page
