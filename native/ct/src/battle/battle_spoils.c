@@ -3,6 +3,7 @@
 #include "battle/battle_enemies.h"
 #include "battle/battle_party.h"
 #include "btlgfx/btlgfx.h"
+#include "system/play_options.h"
 
 /* Puts an item in the first free of three places, once. */
 static void keep_item(u8 items[SPOILS_BY_CHANCE], u8 item)
@@ -44,6 +45,16 @@ void BattleCollectSpoils(u8 fighter)
     } else if (dropped_item_left[fighter - FIRST_ENEMY] && BattleRandomBetween(100, 0) < CHANCE) {
         keep_item(spoils.items, loot->dropped_item);
     }
+}
+
+void spoils_by_choice(void)
+{
+    unsigned experience = play_reward_percent(PLAY_EXPERIENCE), money = play_reward_percent(PLAY_MONEY);
+
+    /* rounded up, so that a little is never nothing */
+    spoils.experience = (spoils.experience * experience + 99) / 100;
+    spoils.technique_points = (spoils.technique_points * experience + 99) / 100;
+    spoils.money = (spoils.money * money + 99) / 100;
 }
 
 /*

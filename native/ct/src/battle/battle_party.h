@@ -92,6 +92,7 @@ typedef struct Spoils {
     bool tells_experience, tells_points;        /* somebody had use for them */
 } Spoils;
 extern Spoils spoils;
+void spoils_by_choice(void);            /* more or less of them, as the player wants it (system/play_options.h) */
 extern bool money_for_experience;       /* somebody wears ACCESSORY_MONEY */
 void BattleCollectSpoils(u8 fighter);   /* an enemy who falls */
 void BattleExperienceToMoney(void);

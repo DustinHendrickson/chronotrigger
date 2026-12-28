@@ -37,7 +37,7 @@ picture. Nothing is blurred and the picture is not darkened.
 
 | Window | What is in it |
 |---|---|
-| Left | Resume, Default Controls, Quick Save, Quick Load, Autosave, Gameplay, Display, English or Japanese, Cinematics, Quit to Title, Quit Game |
+| Left | Resume, Default Controls, Quick Save, Quick Load, Autosave, Gameplay, Sound, Display, English or Japanese, Cinematics, Quit to Title, Quit Game |
 | Right | the thirteen actions of `input/controls.h`, each with its key, or with its button on the controller that was used last |
 | Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, the screen, the language |
 
@@ -71,19 +71,37 @@ On a computer, Display leads to a page with a line for each choice and what is c
 
 All but the first are kept in `display.sav` (`system/display.c`), and are there only with the engine's patch ([BUILD.md](BUILD.md)).
 
-## The gameplay's page
+## The pages of choices
 
-On a computer, Gameplay leads to three things that are on or off. All are on at first, and they are kept in `play.sav`
-(`system/play_options.c`).
+On a computer, Gameplay, Sound and Autosave lead to pages of their own. Left and right change what a line stands at,
+and choosing it goes on to the next. All of it is kept in `play.sav` (`system/play_options.c`).
 
-| Line | When it is on |
+| Gameplay | |
 |---|---|
-| Autosave | The game is saved to `auto.sav` when the party walks free in another place than before (`system/autosave.c`). Autosave on the first page goes on from it |
-| Fast Forward | While the action Fast is held (F, or the right trigger), three frames of the game run in an update. The time played counts one, and movies keep their speed |
+| Autosave | The game is saved when the party walks free in another place than before (`system/autosave.c`) |
+| Fast Forward | Off; Hold: while the action Fast is held (F, or the right trigger); Tap: from one press to the next |
+| Fast Speed | Two, three or four frames of the game in an update. The time played counts one, and movies keep their speed |
 | Always Run | The party runs, and walks while Cancel is held; otherwise it is the other way round, as in the original |
+| Enemy HP | In battle the hit points that each enemy has left stand below it, and in the line at the foot when it is aimed at. Those that the game keeps secret stay so |
+| Difficulty | To the next page |
 
-An autosave holds only what the game's own save holds and the place the party stands in, so that any later version can
-go on from it. The first place after the title or after loading is not saved: the player has just come from there.
+| Difficulty | |
+|---|---|
+| Enemies | Easy: the party deals half as much again and takes half. Hard: 75 and 150 percent. Very Hard: 50 and 200 percent |
+| Experience, Money | What a battle gives, from 50 to 300 percent. Experience stands for the tech points too |
+
+| Sound | |
+|---|---|
+| Music, Effects, Movies | How loud each is (`sound/loudness.c`). The song goes on while this page is up |
+| Background | Whether the game is heard while another window is in front. Needs the engine's patch |
+
+At first the enemies' hit points are shown, the difficulty and the loudness are the original's, fast forward is three times while
+held, and the game is silent in the background.
+
+The five latest autosaves are kept, `auto.sav` the newest, then `auto2.sav` to `auto5.sav`, no two of the same place. Autosave
+on the first page lists them with the time played and the chapter. An autosave holds only what the game's own save
+holds and the place the party stands in, so that any later version can go on from it. The first place after the title or
+after loading is not saved: the player has just come from there.
 
 ## The quick save's page
 

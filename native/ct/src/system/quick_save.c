@@ -38,7 +38,9 @@ typedef struct StateHead {
 typedef struct FileHead { QuickSave quick; StateHead state; } FileHead;
 enum { STATE_AT = (sizeof(FileHead) + 15) / 16 * 16 };
 
-static const char *const file_names[QUICK_FILES] = { [FILE_QUICK] = "quick.sav", [FILE_AUTO] = "auto.sav" };
+static const char *const file_names[QUICK_FILES] = {
+    "quick.sav", "auto.sav", "auto2.sav", "auto3.sav", "auto4.sav", "auto5.sav"
+};
 
 typedef struct Known {
     FileHead head;                      /* of the file that is there */
@@ -179,13 +181,37 @@ bool quick_save_make(void)
     return written;
 }
 
+/* The autosaves before `gap` each become the next older one. They were read once, or looked at when they were written. */
+static void make_room(unsigned gap)
+{
+    for (unsigned file = gap; file > FILE_AUTO; file--) {
+        known[file] = known[file - 1];
+        nshvc_save_write(file_names[file], &known[file].head, sizeof known[file].head);
+    }
+}
+
+/* Whoever goes in and out of a door does not lose the older ones by it: no place is there twice. */
+static unsigned room_for(u16 place)
+{
+    unsigned file = FILE_AUTO;
+
+    while (file < QUICK_FILES - 1 && known[file].there && known[file].head.quick.game.arrival.place != place) {
+        file++;
+    }
+    return file;
+}
+
 bool quick_save_make_auto(void)
 {
     static FileHead made;
 
     memset(&made, 0, sizeof made);
     note_game(&made.quick);
-    return made.quick.has_place && write_file(FILE_AUTO, &made, sizeof made);
+    if (!made.quick.has_place) {
+        return false;
+    }
+    make_room(room_for(made.quick.game.arrival.place));
+    return write_file(FILE_AUTO, &made, sizeof made);
 }
 
 /* ---- loading it ---- */

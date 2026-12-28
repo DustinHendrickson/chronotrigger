@@ -37,9 +37,9 @@ native/ct/icon/make.sh
 
 ## 3. The game
 
-The Display page of the pause screen (window size, frame rate, filter) needs a few calls that the published engine does not have. They are in
+The Display page of the pause screen (window size, frame rate, filter), and silence while another window is in front, need a few calls that the published engine does not have. They are in
 `native/ct/engine/display_options.patch`, made for version 6.33. Without it the game builds and plays as well, and that page only switches
-full screen:
+full screen, and the game is always heard:
 
 ```bash
 git -C ../nativeshvc apply "$PWD/native/ct/engine/display_options.patch"

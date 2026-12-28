@@ -12,25 +12,26 @@ index e06aa50..facaf4b 100644
    endif()
  endfunction()
 diff --git a/include/nshvc/nshvc.h b/include/nshvc/nshvc.h
-index 2d50047..a070712 100644
+index 2d50047..73de1a3 100644
 --- a/include/nshvc/nshvc.h
 +++ b/include/nshvc/nshvc.h
-@@ -579,6 +579,8 @@ typedef struct nshvc_display {
+@@ -579,6 +579,9 @@ typedef struct nshvc_display {
      uint8_t keyboard;               /* the player has a hardware keyboard */
      uint8_t full_screen;            /* (6.5) the window fills its display, or is going to */
      uint8_t full_screen_switch;     /* (6.5) nshvc_full_screen can switch it (the desktop hosts) */
 +    int32_t room_width, room_height;    /* the largest picture that a window has room for on its display, in pixels;
 +                                       0: nshvc_window_size does nothing here */
++    uint8_t in_front;               /* the window has the focus. 1 on a host that does not say */
  } nshvc_display;
  nshvc_display nshvc_display_info(void);
  /* (6.5) the window full screen (on) or a window (off), as the player's own
-@@ -588,10 +590,22 @@ nshvc_display nshvc_display_info(void);
+@@ -588,10 +591,22 @@ nshvc_display nshvc_display_info(void);
     init returns: called in init, the game opens full screen (macOS shows the
     window, then moves it to full screen, its own way). */
  void nshvc_full_screen(int on);
 +/* This engine has the calls that native/ct's display options need, which are not in nativeshvc as it is published:
-+   nshvc_window_size, nshvc_picture_per_update and nshvc_overlay_shade, and nshvc_display's room */
-+#define NSHVC_DISPLAY_OPTIONS 1
++   nshvc_window_size, nshvc_picture_per_update and nshvc_overlay_shade, and nshvc_display's room; from 2 on its in_front too */
++#define NSHVC_DISPLAY_OPTIONS 2
 +/* the window's picture so many pixels wide and high, no more than there is room for, in the middle of its display. Full
 +   screen, it is the size that the window will have after it. The system may take a moment. Windows alone, so far */
 +void nshvc_window_size(int32_t width, int32_t height);
@@ -60,8 +61,60 @@ index fbe0611..79c3cda 100644
          d->space = RR_SPACE_TARGET;
      }
  }
+diff --git a/src/engine/engine.h b/src/engine/engine.h
+index 93313a1..6526be4 100644
+--- a/src/engine/engine.h
++++ b/src/engine/engine.h
+@@ -35,6 +35,7 @@ struct host_event;
+ void eng_input_start(const char *replay_path);
+ void eng_input_event(const struct host_event *e);
+ void eng_input_look(void);
++int  eng_input_in_front(void);
+ void eng_input_sample(nshvc_input *in, uint64_t n, int headless);
+ 
+ /* the screen last drawn (picture.c) */
+diff --git a/src/engine/input.c b/src/engine/input.c
+index 31f6c37..ccabb41 100644
+--- a/src/engine/input.c
++++ b/src/engine/input.c
+@@ -2,6 +2,7 @@
+  * has it. The engine maps none of it to a game's controls; the game decides.
+  * The system thread hands in events; the game thread samples the state once
+  * per update, so a recorded run replays exactly. */
++#include <stdatomic.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -22,6 +23,7 @@ static int mouse_buttons, mouse_here;
+ /* seen: a sample has had it; gone: lifted before any had, and kept for the next one, so that the shortest tap is seen */
+ static struct { int id; float x, y; uint8_t seen, gone; } touch[16];
+ static int touches;
++static atomic_int in_front = 1;      /* the window has the focus; any thread reads it */
+ static char typed[64];
+ static uint32_t ntyped;
+ static char characters[64];               /* typed on the on-screen keyboard, as they were typed */
+@@ -49,6 +51,11 @@ static nshvc_input replay_line, replay_held;
+ static uint32_t replay_keys[8];
+ static uint16_t replay_buttons[CONTROLLERS];
+ 
++int eng_input_in_front(void)
++{
++    return atomic_load(&in_front);
++}
++
+ void eng_input_start(const char *replay_path)
+ {
+     lock = host_mutex_new();
+@@ -80,6 +87,7 @@ void eng_input_event(const host_event *e)
+             characters[ncharacters++] = (char)e->vk;
+         break;
+     case HOST_EV_FOCUS:
++        atomic_store(&in_front, e->down != 0);
+         if (!e->down) {
+             int k;
+             for (k = 0; k < 256; k++)
 diff --git a/src/engine/loop.c b/src/engine/loop.c
-index 63b9b34..a4a3b42 100644
+index 63b9b34..0e69775 100644
 --- a/src/engine/loop.c
 +++ b/src/engine/loop.c
 @@ -49,6 +49,8 @@ static uint64_t updates;
@@ -81,7 +134,7 @@ index 63b9b34..a4a3b42 100644
  static atomic_int away;      /* the app is in the background (HOST_EV_AWAY) */
  static int away_holds;       /* nshvc_background_hold; the game thread's own */
  
-@@ -141,6 +144,12 @@ nshvc_display nshvc_display_info(void)
+@@ -141,6 +144,13 @@ nshvc_display nshvc_display_info(void)
          int asked = atomic_load(&full_screen_asked);
          d.full_screen = (uint8_t)(asked >= 0 ? asked : host_window_full_screen() != 0);
      }
@@ -90,11 +143,12 @@ index 63b9b34..a4a3b42 100644
 +        host_window_room(&w, &h);
 +        d.room_width = w;
 +        d.room_height = h;
++        d.in_front = (uint8_t)eng_input_in_front();
 +    }
      return d;
  }
  
-@@ -152,6 +161,19 @@ void nshvc_full_screen(int on)
+@@ -152,6 +162,19 @@ void nshvc_full_screen(int on)
          atomic_store(&full_screen_asked, on != 0);
  }
  
@@ -114,7 +168,7 @@ index 63b9b34..a4a3b42 100644
  void nshvc_text_input(int on)
  {
      if (eng_on("nshvc_text_input", ENG_GAME) && !eng_ahead)
-@@ -525,7 +547,7 @@ static void run_live(void)
+@@ -525,7 +548,7 @@ static void run_live(void)
  #define DUE(n) (base_ns + ((n) - base_n) * NS_PER_S / hz)
      while (!ended()) {
          uint64_t now;
@@ -123,7 +177,7 @@ index 63b9b34..a4a3b42 100644
          if (away_holds && atomic_load(&away))
              hold_while_away();
          now = game_ns();
-@@ -540,12 +562,14 @@ static void run_live(void)
+@@ -540,12 +563,14 @@ static void run_live(void)
              if (updates != before)
                  run_ahead();
          }
@@ -139,7 +193,7 @@ index 63b9b34..a4a3b42 100644
              if (paused) {
                  host_cond_wait(game_wake, hs_lock, HOST_WAIT_FOREVER);
              } else {
-@@ -555,7 +579,7 @@ static void run_live(void)
+@@ -555,7 +580,7 @@ static void run_live(void)
              }
          }
          /* once the run has ended the render thread's request stands: no picture is drawn after */
@@ -148,7 +202,7 @@ index 63b9b34..a4a3b42 100644
              hs_want = 0;
              take = 1;
          }
-@@ -572,6 +596,7 @@ static void run_live(void)
+@@ -572,6 +597,7 @@ static void run_live(void)
                  }
              }
              one_draw(between);
@@ -156,7 +210,7 @@ index 63b9b34..a4a3b42 100644
          }
      }
  #undef DUE
-@@ -704,6 +729,11 @@ int nshvc_run(const nshvc_game *g, int argc, char **argv)
+@@ -704,6 +730,11 @@ int nshvc_run(const nshvc_game *g, int argc, char **argv)
                      atomic_compare_exchange_strong(&full_screen_asked, &asked, -1);
                  }
              }

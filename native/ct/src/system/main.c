@@ -7,6 +7,7 @@
 #include "nshvc/nshvc.h"
 #include "pause/pause.h"
 #include "scene/scene.h"
+#include "sound/loudness.h"
 #include "sound/sound.h"
 #include "sound/sound_state.h"
 #include "system/autosave.h"
@@ -82,9 +83,9 @@ static void run_frame(void)
    has its own time. The sound goes on at its usual pace. */
 static void run_frames(void)
 {
-    bool fast = play_option(PLAY_FAST) && controls_fast_held();
+    unsigned frames = play_frames();
 
-    for (unsigned frame = 0; frame < (fast ? FAST_FRAMES : 1) && (frame == 0 || !movie_shows()); frame++) {
+    for (unsigned frame = 0; frame < frames && (frame == 0 || !movie_shows()); frame++) {
         extra_frame = frame != 0;
         pads_read();
         language_update();
@@ -112,6 +113,7 @@ static void update(const nshvc_input *input)
 
     controls_read(input);
     settings_update();
+    loudness_follow();
     if (!pause_update(input)) {
         turned = false;
         run_frames();

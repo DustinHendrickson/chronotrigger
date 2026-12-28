@@ -3,6 +3,7 @@
 #include "battle/battle_attacks.h"
 #include "battle/battle_enemies.h"
 #include "battle/battle_party.h"
+#include "system/play_options.h"
 
 /*
  * @routine C1:EBF8 BattleEnterResult
@@ -36,6 +37,18 @@ static void lessen_by_barrier(Attack *attack)
     if ((!attack->step.past_barrier && (barriers & STATE_BARRIER))
         || (!attack->step.past_shield && (barriers & STATE_SHIELD))) {
         attack->points = attack->points / 10 * 7;
+    }
+}
+
+/* How hard the player wants the battles: what the party and the enemies do to each other is more or less. What brings a
+   target points, and what one side does to itself, is as it was. */
+static void change_by_strength(Attack *attack)
+{
+    unsigned percent = play_damage_percent(is_member(attack->actor), is_member(attack->target));
+
+    if (!attack->does_good && percent != 100) {
+        attack->points = attack->points * percent / 100;
+        attack->points = attack->points == 0 ? 1 : attack->points;
     }
 }
 
@@ -80,6 +93,7 @@ void BattleDamageTarget(Attack *attack, u32 strength, u32 spread, u32 defence)
     attack->does_good = false;
     BattleAddedEffects(attack);
     lessen_by_barrier(attack);
+    change_by_strength(attack);
     if (attack->points > MOST_DAMAGE) {
         attack->points = MOST_DAMAGE;
     }

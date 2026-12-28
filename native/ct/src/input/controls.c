@@ -279,6 +279,11 @@ bool controls_fast_held(void)
     return (held >> ACTION_FAST & 1) != 0 && !typing_on();
 }
 
+bool controls_fast_pressed(void)
+{
+    return controls_fast_held() && (held_before >> ACTION_FAST & 1) == 0;
+}
+
 bool controls_escape_pressed(void)
 {
     return key_pressed(KEY_ESCAPE);

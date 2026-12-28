@@ -47,7 +47,7 @@ static const ItemWords item_words[ITEMS] = {
     [ACTION_NEXT] = { { { "Next", "つぎ" } }, { "Next page, flee", "つぎのページ、にげる" } },
     [ACTION_MAP] = { { { "Map", "マップ" } }, { "Map of the world", "ワールドマップ" } },
     [ACTION_PAUSE] = { { { "Pause", "ポーズ" } }, { "This screen", "このがめん" } },
-    [ACTION_FAST] = { { { "Fast", "はやおくり" } }, { "Hold to speed up", "おしているあいだはやい" } },
+    [ACTION_FAST] = { { { "Fast", "はやおくり" } }, { "Speed up the game", "ゲームをはやくする" } },
     [ITEM_RESUME] = { { { "Resume", "つづける" } }, { "Back to the game", "ゲームにもどります" } },
     [ITEM_DEFAULTS] = {
         { { "Default", "そうさを" }, { "Controls", "もとにもどす" } },
@@ -58,9 +58,10 @@ static const ItemWords item_words[ITEMS] = {
         { { "Quick Load", "クイックロード" } }, { "Go on from the quick save", "クイックセーブからつづけます" }
     },
     [ITEM_LOAD_AUTO] = {
-        { { "Autosave", "オートセーブ" } }, { "Go on from the autosave", "オートセーブからつづけます" }
+        { { "Autosave", "オートセーブ" } }, { "The last few areas", "さいきんのオートセーブ" }
     },
-    [ITEM_PLAY] = { { { "Gameplay", "プレイ" } }, { "Autosave, speed, running", "プレイのせってい" } },
+    [ITEM_PLAY] = { { { "Gameplay", "プレイ" } }, { "Speed, help, difficulty", "プレイのせってい" } },
+    [ITEM_SOUND] = { { { "Sound", "サウンド" } }, { "How loud everything is", "おとのおおきさ" } },
     [ITEM_DISPLAY] = { { { "Display", "がめん" } }, { "How the picture is shown", "がめんのせってい" } },
     [ITEM_LANGUAGE] = { { { "English", "English" }, { "にほんご", "にほんご" } }, { "Language", "ことば" } },
     [ITEM_CINEMATIC] = { { { "Cinematics", "ムービー" } }, { "Cinematic Quality", "ムービーのがしつ" } },
@@ -77,9 +78,23 @@ static const ItemWords item_words[ITEMS] = {
     [ITEM_FILTER] = { { { "Filter", "フィルター" } }, { "The look of an old TV", "むかしのテレビのように" } },
     [ITEM_BACK] = { { { "Back", "もどる" } }, { "To the pause screen", "ポーズにもどります" } },
     [ITEM_AUTOSAVE] = { { { "Autosave", "オートセーブ" } }, { "Saves in each new area", "あたらしいばしょでセーブ" } },
-    [ITEM_FAST] = { { { "Fast Forward", "はやおくり" } }, { "Hold", "おすキー" } },
+    [ITEM_FAST] = { { { "Fast Forward", "はやおくり" } }, { "Speed up with", "おすキー" } },
+    [ITEM_FAST_SPEED] = { { { "Fast Speed", "はやさ" } }, { "How fast that is", "はやおくりのはやさ" } },
     [ITEM_RUN] = { { { "Always Run", "いつもはしる" } }, { "Hold Cancel to walk", "キャンセルであるきます" } },
-    [ITEM_PLAY_BACK] = { { { "Back", "もどる" } }, { "To the pause screen", "ポーズにもどります" } }
+    [ITEM_LIFE] = { { { "Enemy HP", "てきのHP" } }, { "Shown in battle", "せんとうちゅうにみえます" } },
+    [ITEM_DIFFICULTY] = { { { "Difficulty", "なんいど" } }, { "Enemies and rewards", "てきとほうしゅう" } },
+    [ITEM_PLAY_BACK] = { { { "Back", "もどる" } }, { "To the pause screen", "ポーズにもどります" } },
+    [ITEM_ENEMIES] = { { { "Enemies", "てき" } }, { "Damage dealt and taken", "ダメージのおおきさ" } },
+    [ITEM_EXPERIENCE] = { { { "Experience", "けいけんち" } }, { "Tech points too", "わざポイントも" } },
+    [ITEM_MONEY] = { { { "Money", "おかね" } }, { "Won in battles", "せんとうでもらうおかね" } },
+    [ITEM_DIFFICULTY_BACK] = { { { "Back", "もどる" } }, { "To the gameplay page", "プレイにもどります" } },
+    [ITEM_MUSIC] = { { { "Music", "おんがく" } }, { "Left and right change it", "ひだりとみぎでかえます" } },
+    [ITEM_EFFECTS] = { { { "Effects", "こうかおん" } }, { "Left and right change it", "ひだりとみぎでかえます" } },
+    [ITEM_MOVIES] = { { { "Movies", "ムービー" } }, { "Left and right change it", "ひだりとみぎでかえます" } },
+    [ITEM_AWAY] = { { { "Background", "うしろのとき" } }, { "When you switch windows", "ほかのウィンドウのとき" } },
+    [ITEM_SOUND_BACK] = { { { "Back", "もどる" } }, { "To the pause screen", "ポーズにもどります" } },
+    [ITEM_FIRST_AUTO] = { { { "", "" } }, { "The newest autosave", "いちばんあたらしいセーブ" } },
+    [ITEM_AUTOS_BACK] = { { { "Back", "もどる" } }, { "To the pause screen", "ポーズにもどります" } }
 };
 static const Words words[PAUSE_WORDS] = {
     [SAYS_NO_QUICK_SAVE] = { "No quick save yet", "クイックセーブがありません" },
@@ -96,6 +111,13 @@ static const Words filter_words[FILTERS] = {
     [FILTER_NONE] = { "Off", "なし" }, [FILTER_SCANLINES] = { "Scanlines", "そうさせん" },
     [FILTER_CRT] = { "CRT", "ブラウンかん" }
 };
+static const Words fast_words[] = { { "Off", "オフ" }, { "Hold", "おしつづける" }, { "Tap", "いちどおす" } };
+static const Words enemies_words[] = {
+    [ENEMIES_EASY] = { "Easy", "よわい" }, [ENEMIES_NORMAL] = { "Normal", "ふつう" },
+    [ENEMIES_HARD] = { "Hard", "つよい" }, [ENEMIES_HARDEST] = { "Very Hard", "とてもつよい" }
+};
+static const Words away_words[2] = { { "Plays", "きこえる" }, { "Muted", "きこえない" } };
+static const Words text_older = { "An older autosave", "まえのオートセーブ" };
 static const Words text_press = { "Press a key or button", "キーかボタンをおしてください" };
 static const Words text_press_button = { "Press a button", "ボタンをおしてください" };
 static const Words text_really = { "Really?", "ほんとうに?" };
@@ -118,9 +140,49 @@ static bool is_of_display(PauseItem item)
     return item >= ITEM_WINDOW && item <= ITEM_BACK;
 }
 
-static bool is_of_play(PauseItem item)
+/* The other pages of lines: their items, and the lines' first and how far apart they are, in dots. */
+typedef struct ChoicePage { PausePage page; PauseItem first, last; u8 y, down; } ChoicePage;
+static const ChoicePage choice_pages[] = {
+    { PAGE_PLAY, ITEM_AUTOSAVE, ITEM_PLAY_BACK, 34, 20 }, { PAGE_DIFFICULTY, ITEM_ENEMIES, ITEM_DIFFICULTY_BACK, 40, 24 },
+    { PAGE_SOUND, ITEM_MUSIC, ITEM_SOUND_BACK, 40, 24 }, { PAGE_AUTOS, ITEM_FIRST_AUTO, ITEM_AUTOS_BACK, 36, 22 }
+};
+
+static const ChoicePage *page_of(PauseItem item)
 {
-    return item >= ITEM_AUTOSAVE && item <= ITEM_PLAY_BACK;
+    for (unsigned n = 0; n < COUNT(choice_pages); n++) {
+        if (item >= choice_pages[n].first && item <= choice_pages[n].last) {
+            return &choice_pages[n];
+        }
+    }
+    return NULL;
+}
+
+static bool is_autosave(PauseItem item)
+{
+    return item >= ITEM_FIRST_AUTO && item < ITEM_AUTOS_BACK;
+}
+
+static QuickFile autosave_of(PauseItem item)
+{
+    return (QuickFile)(FILE_AUTO + item - ITEM_FIRST_AUTO);
+}
+
+bool panel_option(PauseItem item, PlayOption *option)
+{
+    static const struct { PauseItem item; PlayOption option; } options[] = {
+        { ITEM_AUTOSAVE, PLAY_AUTOSAVE }, { ITEM_FAST, PLAY_FAST }, { ITEM_FAST_SPEED, PLAY_FAST_SPEED },
+        { ITEM_RUN, PLAY_ALWAYS_RUN }, { ITEM_LIFE, PLAY_ENEMY_LIFE }, { ITEM_ENEMIES, PLAY_ENEMIES },
+        { ITEM_EXPERIENCE, PLAY_EXPERIENCE }, { ITEM_MONEY, PLAY_MONEY }, { ITEM_MUSIC, PLAY_MUSIC },
+        { ITEM_EFFECTS, PLAY_EFFECTS }, { ITEM_MOVIES, PLAY_MOVIES }, { ITEM_AWAY, PLAY_MUTE_AWAY }
+    };
+
+    for (unsigned n = 0; n < COUNT(options); n++) {
+        if (options[n].item == item) {
+            *option = options[n].option;
+            return true;
+        }
+    }
+    return false;
 }
 
 static unsigned label_lines(PauseItem item)
@@ -159,8 +221,8 @@ bool panel_offers(PausePage page, PauseItem item)
     if (item == ITEM_YES || item == ITEM_NO) {
         return page == PAGE_SAVE || page == PAGE_LOAD;
     }
-    if (is_of_play(item)) {
-        return page == PAGE_PLAY;
+    if (page_of(item) != NULL) {
+        return page == page_of(item)->page && (!is_autosave(item) || quick_save_game(autosave_of(item)) != NULL);
     }
     if (page != PAGE_FIRST || item == ITEM_NONE) {
         return false;
@@ -176,7 +238,7 @@ bool panel_offers(PausePage page, PauseItem item)
     if (item == ITEM_CINEMATIC) {
         return movie_quality() != MOVIE_CPU;
     }
-    if (item == ITEM_LOAD_AUTO || item == ITEM_PLAY || item == ITEM_DISPLAY || item == ITEM_QUIT) {
+    if (item == ITEM_LOAD_AUTO || item == ITEM_PLAY || item == ITEM_SOUND || item == ITEM_DISPLAY || item == ITEM_QUIT) {
         return settings_has_window();
     }
     /* at the title there is no game to save or to leave */
@@ -249,10 +311,16 @@ static Place item_place(PauseItem item)
             SAVED_NO_Y - SAVED_YES_Y
         };
     }
-    if (is_of_display(item) || is_of_play(item)) {
-        int line = (int)item - (is_of_play(item) ? ITEM_AUTOSAVE : ITEM_WINDOW);
+    if (is_of_display(item)) {
+        int line = (int)item - ITEM_WINDOW;
 
         return (Place){ LIST_X, CHOICES_Y + line * CHOICES_DOWN, CHOICES_WIDE, 1, LETTER_DOTS, CHOICES_DOWN };
+    }
+    if (page_of(item) != NULL) {
+        const ChoicePage *page = page_of(item);
+        int line = (int)item - (int)page->first;
+
+        return (Place){ LIST_X, page->y + line * page->down, CHOICES_WIDE, 1, (page->down - LETTER_DOTS) / 2, page->down };
     }
     if (!controls_can_change()) {
         return short_place(item);
@@ -276,12 +344,17 @@ static int hand_line(PauseItem item)
 typedef struct Range { unsigned first, end; } Range;
 static const Range rows_range = { 0, ACTIONS }, list_range = { ITEM_RESUME, ITEM_QUIT + 1 };
 static const Range display_range = { ITEM_WINDOW, ITEM_BACK + 1 };
-static const Range play_range = { ITEM_AUTOSAVE, ITEM_PLAY_BACK + 1 }, answers_range = { ITEM_YES, ITEM_NO + 1 };
+static const Range answers_range = { ITEM_YES, ITEM_NO + 1 };
 
 static Range range_of(PauseItem item)
 {
+    const ChoicePage *page = page_of(item);
+
+    if (page != NULL) {
+        return (Range){ page->first, page->last + 1 };
+    }
     return (unsigned)item < ACTIONS ? rows_range : item <= ITEM_QUIT ? list_range
-         : is_of_display(item) ? display_range : is_of_play(item) ? play_range : answers_range;
+         : is_of_display(item) ? display_range : answers_range;
 }
 
 static PauseItem next_in_list(PausePage page, PauseItem from, bool up)
@@ -500,6 +573,8 @@ static void draw_foot(ArtScreen *screen, const PauseShows *shows)
     } else if (shows->chosen == ITEM_CINEMATIC) {
         stands = movie_quality() == MOVIE_HIGH ? VER("High", "こうがしつ") :
                  movie_quality() == MOVIE_MEDIUM ? VER("Medium", "ふつう") : VER("Original", "オリジナル");
+    } else if (is_autosave(shows->chosen) && shows->chosen != ITEM_FIRST_AUTO) {
+        says = in_words(&text_older);
     } else if (is_choice(shows->chosen)) {
         stands = in_words(&item_words[shows->chosen].label[in_force(shows->chosen)]);
     }
@@ -529,6 +604,40 @@ static void draw_first_page(ArtScreen *screen, const PauseShows *shows)
     draw_foot(screen, shows);
 }
 
+static const char *option_words(PauseItem item, char *text, size_t size)
+{
+    enum { SLOWEST = 2 };
+    PlayOption option;
+    unsigned chosen;
+
+    if (!panel_option(item, &option)) {
+        return "";
+    }
+    chosen = play_option(option);
+    switch (option) {
+    case PLAY_FAST:
+        return in_words(&fast_words[chosen]);
+    case PLAY_FAST_SPEED:
+        snprintf(text, size, "%ux", SLOWEST + chosen);
+        return text;
+    case PLAY_ENEMIES:
+        return in_words(&enemies_words[chosen]);
+    case PLAY_EXPERIENCE:
+    case PLAY_MONEY:
+        snprintf(text, size, "%u%%", play_reward_percent(option));
+        return text;
+    case PLAY_MUSIC:
+    case PLAY_EFFECTS:
+    case PLAY_MOVIES:
+        snprintf(text, size, "%u%%", chosen * 100 / PLAY_LOUDEST);
+        return text;
+    case PLAY_MUTE_AWAY:
+        return in_words(&away_words[chosen]);
+    default:
+        return in_words(&switch_words[chosen]);
+    }
+}
+
 /* What is chosen of an item with a line of its own. */
 static const char *choice_of(PauseItem item, char *text, size_t size)
 {
@@ -545,13 +654,24 @@ static const char *choice_of(PauseItem item, char *text, size_t size)
         return in_words(&rate_words[display_per_update()]);
     case ITEM_FILTER:
         return in_words(&filter_words[display_filter()]);
-    case ITEM_AUTOSAVE:
-    case ITEM_FAST:
-    case ITEM_RUN:
-        return in_words(&switch_words[play_option((PlayOption)(item - ITEM_AUTOSAVE))]);
     default:
-        return "";
+        return option_words(item, text, size);
     }
+}
+
+/* The time played, and which chapter it was. */
+static void draw_autosave(ArtScreen *screen, PauseItem item)
+{
+    enum { CHAPTER_X = 72, HIGHER = 2, MOST_HOURS = 99, MOST_MINUTES = 59 };
+    const Game *saved = quick_save_game(autosave_of(item));
+    bool over = saved->time.past_hundred_hours;
+    Place place = item_place(item);
+    char text[KEY_TEXT];
+
+    snprintf(text, sizeof text, "%2u:%02u", over ? MOST_HOURS : saved->time.hour_tens * 10u + saved->time.hour_ones,
+             over ? MOST_MINUTES : saved->time.minute_tens * 10u + saved->time.minute_ones);
+    art_text(screen, place.x, place.y, text, COLOUR_WHITE);
+    art_story_name(screen, CHAPTER_X, place.y - HIGHER, saved_chapter(saved));
 }
 
 static void draw_choices(ArtScreen *screen, const PauseShows *shows)
@@ -559,8 +679,13 @@ static void draw_choices(ArtScreen *screen, const PauseShows *shows)
     char text[KEY_TEXT];
 
     art_window(screen, &choices_box, game.settings.window_design);
-    for (unsigned item = ITEM_WINDOW; item <= ITEM_PLAY_BACK; item++) {
-        if (panel_offers(shows->page, (PauseItem)item)) {
+    for (unsigned item = ITEM_WINDOW; item <= ITEM_AUTOS_BACK; item++) {
+        if (!panel_offers(shows->page, (PauseItem)item)) {
+            continue;
+        }
+        if (is_autosave((PauseItem)item)) {
+            draw_autosave(screen, (PauseItem)item);
+        } else {
             draw_item(screen, (PauseItem)item, shows);
             art_text(screen, VALUE_X, item_place((PauseItem)item).y, choice_of((PauseItem)item, text, sizeof text),
                      label_colour((PauseItem)item, 0));
@@ -574,7 +699,7 @@ static void draw_screen(ArtScreen *screen, const PauseShows *shows)
     art_clear(screen);
     if (shows->page == PAGE_FIRST) {
         draw_first_page(screen, shows);
-    } else if (shows->page == PAGE_DISPLAY || shows->page == PAGE_PLAY) {
+    } else if (shows->page != PAGE_SAVE && shows->page != PAGE_LOAD && shows->page != PAGE_SAVED) {
         draw_choices(screen, shows);
     } else {
         saved_draw(screen, quick_save_game(shows->file), shows->page);

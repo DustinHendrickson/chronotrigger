@@ -11,6 +11,7 @@
 #include "btlgfx/btlgfx_scripts.h"
 #include "data/btlgfx_actions_tables.h"
 #include "data/btlgfx_figures_tables.h"
+#include "system/play_options.h"
 
 #include <string.h>
 
@@ -176,6 +177,30 @@ static void BattleGfxDrawDamageNumber(const BattleFigure *figure)
     }
 }
 
+/* The hit points that an enemy has left, below it, where the player wants to see them and they are no secret. Not the
+   original's. They stand still while the ground does, also under one that jumps. */
+static void draw_life(unsigned n)
+{
+    enum { DIGITS = 5, TEN = 10, DIGIT_WIDE = 8, FIRST_DIGIT = COMMON_TILES + 0x190, BELOW = 4 };
+    const Mover *mover = figure_mover(n);
+    unsigned left, digits = 1;
+
+    if (!is_enemy((u8)n) || !play_option(PLAY_ENEMY_LIFE) || figure_show.battle_over || figures[n].hiding != FIGURE_SEEN
+        || who_stands[n] == WHO_NONE || !enemy_life_known[n - FIRST_ENEMY] || fighters[n].hp == 0) {
+        return;
+    }
+    left = fighters[n].hp;
+    for (unsigned rest = left / TEN; rest != 0 && digits < DIGITS; rest /= TEN) {
+        digits++;
+    }
+    for (unsigned digit = digits; digit-- > 0; left /= TEN) {
+        add_sprite(&(Sprite){
+            .x = (s16)(mover->x - (int)digits * DIGIT_WIDE / 2 + (int)digit * DIGIT_WIDE), .y = (s16)(mover->y + BELOW),
+            .tile = (u16)(FIRST_DIGIT + left % TEN), .palette = PALETTE_LOSS, .priority = 3
+        });
+    }
+}
+
 /*
  * @routine CF:EEEB BattleGfxDrawEffect
  * WHAT IT DOES: Draws one effect sprite of the action: a weapon, a flash, a flying thing, made of the pieces of its
@@ -226,6 +251,7 @@ static void draw_figure(unsigned n)
     } else {
         draw_effects(n, ORDER_BEFORE);
     }
+    draw_life(n);
     draw_picture(n, figure_mover(n)->x + figure->shift_x, figure_mover(n)->y + figure->shift_y);
     if (effects) {
         draw_effects(n, ORDER_BEHIND);

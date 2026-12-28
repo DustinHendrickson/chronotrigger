@@ -52,6 +52,7 @@ void controls_bind_key(Action action, u8 key);
 void controls_bind_control(Action action, u16 control);
 bool controls_valid(const Bindings *of);                /* whether a file's can be used */
 bool controls_fast_held(void);
+bool controls_fast_pressed(void);                       /* in this update */
 /* Those of a file from before ACTION_FAST: that gets its usual key and button, or others where the player has those. */
 enum { ACTIONS_BEFORE_FAST = ACTION_FAST };
 void controls_add_fast(Bindings *to);

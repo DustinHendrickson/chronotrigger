@@ -1,36 +1,116 @@
 /* play_options.c: the options and their file (play_options.h). */
+#include <string.h>
+
+#include "input/controls.h"
 #include "nshvc/nshvc.h"
 #include "system/play_options.h"
 
 /* FILE_VERSION goes up when SavedOptions changes. */
-enum { FILE_VERSION = 1 };
+enum { FILE_VERSION = 2 };
 typedef struct SavedOptions {
     u32 version;
-    u8 on[PLAY_OPTIONS];
-    u8 none;
+    u8 values[PLAY_OPTIONS];
 } SavedOptions;
 
+/* The first version had three options, each on or off. They mean the same as the first three do now. */
+enum { FIRST_OPTIONS = 3 };
+typedef struct FirstOptions { u32 version; u8 on[FIRST_OPTIONS], none; } FirstOptions;
+_Static_assert(PLAY_ALWAYS_RUN == FIRST_OPTIONS - 1, "the first version's options come first");
+
+static const u8 choices[PLAY_OPTIONS] = {
+    [PLAY_AUTOSAVE] = 2, [PLAY_FAST] = 3, [PLAY_ALWAYS_RUN] = 2, [PLAY_FAST_SPEED] = 3, [PLAY_ENEMY_LIFE] = 2,
+    [PLAY_ENEMIES] = 4, [PLAY_EXPERIENCE] = 5, [PLAY_MONEY] = 5, [PLAY_MUSIC] = PLAY_LOUDEST + 1,
+    [PLAY_EFFECTS] = PLAY_LOUDEST + 1, [PLAY_MOVIES] = PLAY_LOUDEST + 1, [PLAY_MUTE_AWAY] = 2
+};
 static const char options_file[] = "play.sav";
-static SavedOptions chosen = { .version = FILE_VERSION, .on = { true, true, true } };
+static SavedOptions chosen = {
+    .version = FILE_VERSION,
+    .values = {
+        [PLAY_AUTOSAVE] = true, [PLAY_FAST] = FAST_HOLD, [PLAY_ALWAYS_RUN] = true, [PLAY_FAST_SPEED] = 1,
+        [PLAY_ENEMY_LIFE] = true, [PLAY_ENEMIES] = ENEMIES_NORMAL, [PLAY_EXPERIENCE] = 1, [PLAY_MONEY] = 1,
+        [PLAY_MUSIC] = PLAY_LOUDEST, [PLAY_EFFECTS] = PLAY_LOUDEST, [PLAY_MOVIES] = PLAY_LOUDEST,
+        [PLAY_MUTE_AWAY] = true
+    }
+};
+static bool goes_fast;                  /* by a tap, until the next one */
 bool extra_frame;
 
-/* A file that is not whole is left alone, and everything is as usual. */
-void play_options_start(void)
+/* A choice that there is none of, and all of a file that is not whole, are left alone: that is as usual. */
+static void take(const u8 *values, unsigned count)
 {
-    SavedOptions file;
-
-    if (nshvc_save_read(options_file, &file, sizeof file) == (int)sizeof file && file.version == FILE_VERSION) {
-        chosen = file;
+    for (unsigned option = 0; option < count; option++) {
+        if (values[option] < choices[option]) {
+            chosen.values[option] = values[option];
+        }
     }
 }
 
-bool play_option(PlayOption option)
+void play_options_start(void)
 {
-    return chosen.on[option] != 0;
+    SavedOptions file;
+    FirstOptions first;
+    int bytes = nshvc_save_read(options_file, &file, sizeof file);
+
+    if (bytes == (int)sizeof file && file.version == FILE_VERSION) {
+        take(file.values, PLAY_OPTIONS);
+    } else if (bytes == (int)sizeof first) {
+        memcpy(&first, &file, sizeof first);
+        if (first.version == 1) {
+            take(first.on, FIRST_OPTIONS);
+        }
+    }
 }
 
-void play_option_switch(PlayOption option)
+unsigned play_option(PlayOption option)
 {
-    chosen.on[option] = !chosen.on[option];
+    return chosen.values[option];
+}
+
+void play_option_step(PlayOption option, int way, bool round)
+{
+    int count = choices[option], next = chosen.values[option] + way;
+
+    if (next < 0 || next >= count) {
+        if (!round) {
+            return;
+        }
+        next = (next + count) % count;
+    }
+    chosen.values[option] = (u8)next;
+    if (option == PLAY_FAST) {
+        goes_fast = false;
+    }
     nshvc_save_write(options_file, &chosen, sizeof chosen);
+}
+
+unsigned play_frames(void)
+{
+    enum { SLOWEST = 2 };
+    bool fast = false;
+
+    if (play_option(PLAY_FAST) == FAST_TAP) {
+        goes_fast = goes_fast != controls_fast_pressed();
+        fast = goes_fast;
+    } else if (play_option(PLAY_FAST) == FAST_HOLD) {
+        fast = controls_fast_held();
+    }
+    return fast ? SLOWEST + play_option(PLAY_FAST_SPEED) : 1;
+}
+
+unsigned play_reward_percent(PlayOption option)
+{
+    static const u16 percent[] = { 50, 100, 150, 200, 300 };
+
+    return percent[play_option(option)];
+}
+
+unsigned play_damage_percent(bool by_member, bool to_member)
+{
+    static const struct { u8 enemies_get, members_get; } percent[] = {
+        [ENEMIES_EASY] = { 150, 50 }, [ENEMIES_NORMAL] = { 100, 100 }, [ENEMIES_HARD] = { 75, 150 },
+        [ENEMIES_HARDEST] = { 50, 200 }
+    };
+    unsigned strength = play_option(PLAY_ENEMIES);
+
+    return by_member == to_member ? 100 : to_member ? percent[strength].members_get : percent[strength].enemies_get;
 }

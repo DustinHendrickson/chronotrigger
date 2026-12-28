@@ -14,13 +14,16 @@
 
 #include "system/game.h"
 
-/* The autosave (system/autosave.h) is another such file, auto.sav, with the saved game and its place alone. */
-typedef enum QuickFile { FILE_QUICK, FILE_AUTO, QUICK_FILES } QuickFile;
+/* The autosaves (system/autosave.h) are more such files, with the saved game and its place alone: auto.sav, the newest,
+   and auto2.sav to auto5.sav, each older than the one before. */
+enum { AUTOSAVES = 5 };
+typedef enum QuickFile { FILE_QUICK, FILE_AUTO, QUICK_FILES = FILE_AUTO + AUTOSAVES } QuickFile;
 
 void quick_save_start(void);            /* once: reads the files */
 const Game *quick_save_game(QuickFile file);    /* the game in it; NULL for none */
 bool quick_save_stands_free(void);      /* the party does: what is saved now has a place that any build can load */
-bool quick_save_make_auto(void);        /* at the end of an update, while the party stands free */
+bool quick_save_make_auto(void);        /* at the end of an update, while the party stands free: the newest autosave. The
+                                           one of the same place makes room for it, or else the oldest */
 
 /* ---- for the pause screen, while the sound is paused and before anything of the frame ---- */
 

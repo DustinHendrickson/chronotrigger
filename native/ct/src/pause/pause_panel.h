@@ -6,6 +6,7 @@
 #define CT_PAUSE_PANEL_H
 
 #include "input/controls.h"
+#include "system/play_options.h"
 #include "system/quick_save.h"
 #include "system/types.h"
 
@@ -13,8 +14,9 @@
 typedef enum PauseItem {
     ITEM_RESUME = ACTIONS, ITEM_DEFAULTS,
     ITEM_SAVE, ITEM_LOAD,               /* the quick save (system/quick_save.h) */
-    ITEM_LOAD_AUTO,                     /* the autosave (system/autosave.h) */
+    ITEM_LOAD_AUTO,                     /* to PAGE_AUTOS */
     ITEM_PLAY,                          /* to PAGE_PLAY */
+    ITEM_SOUND,                         /* to PAGE_SOUND */
     ITEM_DISPLAY,                       /* to PAGE_DISPLAY */
     ITEM_LANGUAGE,                      /* English or Japanese */
     ITEM_CINEMATIC,
@@ -22,8 +24,12 @@ typedef enum PauseItem {
     ITEM_WINDOW,                        /* on PAGE_DISPLAY: full screen, or a window */
     ITEM_SIZE, ITEM_RATE, ITEM_FILTER,  /* system/display.h */
     ITEM_BACK,
-    ITEM_AUTOSAVE, ITEM_FAST, ITEM_RUN, /* on PAGE_PLAY: by PlayOption */
+    ITEM_AUTOSAVE, ITEM_FAST, ITEM_FAST_SPEED, ITEM_RUN, ITEM_LIFE,    /* on PAGE_PLAY: panel_option */
+    ITEM_DIFFICULTY,                    /* to PAGE_DIFFICULTY */
     ITEM_PLAY_BACK,
+    ITEM_ENEMIES, ITEM_EXPERIENCE, ITEM_MONEY, ITEM_DIFFICULTY_BACK,            /* on PAGE_DIFFICULTY */
+    ITEM_MUSIC, ITEM_EFFECTS, ITEM_MOVIES, ITEM_AWAY, ITEM_SOUND_BACK,          /* on PAGE_SOUND */
+    ITEM_FIRST_AUTO, ITEM_AUTOS_BACK = ITEM_FIRST_AUTO + AUTOSAVES,     /* on PAGE_AUTOS: the autosaves, the newest first */
     ITEM_YES, ITEM_NO,                  /* the answers on the quick save's page */
     ITEMS, ITEM_NONE = ITEMS
 } PauseItem;
@@ -36,7 +42,8 @@ typedef enum PausePage {
     PAGE_LOAD,                          /* asks whether it is to be loaded */
     PAGE_SAVED,                         /* it was just made */
     PAGE_DISPLAY,                       /* how the picture is shown */
-    PAGE_PLAY                           /* system/play_options.h */
+    PAGE_PLAY, PAGE_DIFFICULTY, PAGE_SOUND,     /* system/play_options.h */
+    PAGE_AUTOS                          /* which of the autosaves */
 } PausePage;
 
 /* What the line at the foot says in place of what the chosen item is, until something else is done. */
@@ -59,6 +66,7 @@ typedef struct PauseShows {
 } PauseShows;
 
 bool panel_offers(PausePage page, PauseItem item);
+bool panel_option(PauseItem item, PlayOption *option);  /* the option that an item is for; false: for none */
 /* Where the hand goes from an item in one of the PAUSE_ directions: up and down go round their list, left and
    right go over to the other list, to what is nearest there. */
 PauseItem panel_next(PausePage page, PauseItem from, u8 way);

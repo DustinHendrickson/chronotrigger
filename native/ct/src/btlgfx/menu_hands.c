@@ -6,6 +6,7 @@
 #include "btlgfx/btlgfx_screen.h"
 #include "data/btlgfx_figures_tables.h"
 #include "data/items_tables.h"
+#include "system/play_options.h"
 
 static void add_sprite(int x, int y, u16 tile, bool hflip, bool vflip)
 {
@@ -109,7 +110,7 @@ static void name_enemy(u8 fighter)
         return;
     }
     subject = enemy_names_hidden[enemy_figures[enemy].kind] != 0 ? HELP_NONE : fighter;
-    if (enemy_life_shown && enemy_life_known[enemy]) {
+    if ((enemy_life_shown || play_option(PLAY_ENEMY_LIFE)) && enemy_life_known[enemy]) {
         BattleGfxHelpMessage11(subject);
     } else {
         BattleGfxHelpMessage12(subject);

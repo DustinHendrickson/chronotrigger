@@ -13,6 +13,7 @@
 
 #include "movie/movie.h"
 #include "nshvc/nshvc.h"
+#include "sound/loudness.h"
 
 enum { MOVIE_HZ = 37800, UPDATE_FRAMES = MOVIE_HZ / 60 };
 enum { GROUPS = 18, GROUP_BYTES = 128, GROUP_HEAD = 16, PARTS = 8, PART_VALUES = 28, SIDES = 2 };
@@ -127,6 +128,8 @@ void movie_mix(float *lr, u32 frames)
     static bool plays, stands;          /* it has come too far, and waits until the game is there too */
     static float swell;                 /* it begins softly, so that nothing clicks, and fades out when it is skipped */
     static bool made;
+    static float loud;
+    const float wanted = loudness_of(LOUD_MOVIES), step = 1.0f / 1024.0f;
     u32 now = atomic_load_explicit(&due, memory_order_acquire);
     bool fades = atomic_load_explicit(&fades_out, memory_order_relaxed);
     double until = (double)atomic_load_explicit(&there_until, memory_order_acquire) - TAPS;
@@ -144,6 +147,7 @@ void movie_mix(float *lr, u32 frames)
         plays = true;
         stands = false;
         swell = 0.0f;
+        loud = wanted;
     }
     if (stands && place > now) {
         return;
@@ -163,6 +167,8 @@ void movie_mix(float *lr, u32 frames)
         swell += fades ? -60.0f / (FADE_UPDATES * NSHVC_SOUND_HZ) : 1.0f / FADE_FRAMES;
         swell = swell < 0.0f ? 0.0f : swell > 1.0f ? 1.0f : swell;
         volume = volume < swell ? volume : swell;
+        loud = wanted - loud > step ? loud + step : loud - wanted > step ? loud - step : wanted;
+        volume *= loud;
         for (unsigned side = 0; side < SIDES; side++) {
             lr[2 * frame + side] += value_at(place, side) * volume;
         }

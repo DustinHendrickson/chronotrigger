@@ -328,6 +328,7 @@ static Flow give_rewards(void)
         if (battle_request.no_spoils) {
             spoils.experience = spoils.money = spoils.technique_points = 0;
         } else {
+            spoils_by_choice();
             BattleExperienceToMoney();
             BattleAddMoney(spoils.money);
             BattleShareRewards();

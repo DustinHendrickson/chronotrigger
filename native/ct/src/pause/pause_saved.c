@@ -166,6 +166,11 @@ static void put_question(ArtScreen *screen, PausePage page)
     }
 }
 
+const u16 *saved_chapter(const Game *saved)
+{
+    return pause_chapters[chapter_of(saved)];
+}
+
 void saved_draw(ArtScreen *screen, const Game *saved, PausePage page)
 {
     /* The chapter's, the question's, the figures' and the party's. The two at the foot are where the menu has them. */

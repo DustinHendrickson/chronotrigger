@@ -78,6 +78,23 @@ static u8 moves_of(u8 held, u8 pressed)
     return 0;
 }
 
+/* An option is changed by left and right too. Those that go from little to much stop at either end. */
+static bool change_option(int way, bool chosen)
+{
+    PlayOption option;
+
+    if (!panel_option(shows.chosen, &option)) {
+        return false;
+    }
+    play_option_step(option, way, chosen);
+    if (option == PLAY_EFFECTS) {
+        enum { HAND_EFFECT = 0 };
+
+        SoundSendDirect(SOUND_EFFECT, HAND_EFFECT, SOUND_MIDDLE, 0);    /* so that it is heard how loud they are */
+    }
+    return true;
+}
+
 static void move(u8 moves)
 {
     if (moves == 0) {
@@ -85,6 +102,9 @@ static void move(u8 moves)
     }
     shows.asks_again = ITEM_NONE;
     shows.says = SAYS_NOTHING;
+    if ((moves & (PAUSE_LEFT | PAUSE_RIGHT)) != 0 && change_option(moves & PAUSE_LEFT ? -1 : 1, false)) {
+        return;
+    }
     shows.chosen = panel_next(shows.page, shows.chosen, moves);
 }
 
@@ -106,8 +126,12 @@ static void controls_changed(void)
     settings_save();
 }
 
+/* On the sound's page the song goes on, so that it is heard how loud it is. */
 static void go_to(PausePage page, PauseItem chosen)
 {
+    if ((page == PAGE_SOUND) != (shows.page == PAGE_SOUND)) {
+        hold_sound(page != PAGE_SOUND);
+    }
     shows.page = page;
     shows.chosen = chosen;
 }
@@ -141,13 +165,27 @@ static void ask_to_load(QuickFile file)
     } else if (quick_save_game(file) != NULL) {
         shows.says = SAYS_OTHER_VERSION;
     } else {
-        shows.says = file == FILE_AUTO ? SAYS_NO_AUTOSAVE : SAYS_NO_QUICK_SAVE;
+        shows.says = SAYS_NO_QUICK_SAVE;
     }
 }
 
-static PauseItem load_item(void)
+static void show_autosaves(void)
 {
-    return shows.file == FILE_AUTO ? ITEM_LOAD_AUTO : ITEM_LOAD;
+    if (quick_save_game(FILE_AUTO) != NULL) {
+        go_to(PAGE_AUTOS, ITEM_FIRST_AUTO);
+    } else {
+        shows.says = SAYS_NO_AUTOSAVE;
+    }
+}
+
+/* Back to where the file was chosen that was asked about. */
+static void leave_question(void)
+{
+    if (shows.file == FILE_QUICK) {
+        go_to(PAGE_FIRST, ITEM_LOAD);
+    } else {
+        go_to(PAGE_AUTOS, (PauseItem)(ITEM_FIRST_AUTO + shows.file - FILE_AUTO));
+    }
 }
 
 /* From another page back to where the screen was. */
@@ -155,10 +193,16 @@ static void leave_page(void)
 {
     static const PauseItem from[] = {
         [PAGE_FIRST] = ITEM_RESUME, [PAGE_SAVE] = ITEM_SAVE, [PAGE_SAVED] = ITEM_RESUME, [PAGE_DISPLAY] = ITEM_DISPLAY,
-        [PAGE_PLAY] = ITEM_PLAY
+        [PAGE_PLAY] = ITEM_PLAY, [PAGE_SOUND] = ITEM_SOUND, [PAGE_AUTOS] = ITEM_LOAD_AUTO
     };
 
-    go_to(PAGE_FIRST, shows.page == PAGE_LOAD ? load_item() : from[shows.page]);
+    if (shows.page == PAGE_LOAD) {
+        leave_question();
+    } else if (shows.page == PAGE_DIFFICULTY) {
+        go_to(PAGE_PLAY, ITEM_DIFFICULTY);
+    } else {
+        go_to(PAGE_FIRST, from[shows.page]);
+    }
 }
 
 /* It is loaded while the sound still stands, which then goes on with the one that was loaded. A quick save made in
@@ -170,7 +214,7 @@ static void answer_yes(void)
     } else if (quick_save_load(shows.file)) {
         close_screen();
     } else {
-        go_to(PAGE_FIRST, load_item());
+        leave_question();
         shows.says = SAYS_NOT_LOADED;
     }
 }
@@ -197,15 +241,16 @@ static void choose(PauseItem item)
         ask_to_load(FILE_QUICK);
         break;
     case ITEM_LOAD_AUTO:
-        ask_to_load(FILE_AUTO);
+        show_autosaves();
         break;
     case ITEM_PLAY:
         go_to(PAGE_PLAY, ITEM_AUTOSAVE);
         break;
-    case ITEM_AUTOSAVE:
-    case ITEM_FAST:
-    case ITEM_RUN:
-        play_option_switch((PlayOption)(item - ITEM_AUTOSAVE));
+    case ITEM_DIFFICULTY:
+        go_to(PAGE_DIFFICULTY, ITEM_ENEMIES);
+        break;
+    case ITEM_SOUND:
+        go_to(PAGE_SOUND, ITEM_MUSIC);
         break;
     case ITEM_YES:
         answer_yes();
@@ -213,6 +258,9 @@ static void choose(PauseItem item)
     case ITEM_NO:
     case ITEM_BACK:
     case ITEM_PLAY_BACK:
+    case ITEM_DIFFICULTY_BACK:
+    case ITEM_SOUND_BACK:
+    case ITEM_AUTOS_BACK:
         leave_page();
         break;
     case ITEM_DISPLAY:
@@ -252,7 +300,13 @@ static void choose(PauseItem item)
         }
         break;
     default:
-        shows.asks_for_key = true;
+        if ((unsigned)item < ACTIONS) {
+            shows.asks_for_key = true;
+        } else if (item >= ITEM_FIRST_AUTO && item < ITEM_AUTOS_BACK) {
+            ask_to_load((QuickFile)(FILE_AUTO + item - ITEM_FIRST_AUTO));
+        } else {
+            (void)change_option(1, true);
+        }
         break;
     }
 }

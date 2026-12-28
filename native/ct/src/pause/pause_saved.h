@@ -14,6 +14,7 @@
 /* Where the two answers stand, in dots. */
 enum { SAVED_ANSWERS_X = 200, SAVED_YES_Y = 96, SAVED_NO_Y = 112 };
 
+const u16 *saved_chapter(const Game *saved);            /* its name, for art_story_name */
 void saved_draw(ArtScreen *screen, const Game *saved, PausePage page);          /* PAGE_FIRST is none of its own */
 
 #endif

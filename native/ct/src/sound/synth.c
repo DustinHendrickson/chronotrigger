@@ -12,6 +12,7 @@
 #include <math.h>
 #include <string.h>
 
+#include "sound/loudness.h"
 #include "system/state.h"
 
 typedef enum Stage { SILENT, RISING, FALLING, SUSTAINED, LET_GO } Stage;
@@ -40,6 +41,8 @@ static bool group_sounds[SYNTH_GROUPS];         /* a voice of it may still sound
 static float main_volume;
 static bool held;
 static float open;                              /* 1, or on the way to 0 when it is held and back */
+
+static float loud[2];                           /* the song and the effects, on the way to what the player wants */
 
 /* Of the values before, at, and two after a place in a sample, by how far on it is. */
 static float weights[SMOOTHING][SMOOTHED];
@@ -131,6 +134,8 @@ void synth_reset(void)
     main_volume = 0.0f;
     held = false;
     open = 1.0f;
+    loud[0] = loudness_of(LOUD_MUSIC);
+    loud[1] = loudness_of(LOUD_EFFECTS);
     start_noises();
     echo_volume = 0.0f;
     echo_feedback = 0.0f;
@@ -422,8 +427,8 @@ static void step_group(unsigned group, float mix[2], float into_echo[2])
         }
     }
     for (unsigned side = 0; side < 2; side++) {
-        mix[side] += dry[side];
-        into_echo[side] += wet[side];
+        mix[side] += dry[side] * loud[group != 0];
+        into_echo[side] += wet[side] * loud[group != 0];
     }
 }
 
@@ -438,8 +443,21 @@ static bool step_hold(void)
     return true;
 }
 
+/* A frame nearer to how loud the player wants it, in a time that nothing clicks in. */
+static void step_loudness(const float wanted[2])
+{
+    const float step = 1.0f / 1024.0f;
+
+    for (unsigned part = 0; part < 2; part++) {
+        float left = wanted[part] - loud[part];
+
+        loud[part] = left > step ? loud[part] + step : left < -step ? loud[part] - step : wanted[part];
+    }
+}
+
 void synth_render(float *lr, u32 frames)
 {
+    const float wanted[2] = { loudness_of(LOUD_MUSIC), loudness_of(LOUD_EFFECTS) };
     u16 sounding[SYNTH_GROUPS]; /* a note only starts between two calls */
     unsigned count = 0;
 
@@ -456,6 +474,7 @@ void synth_render(float *lr, u32 frames)
         if (!step_hold()) {
             return;
         }
+        step_loudness(wanted);
         for (unsigned i = 0; i < count; i++) {
             step_group(sounding[i], mix, into_echo);
         }
