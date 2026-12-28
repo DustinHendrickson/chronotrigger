@@ -99,6 +99,6 @@ void SoundPlayAnew(void);               /* the song last asked for begins anew, 
    emptied also when there is nothing to hear it with. So none is lost. */
 enum { SOUND_TICK_HZ = 190, SOUND_QUEUE_BYTES = 65536 };
 void sound_tick(void);
-void sound_mix(float *lr, u32 frames);  /* the rules and the synthesizer they play, added into the engine's stream */
+void sound_mix(float *lr, u32 fine_frames);     /* the rules and the synthesizer they play, added into the engine's fine stream */
 
 #endif

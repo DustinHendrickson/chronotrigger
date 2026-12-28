@@ -9,13 +9,13 @@ thread as native C and play a synthesizer of the game's own.
 | `sound/sound_request.c`, `song_play.c`, `sound_start.c` | the game's side: a request becomes a message |
 | `sound/message.h` | the messages, and the one small answer that comes back |
 | `sound/driver/*.c` | the rules, file by file as in the record: tracks, notes, slides, vibrato, fades, songs, effects |
-| `sound/synth.c` | the voices: samples, envelopes, noise, pitch bent by another voice, echo |
+| `sound/synth.c` | the voices, at 96,120 Hz: samples, envelopes, noise, pitch bent by another voice, echo |
 | `sound/sound_state.c` | the sound's part of the quick save |
 | `data/sound_tables.h`, `tools/convert/sound.py` | songs and effects as events, instruments as 16-bit sound |
 
 ## Time
 
-A step is due every 5.25 ms, which is 168 frames of the mix: both went by one clock in the original. `sound_mix` counts the
+A step is due every 5.25 ms, which is 168 frames of 32,040 a second: both went by one clock in the original. `sound_mix` counts the
 frames it makes and runs a step whenever they are used up, so that no clock of the computer comes into it. A tempo is added to
 a clock at each step, and each time that runs over there is a music tick. The effects have a clock of their own at a fixed
 tempo. The game's fades go on every seventh step.
@@ -72,6 +72,18 @@ ever dropped or ends for want of one. Only slots in use cost any work. What that
 - Nothing is sent, so there is no silence before a song, and nothing waits for a transfer.
 - Any sample can take the place of a song's first one (`SOUND_OTHER_SAMPLE`). Before, one longer than that was refused.
 - The effects sound right under song 63 too, whose data was longer than its room and lay over theirs.
+
+**The highest sound.** The original made one frame of sound 32,040 times a second, so it had nothing above 16 kHz. An
+instrument is a sample, and a note played faster than its sample was recorded has more to it than that: 28 hundredths of
+what the songs play, by loudness, in their first half minute. In the original that did not only get lost. It folded back
+down as tones that are in no instrument, some as loud as the note.
+
+The frame is still what everything goes by: envelopes, pitches, steps, the echo's length. But the engine takes three
+frames of sound for each (`mix_fine`), and a voice is read there too, by the engine's curve (`nshvc_sound_curve`): the
+original's soft bell, ended where the sample's own sound ends. So a note has all that is in its sample, and nothing
+that is not. Up to 8 kHz the songs together are as they were to a tenth of a decibel; a song made of very high notes, as
+0x43, loses the false low ones. The noise has nothing between its values, so it is a wave through them. The movies' sound,
+recorded at 37,800 Hz, is heard whole as well.
 
 **The echo's memory.** A new length of the echo made the sound program wait and empty it. Now what is on its way in the echo is
 still heard, at its own time, and what comes after goes in at the new length (`synth_echo_length`).

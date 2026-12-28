@@ -1,8 +1,9 @@
 /*
  * synth.c: the voices and their mix (synth.h). A voice reads its sample at a
- * place between two values, smoothed over four of them by a bell curve, the
- * soft top the samples were made for. It starts at a sample's second value: a
- * high note that skips every other one sounds of those it meets. It goes into
+ * place between two values by the engine's curve, which has the soft top the
+ * samples were made for. It does so three times in each frame, so that a high
+ * note is heard with all that is in its sample. It starts at a sample's second
+ * value, as the original did. It goes into
  * the mix and, if it is routed there, into the echo. That puts it down for as
  * many frames later as the echo is long. What a frame has waiting passes a
  * filter of eight taps, is heard at a volume of its own and goes in again.
@@ -12,6 +13,7 @@
 #include <math.h>
 #include <string.h>
 
+#include "nshvc/nshvc.h"
 #include "system/state.h"
 
 typedef enum Stage { SILENT, RISING, FALLING, SUSTAINED, LET_GO } Stage;
@@ -20,6 +22,7 @@ typedef struct SynthVoice {
     SynthSample sample;
     u32 at;                     /* the place in the sample, and how far on to the next value */
     float between;
+    bool looped;                /* it has been round: what lies before the loop is its end */
     float ahead;                /* how far it is past the start of the last four values it took (held_rate) */
     float rate, next_rate;
     u32 rate_after;             /* frames until the next rate takes the place of this one; 0: there is none */
@@ -30,7 +33,8 @@ typedef struct SynthVoice {
     bool noise, echo, bent;
 } SynthVoice;
 
-enum { SMOOTHING = 256, SMOOTHED = 4, ECHO_LONGEST = 15 * 512, ECHO_ROOM = ECHO_LONGEST + 1, ECHO_TAPPED = 8 };
+enum { AROUND = NSHVC_SOUND_CURVE, AROUND_BEFORE = NSHVC_SOUND_CURVE_BEFORE };
+enum { ECHO_LONGEST = 15 * 512, ECHO_ROOM = ECHO_LONGEST + 1, ECHO_TAPPED = 8 };
 #define LET_GO_STEP (1.0f / 256.0f)     /* 8 ms, for a note and for all of it */
 #define HOLD_STEP LET_GO_STEP
 
@@ -41,19 +45,17 @@ static float main_volume;
 static bool held;
 static float open;                              /* 1, or on the way to 0 when it is held and back */
 
-/* Of the values before, at, and two after a place in a sample, by how far on it is. */
-static float weights[SMOOTHING][SMOOTHED];
-static bool weights_made;
-
 typedef struct Noise {
     u32 bits;                                   /* 15 that feed on themselves */
     float step, due;
+    float past[2 * AROUND];                     /* its values, twice over, the oldest from `newest` on */
+    u32 newest;
 } Noise;
 static Noise noises[SYNTH_GROUPS];
 
-static float echo_line[ECHO_ROOM][2];           /* what is to be heard, a ring from echo_at on */
+static float echo_line[ECHO_ROOM][SYNTH_FINE][2];       /* what is to be heard, a ring from echo_at on */
 static u32 echo_frames, echo_at;
-static float echo_heard[ECHO_TAPPED][2];        /* the line's last eight frames, from echo_newest back */
+static float echo_heard[ECHO_TAPPED][SYNTH_FINE][2];    /* the line's last eight frames, from echo_newest back */
 static unsigned echo_newest;
 static float echo_taps[ECHO_TAPPED], echo_volume, echo_feedback;
 
@@ -81,25 +83,6 @@ SynthEnvelope synth_envelope_of(u8 attack, u8 decay, u8 sustain_level, u8 sustai
     return envelope;
 }
 
-static void make_weights(void)
-{
-    for (unsigned i = 0; i < SMOOTHING; i++) {
-        float on = (float)i / SMOOTHING;
-        float sum = 0.0f;
-
-        for (int k = 0; k < SMOOTHED; k++) {
-            float distance = on - (float)(k - 1);
-
-            weights[i][k] = expf(-1.26f * distance * distance);
-            sum += weights[i][k];
-        }
-        for (int k = 0; k < SMOOTHED; k++) {
-            weights[i][k] /= sum;
-        }
-    }
-    weights_made = true;
-}
-
 static u32 next_noise_bits(u32 bits)
 {
     return bits >> 1 | ((bits ^ bits >> 1) & 1) << 14;
@@ -123,9 +106,6 @@ static void start_noises(void)
 
 void synth_reset(void)
 {
-    if (!weights_made) {
-        make_weights();
-    }
     memset(voices, 0, sizeof voices);
     memset(group_sounds, 0, sizeof group_sounds);
     main_volume = 0.0f;
@@ -168,6 +148,7 @@ void synth_key_on(unsigned v, SynthSample sample)
     voice->sample = sample;
     voice->at = sample.length > 1 ? 1 : 0;
     voice->between = 0.0f;
+    voice->looped = false;
     voice->ahead = 0.0f;
     take_next_rate(voice);
     voice->level = 0.0f;
@@ -256,14 +237,30 @@ static float within_one(float value)
 }
 
 /* The next value of the noise, or the same one again until its rate asks for another. */
-static float next_noise(Noise *noise)
+static void next_noise(Noise *noise)
 {
     noise->due += noise->step;
     if (noise->due >= 1.0f) {
         noise->due -= 1.0f;
         noise->bits = next_noise_bits(noise->bits);
     }
-    return (float)(noise->bits >= 0x4000 ? (s32)noise->bits - 0x8000 : (s32)noise->bits) / 0x4000;
+    noise->past[noise->newest] = noise->past[noise->newest + AROUND]
+        = (float)(noise->bits >= 0x4000 ? (s32)noise->bits - 0x8000 : (s32)noise->bits) / 0x4000;
+    noise->newest = (noise->newest + 1) % AROUND;
+}
+
+/* The noise in this frame. There is nothing between two of its values to find: this is a wave through them, half a
+   millisecond behind. */
+static void noise_now(const Noise *noise, float fine[SYNTH_FINE])
+{
+    for (unsigned part = 0; part < SYNTH_FINE; part++) {
+        const float *weight = nshvc_sound_curve_flat((float)part / SYNTH_FINE);
+
+        fine[part] = 0.0f;
+        for (unsigned i = 0; i < AROUND; i++) {
+            fine[part] += weight[i] * noise->past[noise->newest + i];
+        }
+    }
 }
 
 /* What a fall takes off a level in one frame. The quieter a note, the more even its fall, so that it does end. */
@@ -320,6 +317,7 @@ static void step_place(SynthVoice *voice, float rate)
         return;
     }
     if (sample->loop < sample->length) {
+        voice->looped = true;
         voice->at = sample->loop + (voice->at - sample->length) % (sample->length - sample->loop);
     } else {
         voice->at = 0;
@@ -349,10 +347,50 @@ static float held_rate(SynthVoice *voice, float rate)
     return voice->ahead - from;
 }
 
-/* One frame of a voice before its volumes. `below` is what the voice below gave in this frame. */
-static float step_voice(SynthVoice *voice, float noise, float below)
+/* A sample's value so far from its start as the voice comes by there: round its loop, and nothing beyond its ends. */
+static float value_by(const SynthVoice *voice, s32 at)
 {
-    float value, rate;
+    const SynthSample *sample = &voice->sample;
+    s32 length = (s32)sample->length, loop = (s32)sample->loop, round = length - loop;
+
+    if (at >= length) {
+        return round > 0 ? sample->values[loop + (at - length) % round] : 0.0f;
+    }
+    if (voice->looped && at < loop) {
+        return sample->values[length - 1 - (loop - 1 - at) % round];
+    }
+    return at < 0 ? 0.0f : sample->values[at];
+}
+
+/* What a voice gives so far on from its place. */
+static float value_on(const SynthVoice *voice, float rate, float on)
+{
+    float place = voice->between + on, values[AROUND], sums[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+    u32 whole = (u32)place;
+    const float *weight = nshvc_sound_curve(rate, place - (float)whole);
+    s32 first = (s32)(voice->at + whole) - AROUND_BEFORE;
+
+    if (first >= (voice->looped ? (s32)voice->sample.loop : 0) && first + AROUND <= (s32)voice->sample.length) {
+        for (s32 i = 0; i < AROUND; i++) {
+            values[i] = voice->sample.values[first + i];
+        }
+    } else {
+        for (s32 i = 0; i < AROUND; i++) {
+            values[i] = value_by(voice, first + i);
+        }
+    }
+    for (unsigned i = 0; i < AROUND; i += 4) {
+        for (unsigned k = 0; k < 4; k++) {
+            sums[k] += weight[i + k] * values[i + k];
+        }
+    }
+    return (sums[0] + sums[1] + sums[2] + sums[3]) / 32768.0f;
+}
+
+/* One frame of a voice before its volumes. `below` is what the voice below gave at the start of this frame. */
+static void step_voice(SynthVoice *voice, const float noise[SYNTH_FINE], float below, float out[SYNTH_FINE])
+{
+    float rate;
 
     if (voice->rate_after == 1) {
         take_next_rate(voice);
@@ -360,31 +398,25 @@ static float step_voice(SynthVoice *voice, float noise, float below)
         voice->rate_after--;
     }
     step_envelope(voice);
-    if (voice->noise) {
-        value = noise;
-    } else {
-        const s16 *values = voice->sample.values + voice->at;
-        const float *weight = weights[(unsigned)(voice->between * SMOOTHING) % SMOOTHING];
-
-        value = (weight[0] * values[-1] + weight[1] * values[0] + weight[2] * values[1] + weight[3] * values[2])
-                / 32768.0f;
+    rate = held_rate(voice, voice->bent ? bent_rate(voice->rate, below) : voice->rate);
+    for (unsigned part = 0; part < SYNTH_FINE; part++) {
+        out[part] = voice->level
+                    * (voice->noise ? noise[part] : value_on(voice, rate, rate * (float)part / SYNTH_FINE));
     }
-    value *= voice->level;
-    rate = voice->bent ? bent_rate(voice->rate, below) : voice->rate;
-    step_place(voice, held_rate(voice, rate));
-    return value;
+    step_place(voice, rate);
 }
 
-/* One frame of the echo on one side: what is heard of it. `in` is what the voices send it. */
-static float step_echo(unsigned side, float in)
+/* One part of a frame of the echo on one side: what is heard of it. `in` is what the voices send it. The filter's taps
+   are a frame apart, whatever is heard between them. */
+static float step_echo(unsigned part, unsigned side, float in)
 {
-    float *later = &echo_line[(echo_at + echo_frames) % ECHO_ROOM][side];
+    float *later = &echo_line[(echo_at + echo_frames) % ECHO_ROOM][part][side];
     float heard = 0.0f;
 
-    echo_heard[echo_newest][side] = echo_line[echo_at][side];
-    echo_line[echo_at][side] = 0.0f;
+    echo_heard[echo_newest][part][side] = echo_line[echo_at][part][side];
+    echo_line[echo_at][part][side] = 0.0f;
     for (unsigned tap = 0; tap < ECHO_TAPPED; tap++) {
-        heard += echo_heard[(echo_newest + 1 + tap) % ECHO_TAPPED][side] * echo_taps[tap];
+        heard += echo_heard[(echo_newest + 1 + tap) % ECHO_TAPPED][part][side] * echo_taps[tap];
     }
     heard = within_one(heard);
     *later = within_one(*later + in + heard * echo_feedback);     /* there is something when it was longer before */
@@ -401,29 +433,44 @@ static bool still_sounds(unsigned group)
     return false;
 }
 
-/* One frame of a group, added to the mix and to what goes into the echo. */
-static void step_group(unsigned group, float mix[2], float into_echo[2])
-{
-    float dry[2] = { 0.0f, 0.0f }, wet[2] = { 0.0f, 0.0f };
-    float noise = next_noise(&noises[group]);
-    float out = 0.0f;           /* of the voice before in this frame, for the one it bends */
+typedef float Frame[SYNTH_FINE][2];
 
+/* One frame of a group, added to the mix and to what goes into the echo. */
+static void step_group(unsigned group, Frame mix, Frame into_echo)
+{
+    Frame dry = { { 0.0f } }, wet = { { 0.0f } };
+    float noise[SYNTH_FINE], out[SYNTH_FINE] = { 0.0f };
+    float below = 0.0f;         /* of the voice before in this frame, for the one it bends */
+
+    next_noise(&noises[group]);
     for (unsigned v = first_voice(group); v < first_voice(group + 1); v++) {
         SynthVoice *voice = &voices[v];
 
-        out = voice->stage == SILENT ? 0.0f : step_voice(voice, noise, out);
-        for (unsigned side = 0; side < 2; side++) {
-            float part = out * voice->volume[side];
+        if (voice->stage == SILENT) {
+            below = 0.0f;
+            continue;
+        }
+        if (voice->noise) {
+            noise_now(&noises[group], noise);
+        }
+        step_voice(voice, noise, below, out);
+        below = out[0];
+        for (unsigned part = 0; part < SYNTH_FINE; part++) {
+            for (unsigned side = 0; side < 2; side++) {
+                float add = out[part] * voice->volume[side];
 
-            dry[side] = within_one(dry[side] + part);
-            if (voice->echo) {
-                wet[side] = within_one(wet[side] + part);
+                dry[part][side] = within_one(dry[part][side] + add);
+                if (voice->echo) {
+                    wet[part][side] = within_one(wet[part][side] + add);
+                }
             }
         }
     }
-    for (unsigned side = 0; side < 2; side++) {
-        mix[side] += dry[side];
-        into_echo[side] += wet[side];
+    for (unsigned part = 0; part < SYNTH_FINE; part++) {
+        for (unsigned side = 0; side < 2; side++) {
+            mix[part][side] += dry[part][side];
+            into_echo[part][side] += wet[part][side];
+        }
     }
 }
 
@@ -451,7 +498,7 @@ void synth_render(float *lr, u32 frames)
         }
     }
     for (u32 frame = 0; frame < frames; frame++) {
-        float mix[2] = { 0.0f, 0.0f }, into_echo[2] = { 0.0f, 0.0f };
+        Frame mix = { { 0.0f } }, into_echo = { { 0.0f } };
 
         if (!step_hold()) {
             return;
@@ -460,10 +507,13 @@ void synth_render(float *lr, u32 frames)
             step_group(sounding[i], mix, into_echo);
         }
         echo_newest = (echo_newest + 1) % ECHO_TAPPED;
-        for (unsigned side = 0; side < 2; side++) {
-            float out = mix[side] * main_volume + step_echo(side, into_echo[side]) * echo_volume;
+        for (unsigned part = 0; part < SYNTH_FINE; part++) {
+            for (unsigned side = 0; side < 2; side++) {
+                float out = mix[part][side] * main_volume
+                            + step_echo(part, side, into_echo[part][side]) * echo_volume;
 
-            lr[2 * frame + side] += out * open;
+                *lr++ += out * open;
+            }
         }
         echo_at = (echo_at + 1) % ECHO_ROOM;
     }

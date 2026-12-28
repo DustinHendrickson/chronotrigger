@@ -128,10 +128,10 @@ static void draw(float between)
 }
 
 /* On the audio thread. */
-static void mix(float *lr, u32 frames)
+static void mix(float *lr, u32 fine_frames)
 {
-    sound_mix(lr, frames);
-    movie_mix(lr, frames);
+    sound_mix(lr, fine_frames);
+    movie_mix(lr, fine_frames);
 }
 
 int main(int argc, char **argv)
@@ -146,7 +146,7 @@ int main(int argc, char **argv)
         .run_ahead = STATE_RUNS_AHEAD ? FRAMES_LATE_MOST : 0,
         .ahead = run_ahead,
         .music = { .hz = SOUND_TICK_HZ, .tick = sound_tick, .queue_bytes = SOUND_QUEUE_BYTES,
-                   .mix = mix }
+                   .mix_fine = mix }
     };
 
     return nshvc_run(&game, argc, argv);

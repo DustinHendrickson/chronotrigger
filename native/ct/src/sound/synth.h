@@ -17,12 +17,13 @@
  * There is a group for each of the 256 effects on each of the game's two lines. An effect started again on its line
  * takes its own place, and the two sets of effects are never there together, so they cannot run out.
  */
-enum { SYNTH_HZ = NSHVC_SOUND_HZ };
+/* A frame is the time that all of it goes by: envelopes, rates and the echo's length. Of the sound there are so many
+   frames in each. */
+enum { SYNTH_HZ = NSHVC_SOUND_HZ, SYNTH_FINE = NSHVC_SOUND_FINE };
 enum { SYNTH_SONG_VOICES = 8, SYNTH_EFFECTS = 2 * 256, SYNTH_EFFECT_VOICES = 2 };
 enum { SYNTH_GROUPS = 1 + SYNTH_EFFECTS, SYNTH_VOICES = SYNTH_SONG_VOICES + SYNTH_EFFECTS * SYNTH_EFFECT_VOICES };
 
-/* Sound values, with one more before the first and three after the last that the smoothing reads. The end goes back to
-   `loop`, or, when that is `length`, stops the voice. */
+/* Sound values. The end goes back to `loop`, or, when that is `length`, stops the voice. */
 typedef struct SynthSample { const s16 *values; u32 length, loop; } SynthSample;
 
 /* How a note's level moves, from 0 to 1: up to the top, down to `sustain`, then on down more slowly until it is let go.
@@ -51,6 +52,6 @@ void synth_echo(float volume, float feedback, const float taps[8]);     /* the f
 void synth_hold(bool on);                               /* all of it stands still, faded out and in within 8 ms */
 void synth_shut(void);                                  /* it was held long ago: nothing is left to fade out */
 
-void synth_render(float *lr, u32 frames);               /* added to lr */
+void synth_render(float *lr, u32 frames);               /* SYNTH_FINE times as many, added to lr */
 
 #endif
