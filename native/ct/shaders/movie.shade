@@ -69,7 +69,34 @@ void mix_in(inout vec3 sum, inout float weights, vec3 colour, vec2 from, vec2 wa
 /* A texel of the picture, not of what is below it. */
 vec3 texel(ivec2 at) { return nshvc_image(min(at, PICTURE - 1)).rgb; }
 
+/* In a window with fewer pixels than the picture has texels the twelve would leave some out, and lines would come and go
+   as they move. So there a pixel is made from all that it covers, `wide` texels each way: a sinc under a Hamming window. */
+float cover(float from, float wide) {
+    float at = 3.14159265 * from / wide;
+
+    return abs(from) >= wide ? 0.0 : (abs(at) < 0.001 ? 1.0 : sin(at) / at) * (0.54 + 0.46 * cos(at));
+}
+
+vec3 smaller(vec2 place, float wide) {
+    ivec2 first = ivec2(ceil(place - wide)), last = ivec2(floor(place + wide));
+    vec3 sum = vec3(0.0);
+    float weights = 0.0;
+
+    for (int y = first.y; y <= last.y; y++) {
+        for (int x = first.x; x <= last.x; x++) {
+            float weight = cover(float(x) - place.x, wide) * cover(float(y) - place.y, wide);
+
+            sum += weight * texel(max(ivec2(x, y), ivec2(0)));
+            weights += weight;
+        }
+    }
+    return clamp(sum / weights, 0.0, 1.0);
+}
+
 vec4 shade(vec2 uv) {
+    if (nshvc_input(7) > 1.0) {
+        return vec4(smaller(uv - 0.5, min(nshvc_input(7), 4.0)), 1.0);
+    }
     /* with a grain it is the sheet, else the picture alone */
     vec2 place = (nshvc_input(1) > 0.0 ? uv * vec2(1.0, float(PICTURE.y) / float(PICTURE.y + TILE)) : uv) - 0.5;
     vec2 p = fract(place);

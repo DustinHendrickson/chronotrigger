@@ -105,13 +105,50 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
 endif()
 
 # Keep the trained weights in the executable, including in data-free builder packages.
-if(APPLE AND NSHVC_HOST MATCHES "^(macos|ios)$")
+set(movie_models "${CMAKE_CURRENT_SOURCE_DIR}/models")
+set(movie_weights "${movie_models}/c96.bin;${movie_models}/c160.bin")
+if(NSHVC_RENDER STREQUAL "metal")
   enable_language(OBJC)
   target_sources(ct PRIVATE src/movie/movie_gpu.m)
-  target_compile_definitions(ct PRIVATE CT_MOVIE_METAL)
+  target_compile_definitions(ct PRIVATE CT_MOVIE_GPU)
   set_source_files_properties(src/movie/movie_gpu.m PROPERTIES
     COMPILE_OPTIONS "-fobjc-arc"
-    COMPILE_DEFINITIONS "MODEL_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/models/\""
-    OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/models/c96.bin;${CMAKE_CURRENT_SOURCE_DIR}/models/c160.bin")
-  target_link_libraries(ct PRIVATE "-framework MetalPerformanceShadersGraph")
+    COMPILE_DEFINITIONS "MODEL_DIR=\"${movie_models}/\""
+    OBJECT_DEPENDS "${movie_weights}")
+  target_link_libraries(ct PRIVATE "-framework MetalPerformanceShaders" "-framework MetalPerformanceShadersGraph")
+elseif(NSHVC_RENDER MATCHES "^(vulkan|d3d11|d3d12)$")
+  target_compile_definitions(ct PRIVATE CT_MOVIE_GPU)
+  set(movie_shader "${CMAKE_CURRENT_SOURCE_DIR}/compute/movie.hlsl")
+  if(NSHVC_RENDER STREQUAL "vulkan")
+    find_program(GLSLANG_VALIDATOR glslangValidator REQUIRED NO_CMAKE_FIND_ROOT_PATH)
+    set(movie_program "${CMAKE_CURRENT_BINARY_DIR}/movie.spv")
+    add_custom_command(OUTPUT "${movie_program}"
+      COMMAND "${GLSLANG_VALIDATOR}" -D -g0 -V -S comp -e main -o "${movie_program}" "${movie_shader}"
+      DEPENDS "${movie_shader}" VERBATIM)
+    target_sources(ct PRIVATE compute/vulkan.c "${movie_program}")
+    if(NSHVC_VULKAN_INCLUDE)
+      target_include_directories(ct PRIVATE "${NSHVC_VULKAN_INCLUDE}")
+    endif()
+  else()
+    set(movie_program "${movie_shader}")
+    target_sources(ct PRIVATE compute/direct3d.c)
+    if(NSHVC_RENDER STREQUAL "d3d12")
+      if(DEFINED ENV{DXC} AND NOT "$ENV{DXC}" STREQUAL "")
+        set(movie_dxc "$ENV{DXC}")
+      else()
+        find_program(movie_dxc dxc HINTS "${NSHVC_ROOT}/build/tools/dxc/bin" REQUIRED NO_CMAKE_FIND_ROOT_PATH)
+      endif()
+      set(movie_dxil "${CMAKE_CURRENT_BINARY_DIR}/movie.dxil")
+      add_custom_command(OUTPUT "${movie_dxil}"
+        COMMAND "${movie_dxc}" -T cs_6_0 -E main -Fo "${movie_dxil}" "${movie_shader}"
+        DEPENDS "${movie_shader}" VERBATIM)
+      target_sources(ct PRIVATE "${movie_dxil}")
+      target_compile_definitions(ct PRIVATE CT_D3D12)
+      set_property(SOURCE compute/network.c APPEND PROPERTY COMPILE_OPTIONS "-DMOVIE_DXIL=\"${movie_dxil}\"")
+    endif()
+  endif()
+  target_sources(ct PRIVATE compute/network.c)
+  set_source_files_properties(compute/network.c PROPERTIES
+    COMPILE_DEFINITIONS "MODEL_DIR=\"${movie_models}/\";MOVIE_PROGRAM=\"${movie_program}\""
+    OBJECT_DEPENDS "${movie_weights};${movie_program};${movie_dxil}")
 endif()

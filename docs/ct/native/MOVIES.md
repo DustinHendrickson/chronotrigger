@@ -37,102 +37,134 @@ beforehand.
 
 ## Drawn larger
 
-The picture is 320 by 178 dots. On macOS and iOS, **Pause → Cinematics** changes Cinematic Quality.
-High uses a 160-channel Metal model and Medium uses 96 channels. Original shows the decoded picture
+The picture is 320 by 178 dots. On all GPU renderers, **Pause → Cinematics** changes Cinematic Quality.
+High uses a 160-channel model and Medium uses 96 channels. Original shows the decoded picture
 without smoothing, neural enlargement, sharpening or grain. Changes take effect when playback resumes.
 
 **First launch with the movies installed.** The game tries High first, then Medium. It warms up on frame 60
-of the opening and times frames 61 through 64, including unpacking, smoothing, inference and colour conversion.
-Each must take at most 50 ms, leaving a quarter of the 15 fps interval for other work. If neither passes,
+of the opening and times frames 61 through 66, including unpacking, smoothing, inference and colour conversion.
+One of the six may be late, because something else on the machine can hold up any frame. The others must take at most
+50 ms, leaving a quarter of the 15 fps interval for other work. If neither passes,
 the game selects Original. It saves the choice in `cinematic.sav` beside the settings. Removing just that
 file repeats the test. A manual choice overrides the test and persists across launches.
 
-**Training.** In the existing `build/ct/movie-net` MLX workspace, run
-`python3 ../../../native/ct/tools/movie_library.py`. It uses the native `look` decoder, scene list
-`parts.json`, `net7.py`, `teach.py`, teacher weights and `shared.safetensors`. It samples up to three
-frames per scene across all twelve files and holds one frame per file out of this training run.
-The best of two epochs at 96 channels seeds the 160-channel model. Then run
-`python3 ../../../native/ct/tools/movie_temporal.py` for four epochs per width. Keep those checkpoints for the sequence run below.
-The game embeds both exports. It never trains during startup or playback.
+**Renderer support.** Linux and Android compile the compute shader to SPIR-V with
+`glslangValidator`. Windows builds embed DXIL from `dxc` for Direct3D 12 and HLSL source for
+Direct3D 11. The Windows runtime follows the active renderer, including the automatic Direct3D 11
+fallback. Direct3D 11 uses `d3dcompiler_47.dll` and shader model 5.0. The builder embeds the models
+in the executable or Android native library. No training tools are needed to play.
 
-The training run used 4,200 crops and 48 validation crops. Mean validation loss against the teacher
-was 0.04038 for the shared 16-channel starting model, 0.03885 for Medium and 0.03816 for High.
-These figures measure the training objective. The scene-specific CPU tables below use a separate test.
+**What the wide nets see.** Seven layers, of 160 or 96 channels, get 48 numbers for each dot: its brightness as it was
+unpacked, the same smoothed, and its colour; the same four of the two frames before and the two after, each laid over this
+frame along its motion; the picture that was drawn last, laid over it too; and how many frames that picture stands for. So
+what the packing did to one frame alone is outvoted by the others, and an outline is drawn where it was drawn before.
+Twenty-four numbers come out: the picture.
 
-**Temporal stability.** The second run uses 1,160 crops of three consecutive frames and 152 validation
-crops from scenes held out of this stage. It penalizes changes in quiet areas while preserving colour,
-gradients and contrast from the original checkpoints. Epoch three gave the best combined score at both widths.
+**Why a drawing that stands is still.** What is shown is the mean of the picture just drawn and the one before, each for as
+many frames as it stands for, up to sixteen. Each quarter of a dot has its own count, so a mouth moves in a face that
+stands. A count goes on only while two things are alike round the dot: the frame before and this one, to about 4 of 255
+levels, and the picture drawn last and the one just drawn, to about 6. The second notices a drift too slow to show between
+two frames. Where the picture changes the count starts again, so nothing trails. It starts again as well where neighbouring
+pieces of the picture moved differently, because the picture before has a step there; the count fades in over a few dots beside such a place, so that no square
+edge shows in an even sky.
 
-At playback, `movie_temporal.c` searches up to three source pixels in each direction for matching 8×8 blocks.
-It blends the two brightness inputs only where both brightness and colour agree. Large changes, scene
-boundaries, seeks, a change of model and a change of film discard history. The startup test includes this work.
+`movie_motion.c` finds the motion, down to a quarter of a dot and up to 32 dots a frame. Where nothing in the other frame
+is like a piece of this one, as behind a figure that moved on or after a cut, the frame's own numbers stand in for it. So
+cuts need no table. A seek, another movie or another quality starts afresh. The two frames ahead come from what the stream
+has read already, so sound and picture stay together.
 
-The following values measure brightness jitter before the final shader, in levels out of 255. Each crop uses
-the difference between the middle picture and the average of its neighbours, weighted towards quiet pixels
-using the same source mask for every comparison. The source brightness plane scored 1.33 at native resolution.
+A wide net runs through Metal Performance Shaders Graph on Apple devices, and through `compute/movie.hlsl` on Vulkan and
+Direct3D. When the GPU fails to draw a frame, that frame is shown as the disc has it.
 
-| Model | Before | Training alone | Training and motion filtering |
-|---|---:|---:|---:|
-| Medium | 2.17 | 2.13 | 1.74 |
-| High | 2.14 | 2.09 | 1.71 |
+**From the drawn picture to the window.** `shaders/movie.shade` makes it as large as the window along its edges, after the
+first pass of AMD's FidelityFX Super Resolution 1.0, and sharpens it by 0.32. In a window narrower than 1280 dots it takes
+the mean over all that a dot of the window covers, because reading only the nearest twelve made lines crawl there. The
+animated grain is for the CPU path alone, so a held picture stays still.
 
-To reproduce the comparison from the MLX workspace after training, run
+### Teaching the wide nets
 
-```sh
-cc -O3 -dynamiclib -I../../../native/ct/src -I../../../../nativeshvc/include \
-  ../../../native/ct/src/movie/movie_temporal.c -o temporal/filter.dylib
-python3 ../../../native/ct/tools/movie_temporal.py --evaluate
+The scripts in `native/ct/tools/movies` do it, with MLX on a Mac. They write to `build/ct/movie-net/vsr`, which git
+ignores, because it fills with pictures from the disc. They need `parts.json` (the scenes) and the large net's weights in
+`build/ct/movie-net`. The game never trains.
+
+In this order, from `native/ct/tools/movies`:
+
+```bash
+python3.14 stills.py frames
+python3.14 stills.py draw 0     # and 1, 2 and 3
+python3.14 stills.py taps
+python3.14 train.py 96 runs/new 5000 runs/old/last.safetensors 2.5e-4 0.3
+python3.14 judge.py lessons $PWD/../../../../build/ct/movie-net/vsr/runs/new/last.safetensors:96
+python3.14 judge.py scenes $PWD/../../../../build/ct/movie-net/vsr/runs/new/last.safetensors:96
 ```
 
-### Sequence training for the shipped Metal weights
+- **The scenes** are shared out whole: about a ninth of each movie's for choosing between nets, as many for the last test, and
+  the rest for teaching. The two endings with writing show the plain ones' scenes and are left out.
+- **The clean pictures** come from the large net, which draws a frame from four sides. It gets the mean of all the frames on
+  which the drawing stands, so it does not copy one frame's packing, and its light and colour are held to the disc's.
+- **A lesson** (`lessons.c`) moves clean pictures about for eight frames, over one another too, makes them small as the disc's
+  are, packs them with the disc's own tables and unpacks and smooths them as the game does. So the right answer is known for
+  every frame, and with it how the picture should change from one to the next.
+- **Three lessons in ten are the disc's own frames** of drawings that stand. What is asked for is the clean picture of them all.
+- **The net draws the eight frames one after the other**, each with its own last picture, as in the game. Counted are light,
+  colour, their slopes, and, twice as much, how all of it changes between frames, up to four times as much along lines.
+- **The start** was the net that drew one frame alone. It was made by `movie_sequence.py`, `movie_reference.py` and
+  `movie_temporal.py` in `tools`, the last once more with `--contours`. They need `movie_temporal.c`, which commit 479a7c7
+  still has.
+- **What was run:** Medium's last run was 5000 steps from an earlier net of the same kind, High's 7500 from the start above. High
+  took 45 minutes of teaching.
 
-Run these commands from the same MLX workspace. The reference pass runs the game’s motion filter
-on 385 seven-frame clips from the twelve movies. The first two frames establish history. For each
-remaining frame it averages four Real-ESRGAN predictions after reversing the horizontal and vertical
-flips. In the two versions of each ending, overlapping scenes stay in the same split.
+`train.py` goes on where it stopped when it is started again. Another program's fault can reset the GPU and end it.
 
-```sh
-python3 ../../../native/ct/tools/movie_reference.py
-python3 ../../../native/ct/tools/movie_sequence.py
-python3 ../../../native/ct/tools/movie_sequence.py --refine
-python3 ../../../native/ct/tools/movie_sequence.py --select
-python3 ../../../native/ct/tools/movie_sequence.py --select --test
-```
+**What did not work.** Without the counted mean, nets that see five frames drew every frame better and still drawings worse. A
+net that was let decide how far the mean holds learnt to let go of it everywhere. A mean that went on across pieces that had
+moved differently left steps along moving outlines.
 
-The first pass trains on 313 clips and scores 37 validation clips after each epoch. It stopped after
-12 epochs per width, five epochs past the best combined validation score. The next eight epochs start
-from the best reconstruction and put more weight on quiet regions. The selection step checks eleven
-blends using only validation scores. High uses 20% of the first pass and 80% of the refinement.
-Medium uses the refinement alone. Copy `sequence/selected/cWIDTH/library.bin` to
-`native/ct/models/cWIDTH.bin` for widths 96 and 160 before building.
+### How well they draw
 
-The final test used 35 clips reserved for this stage. Earlier checkpoints may have seen frames from
-these scenes. These numbers compare the previously shipped temporal models with the selected ones
-using identical motion filtering and unsharpened model output. Jitter is the RMS brightness change
-relative to the average of the two neighbouring frames, weighted toward quiet areas. Brightness error
-is the mean absolute difference from the four-view reference. Both use a scale of 0 to 255.
+`judge.py scenes` draws 23 scenes of ten movies that were neither taught nor used for choosing. The numbers are levels of 255,
+and lower is better but for sharpness. "Before" is the version of commit 479a7c7.
 
-| Tier | Previous jitter | Selected jitter | Previous brightness error | Selected brightness error |
+| | High before | High | Medium before | Medium |
 |---|---:|---:|---:|---:|
-| High | 1.082 | 0.982 | 2.748 | 2.676 |
-| Medium | 1.099 | 0.999 | 2.812 | 2.723 |
+| Wobble of dark lines that stand, far from movement | 0.457 | 0.219 | 0.455 | 0.212 |
+| The same beside movement | 1.042 | 0.876 | 1.041 | 0.857 |
+| Lines in a moving picture | 8.850 | 6.882 | 8.829 | 6.871 |
+| In a window 3840 wide, far from movement | 0.474 | 0.295 | 0.469 | 0.278 |
+| In a window 3840 wide, beside movement | 1.119 | 0.944 | 1.115 | 0.916 |
+| Sharpness of lines (higher is better) | 25.802 | 26.879 | 25.644 | 26.960 |
+| Steps at the borders of moved pieces, % over those between | 68.975 | 8.503 | 65.085 | 8.592 |
+| How far a change is from the disc's | 3.288 | 2.181 | 3.267 | 2.261 |
+| How far a drawing that stands is from the disc's | 1.594 | 0.990 | 1.573 | 1.007 |
 
-From `native/ct`, run `sh tests/movie_playback.sh` with the disc assets installed for a separate
-native test. It decodes 26 frames per file and measures the last 24, including conversion to RGB.
-Each row gives the movie number, brightness jitter and horizontal edge contrast. These use brightness
-alone for the mask. Timing excludes presentation. Run with the training process stopped.
+`judge.py lessons` draws 60 made ones, whose right pictures are known. High is 2.447 levels off and Medium 2.392.
 
-**Enhanced playback**
+**High is no better than Medium.** The scores are level, and Medium's are a little ahead in most rows. High was taught for
+7500 steps from the older large net. Medium had 5000 after several forerunners. More teaching may part them.
 
-1. A seven-layer network draws the picture at four times its size while the preceding frame shows.
-   Metal Performance Shaders Graph runs the convolutions on Apple devices. Other hosts use the
-   scene-specific C implementation in `movie_net.c` and `movie_net_weights.h`.
-2. **The GPU makes it as large as the window, along its edges**, and a little sharper (`shaders/movie.shade`, after the first
-   pass of AMD's FidelityFX Super Resolution 1.0).
-3. Medium and High use a sharpening strength of 0.32 and skip the animated grain so a held picture stays
-   still. The CPU path retains its original sharpening and 24 Hz grain.
+**Seen by eye**, in frames one after the other: faces, eyes, a talking mouth, a turning head, pans, a dissolve and flashes have
+no trails and no double lines. Two things are left. A very thin line may break for a moment in a slow drift, and the fine
+grain of a wall in torchlight moves a little more than before.
 
-## CPU playback on other hosts
+**Time for a frame**, on an M4 Pro with macOS 27, from unpacking to colour, over 120 frames of two movies. A frame shows for
+66.7 ms. Other programs were busy, so these are from the quietest of four rounds. In the others single frames of the old
+version and the new took over 100 ms.
+
+| Metal | Before, median | Now, median | Now, 95 of 100 within |
+|---|---:|---:|---:|
+| High | 24.4 ms | 30.3 ms | 34.4 ms |
+| Medium | 20.4 ms | 22.0 ms | 30.8 ms |
+
+Through MoltenVK on the same Mac, Vulkan took 48.9 ms for High and 27.2 ms for Medium (medians of all twelve movies). High is so near the
+limit of 50 ms there that the first launch may choose Medium.
+
+**Where it has run.** The final nets played parts of all twelve movies on Metal, on Vulkan through MoltenVK, and on Direct3D 12
+through Wine, all on that Mac, with the same measured results to within a ten-thousandth. Direct3D 11 is only compiled: Wine
+offers no feature level 11 here. The game is built for macOS, iOS, Linux (x86-64 and arm64), Android (arm64 and x86-64) and
+Windows. Only the macOS game was started. No phone, no Linux or Windows computer and no graphics card of another maker has
+run it, so its speed there is not known.
+
+## CPU playback in builds without a GPU renderer
 
 **What the net has learnt.** It began as ArtCNN C4F16 DS, which draws clean lines, by way of the net that the Final Fantasy
 VII port's films were taught with, and was then taught on these movies by the example of a net a hundred times as large
@@ -192,6 +224,6 @@ his dark hall is, and `MOVIE_ENDING_LAST` by itself elsewhere behind the end.
 From `native/ct`, run the simulated timing and preference checks without a GPU.
 
 ```sh
-cc -DCT_MOVIE_METAL -Isrc -I../../../nativeshvc/include tests/movie_quality.c src/movie/movie_quality.c -o build/test-quality
+cc -DCT_MOVIE_GPU -Isrc -I../../../nativeshvc/include tests/movie_quality.c src/movie/movie_quality.c -o build/test-quality
 build/test-quality
 ```

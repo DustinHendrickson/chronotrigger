@@ -48,7 +48,7 @@ picture. Nothing is blurred and the picture is not darkened.
   has none of it ([RESTORED.md](RESTORED.md)).
 - **Filter** is Off or Cathode Ray: the picture as a television with a tube shows it, by the engine's CRT filter. It is
   Off until the player chooses otherwise, and is saved for later launches. An engine without the filter leaves the item out.
-- **Cinematics** cycles Cinematic Quality through Original, Medium and High on macOS and iOS with the movies
+- **Cinematics** cycles Cinematic Quality through Original, Medium and High on all GPU renderers with the movies
   installed. The foot shows the current choice. The [first-launch test](MOVIES.md#drawn-larger) sets the
   default. A change applies when playback resumes and is saved for later launches.
 - **A key or a button** is chosen anew by choosing the action and pressing it. What had it before gets the other's.

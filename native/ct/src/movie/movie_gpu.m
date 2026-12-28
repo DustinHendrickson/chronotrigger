@@ -23,9 +23,17 @@ const float *movie_gpu_run(void *model)
     @autoreleasepool {
         FilmGraph *g = (__bridge FilmGraph *)model;
         @try {
-            [g->graph runWithMTLCommandQueue:g->queue feeds:g->feeds targetOperations:nil
-                         resultsDictionary:g->results];
-            return g->output.contents;
+            /* The graph's own run does not say when the device gave up, as iOS has it do for a game that has
+               left the screen. The frame is then shown as the disc has it. */
+            MPSCommandBuffer *work = [MPSCommandBuffer commandBufferFromCommandQueue:g->queue];
+            [g->graph encodeToCommandBuffer:work feeds:g->feeds targetOperations:nil
+                          resultsDictionary:g->results executionDescriptor:nil];
+            id<MTLCommandBuffer> last = work.rootCommandBuffer;
+            [last commit];
+            [last waitUntilCompleted];
+            if (last.status == MTLCommandBufferStatusCompleted) return g->output.contents;
+            NSLog(@"Film GPU execution failed: %@", last.error);
+            return NULL;
         } @catch (NSException *error) {
             NSLog(@"Film GPU execution failed: %@", error.reason);
             return NULL;
@@ -40,18 +48,20 @@ void *movie_gpu_new(int w, int h, unsigned expected, float **input)
             const unsigned char *start = expected == 96 ? ct96 : ct160;
             const unsigned char *end = expected == 96 ? ct96_end : ct160_end;
             NSData *data = [NSData dataWithBytesNoCopy:(void *)start length:end-start freeWhenDone:NO];
-            if (data.length < 8 || memcmp(data.bytes, "CT4Y", 4)) return NULL;
-            uint32_t width;
-            memcpy(&width, (const char *)data.bytes + 4, 4);
-            if (width != expected || (width != 96 && width != 160)) return NULL;
-            NSUInteger count = 9*width*(4+5*width+24) + 6*width+24;
-            if (data.length != 8+count*sizeof(float)) return NULL;
+            uint32_t head[3];           /* channels, layers, inputs */
+            enum { HEAD = 4 + sizeof head, IN = MOVIE_GPU_INPUTS, OUT = MOVIE_GPU_OUTPUTS, LAST = MOVIE_GPU_LAYERS-1 };
+            if (data.length < HEAD || memcmp(data.bytes, "CT4F", 4)) return NULL;
+            memcpy(head, (const char *)data.bytes + 4, sizeof head);
+            if (head[0] != expected || head[1] != MOVIE_GPU_LAYERS || head[2] != IN) return NULL;
+            NSUInteger width = expected;
+            NSUInteger count = 9*width*(IN+(LAST-1)*width+OUT) + LAST*width+OUT;
+            if (data.length != HEAD+count*sizeof(float)) return NULL;
             id<MTLDevice> device = MTLCreateSystemDefaultDevice();
             if (!device) return NULL;
             FilmGraph *g = [FilmGraph new];
             g->queue = [device newCommandQueue];
-            g->input = [device newBufferWithLength:w*h*4*sizeof(float) options:MTLResourceStorageModeShared];
-            g->output = [device newBufferWithLength:w*h*24*sizeof(float) options:MTLResourceStorageModeShared];
+            g->input = [device newBufferWithLength:w*h*IN*sizeof(float) options:MTLResourceStorageModeShared];
+            g->output = [device newBufferWithLength:w*h*OUT*sizeof(float) options:MTLResourceStorageModeShared];
             if (!g->queue || !g->input || !g->output) return NULL;
             MPSGraph *graph = g->graph = [MPSGraph new];
             MPSGraphConvolution2DOpDescriptor *desc =
@@ -59,11 +69,11 @@ void *movie_gpu_new(int w, int h, unsigned expected, float **input)
                     dilationRateInX:1 dilationRateInY:1 groups:1 paddingLeft:1 paddingRight:1
                     paddingTop:1 paddingBottom:1 paddingStyle:MPSGraphPaddingStyleExplicit
                     dataLayout:MPSGraphTensorNamedDataLayoutNHWC weightsLayout:MPSGraphTensorNamedDataLayoutHWIO];
-            MPSGraphTensor *x = [graph placeholderWithShape:@[@1,@(h),@(w),@4] dataType:MPSDataTypeFloat32 name:nil];
+            MPSGraphTensor *x = [graph placeholderWithShape:@[@1,@(h),@(w),@(IN)] dataType:MPSDataTypeFloat32 name:nil];
             MPSGraphTensor *t = x, *skip = nil;
-            NSUInteger offset = 8;
-            for (int layer = 0; layer < 7; layer++) {
-                NSUInteger ci = layer ? width : 4, co = layer == 6 ? 24 : width;
+            NSUInteger offset = HEAD;
+            for (int layer = 0; layer <= LAST; layer++) {
+                NSUInteger ci = layer ? width : IN, co = layer == LAST ? OUT : width;
                 NSUInteger size = 9*ci*co*sizeof(float);
                 MPSGraphTensor *weights = [graph constantWithData:[data subdataWithRange:NSMakeRange(offset,size)]
                     shape:@[@3,@3,@(ci),@(co)] dataType:MPSDataTypeFloat32];
@@ -74,8 +84,8 @@ void *movie_gpu_new(int w, int h, unsigned expected, float **input)
                 t = [graph convolution2DWithSourceTensor:t weightsTensor:weights descriptor:desc name:nil];
                 t = [graph additionWithPrimaryTensor:t secondaryTensor:bias name:nil];
                 if (!layer) skip = t;
-                else if (layer < 5) t = [graph reLUWithTensor:t name:nil];
-                else if (layer == 5) t = [graph additionWithPrimaryTensor:t secondaryTensor:skip name:nil];
+                else if (layer < LAST-1) t = [graph reLUWithTensor:t name:nil];
+                else if (layer == LAST-1) t = [graph additionWithPrimaryTensor:t secondaryTensor:skip name:nil];
             }
             g->feeds = @{x:[[MPSGraphTensorData alloc] initWithMTLBuffer:g->input shape:x.shape dataType:MPSDataTypeFloat32]};
             g->results = @{t:[[MPSGraphTensorData alloc] initWithMTLBuffer:g->output shape:t.shape dataType:MPSDataTypeFloat32]};

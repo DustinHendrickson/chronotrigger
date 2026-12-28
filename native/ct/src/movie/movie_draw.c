@@ -21,8 +21,9 @@ enum { QUICK_UPDATES = 3 };             /* of the four that a frame has */
 
 /* What shaders/movie.shade is told: how much sharper than it was, how strong the grain is (in parts of white, on the
    average, where it is strongest), how many texels of it a pixel has, and from where in it the two parts of the grain
-   are taken. The sizes of the sheet below are in the shader too. */
-enum { SHARPER, GRAIN, GRAIN_STEP, GRAIN_PLACES };
+   are taken. Last how many texels a pixel covers each way: above one it is made from all of them, not along the edges.
+   The sizes of the sheet below are in the shader too. */
+enum { SHARPER, GRAIN, GRAIN_STEP, GRAIN_PLACES, COVERS = GRAIN_PLACES + 4 };
 static const float sharper = 0.8f, grain = 0.0058f;
 /* So many texels of the grain lie across the picture, however large it is: it belongs to the film. But they are never
    smaller than a pixel. */
@@ -62,8 +63,17 @@ static bool frame_begin(Frame *frame, u32 number, bool with_net)
     if (frame->is_large) {
         movie_net_end();                /* it may still have the frame that was here */
     }
-    movie_frame_unpack(data, size, texels);
-    movie_smooth(texels + PICTURE_TOP * MOVIE_WIDTH, movie_frame_coarse(data, size), &frame->parts);
+#ifdef CT_MOVIE_GPU
+    if (with_net && movie_quality() > 0) {
+        const MovieParts *parts = movie_window_frame(movie_shown.movie,number);
+        if (!parts) return false;
+        frame->parts = *parts;
+    } else
+#endif
+    {
+        movie_frame_unpack(data, size, texels);
+        movie_smooth(texels + PICTURE_TOP * MOVIE_WIDTH, movie_frame_coarse(data, size), &frame->parts);
+    }
     if (with_net) {
         movie_net_begin(&frame->parts, movie_shown.movie, number);
     }
@@ -293,8 +303,10 @@ void movie_draw(void)
            held frames stay identical, without the animated grain pass. */
         shown.inputs[SHARPER] = 0.32f;
         shown.inputs[GRAIN] = 0.0f;
+        shown.inputs[COVERS] = (float)(is_large ? MOVIE_NET_WIDTH : MOVIE_WIDTH) / (float)wide;
     } else if (enhance) {
         image = sheet_of(image, is_large ? NULL : &along_edges);
+        shown.inputs[COVERS] = 0.0f;
         shown.inputs[GRAIN_STEP] = (float)wide > grain_across ? grain_across / (float)wide : 1.0f;
         grain_places(&shown.inputs[GRAIN_PLACES]);
     }

@@ -7,6 +7,7 @@
  *   movie_stream.c    the file read on, and its frames and sound told apart
  *   movie_frame.c     a frame unpacked
  *   movie_smooth.c    what the packing left in it taken out
+ *   movie_motion.c    where each cell of a picture lies in the frames round it, and those laid over it
  *   movie_net.c       it drawn anew at four times its size, by a small net
  *   movie_grain.c     the grain of film that lies over it
  *   movie_sound.c     the sound unpacked, and played on the audio thread
@@ -107,16 +108,27 @@ void movie_join_row(const float *bright, const float *red, const float *blue, un
 /* The picture as it is, without the net. */
 void movie_join(const MovieParts *parts, u32 *texels);
 
-/* On Metal, the saved channel count selects a graph. Other hosts use the adaptive CPU path. */
+/* The saved channel count selects a GPU model. Headless builds retain the CPU path. */
 enum { MOVIE_CPU = -1, MOVIE_ORIGINAL = 0, MOVIE_MEDIUM = 96, MOVIE_HIGH = 160 };
 void movie_quality_start(void);
 int movie_quality(void);
 void movie_quality_cycle(void);
 
+/* What the wide nets are given of a dot: its brightness as unpacked and as smoothed, and its colour, in parts of white. */
+enum { MOVIE_DOT_PARTS = 4, MOVIE_CELL = 4, MOVIE_NOWHERE = 32767, MOVIE_DESKS = 4 };
+typedef struct MovieDot { float part[MOVIE_DOT_PARTS]; } MovieDot;
+typedef struct MovieWay { s16 x, y; } MovieWay;         /* in quarters of a dot */
+/* For each cell of MOVIE_CELL by MOVIE_CELL dots of a picture's brightness where in the other picture it lies from here,
+   or MOVIE_NOWHERE. Searches that go on at the same time need a desk each, below MOVIE_DESKS. And the other picture laid
+   over this one by that, this one's own dots where it is nowhere; a dot's parts go to every `stride`th float. */
+void movie_motion(unsigned desk, const float *now, const float *other, int width, int height, MovieWay *ways);
+void movie_lay_over(const MovieDot *now, const MovieDot *other, const MovieWay *ways, int width, int height, float *to,
+                    unsigned stride);
+
 /* A picture at four times its size. The engine's other threads make it, while the game goes on; `parts` has to stay as
    it is until the end, which waits for them. The frame's number says which of the net's tables is the scene's. */
 enum { NET_TIMES = 4, MOVIE_NET_WIDTH = NET_TIMES * MOVIE_WIDTH, MOVIE_NET_HEIGHT = NET_TIMES * PICTURE_HEIGHT };
-void movie_temporal(float *input, bool continuous);
+const MovieParts *movie_window_frame(Movie movie, u32 number);
 bool movie_net_select(unsigned width);
 void movie_net_begin(const MovieParts *parts, Movie movie, u32 number);
 const u32 *movie_net_end(void);
