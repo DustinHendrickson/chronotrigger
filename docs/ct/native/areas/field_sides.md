@@ -6,8 +6,8 @@ State of 2026-12-28: every place that needs sides has them, 450 in all. What eac
 - `src/field/map_sides.c` lays the finished tiles beside the layers and takes them away again.
 - `tools/convert/field_sides.py` has the rule for rims of one colour, the cutting of pieces into each other and the
   format; `tools/convert/field_side_patches.py` the composed places, a line each.
-- The Builder has the same in C (`builder/src/convert/field_side*.c`) and has to make the same game.dat to the byte:
-  whoever changes one changes the other (`builder/tools/compare.sh`).
+- The downloads have the same in C (`setup/convert/field_side*.c`) and has to make the same game.dat to the byte:
+  whoever changes one changes the other (`release/data.sh`).
 - `PART(field_sides)` is in `src/data/parts.h`. game.dat has to be made anew.
 
 These have only a plain rule, and could be made finer:

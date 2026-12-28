@@ -1,7 +1,7 @@
 #include "network.h"
 
 // Embed the exact same model files as Metal in the executable, including
-// Android shared libraries and the builder's data-free packages.
+// Android shared libraries and the releases, which have no data.
 #if defined(_WIN32)
 #define SECTION ".section .rdata,\"dr\"\n"
 #elif defined(__APPLE__)

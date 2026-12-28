@@ -9,7 +9,7 @@
 #include <string.h>
 
 #include "movie/movie.h"
-#include "nshvc/nshvc.h"
+#include "data/own_files.h"
 
 enum { SECTOR_BYTES = 2352, SECTORS_A_SECOND = 150, UPDATES_A_SECOND = 60, SECTORS_AHEAD = 60 };
 enum { KIND_AT = 18, KIND_IS_SOUND = 4, DATA_AT = 24, PART_HEAD = 32, PART_BYTES = 2016 };
@@ -21,7 +21,7 @@ enum { SECTORS_BACK = 40 };
 
 typedef struct PackedFrame { u32 number, size; u8 data[FRAME_PARTS * PART_BYTES]; } PackedFrame;
 
-static nshvc_asset file;
+static OwnFile *file;
 static Movie open_movie;
 static u32 sectors_read;
 static bool at_end;
@@ -46,19 +46,21 @@ static const char *const names[MOVIES] = {
 
 bool movie_is_there(Movie movie)
 {
-    nshvc_asset asset = nshvc_asset_open(names[movie]);
+    OwnFile *one = own_file_open(names[movie]);
 
-    if (asset.id == 0) {
+    if (one == NULL) {
         return false;
     }
-    nshvc_asset_close(asset);
+    own_file_close(one);
     return true;
 }
 
 void movie_stream_close(void)
 {
     if (open_movie != MOVIE_NONE) {
-        nshvc_asset_close(file);
+        if (file != NULL) {
+            own_file_close(file);
+        }
         open_movie = MOVIE_NONE;
         movie_sound_off();
     }
@@ -76,7 +78,7 @@ static void open_anew(Movie movie)
     for (unsigned n = 0; n < FRAMES_KEPT; n++) {
         kept[n].number = 0;
     }
-    file = nshvc_asset_open(names[movie]);
+    file = own_file_open(names[movie]);
     open_movie = movie;
     sectors_read = 0;
     at_end = false;
@@ -113,7 +115,7 @@ static void read_sector(bool is_needed)
 {
     u8 sector[SECTOR_BYTES];
 
-    if (nshvc_asset_read(file, sector, SECTOR_BYTES) != SECTOR_BYTES) {
+    if (file == NULL || own_file_read(file, sector, SECTOR_BYTES) != SECTOR_BYTES) {
         at_end = true;
         return;
     }

@@ -37,20 +37,22 @@ picture. Nothing is blurred and the picture is not darkened.
 
 | Window | What is in it |
 |---|---|
-| Left | in three groups: Resume, Quick Save, Quick Load; Screen, Language, Filter, Cinematics; To Title, Quit Game |
+| Left | in three groups: Resume, Quick Save, Quick Load; Screen, Language, Filter, Cinematics, Add Files; To Title, Quit Game |
 | Right | the twelve actions of `input/controls.h`, each with its key, or with its button on the controller that was used last; below them Defaults, which puts all of them back |
 | Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, or what the setting is set to |
 
 - **An item** is one line and at most ten letters, as wide as its window. A setting has only its name there, and choosing it
   goes on to its next value.
 - **Screen** is Fullscreen or Windowed.
-- **Language** cycles through Restored, English and Japanese. Restored is passed over when the game's data
-  has none of it ([RESTORED.md](RESTORED.md)).
+- **Language** cycles through Restored, English and Japanese. Restored
+  is passed over when the game's data has none of it ([RESTORED.md](RESTORED.md)).
 - **Filter** is Off or Cathode Ray: the picture as a television with a tube shows it, by the engine's CRT filter. It is
   Off until the player chooses otherwise, and is saved for later launches. An engine without the filter leaves the item out.
 - **Cinematics** cycles Cinematic Quality through Original, Medium and High on all GPU renderers with the movies
   installed. The foot shows the current choice. The [first-launch test](MOVIES.md#drawn-larger) sets the
   default. A change applies when playback resumes and is saved for later launches.
+- **Add Files** is there only in a download that was set up without the disc or without the DS cartridge. The setup asks for
+  them at the next start ([release/README.md](../../../release/README.md)).
 - **A key or a button** is chosen anew by choosing the action and pressing it. What had it before gets the other's.
   Escape, or a click, leaves it as it was. The game has one player, so there is one set.
 - **The two that quit** ask "Really?" and are done when they are chosen a second time. Whatever else is done in

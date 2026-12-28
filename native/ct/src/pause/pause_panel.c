@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "data/own_files.h"
 #include "movie/movie.h"
 #include "pause/pause_art.h"
 #include "pause/pause_panel.h"
@@ -52,6 +53,7 @@ static const ItemWords item_words[ITEMS] = {
     [ITEM_LANGUAGE] = { { "Language", "ことば" }, { "Language", "ことば" } },
     [ITEM_FILTER] = { { "Filter", "フィルター" }, { "Filter", "フィルター" } },
     [ITEM_CINEMATIC] = { { "Cinematics", "ムービー" }, { "Cinematic Quality", "ムービーのがしつ" } },
+    [ITEM_FILES] = { { "Add Files", "ついか" }, { "Movies, or Restored", "ムービーなどをくわえます" } },
     [ITEM_TITLE] = { { "To Title", "タイトルへ" }, { "Unsaved progress is lost", "セーブしていないぶんはきえます" } },
     [ITEM_QUIT] = { { "Quit Game", "ゲームをやめる" }, { "Unsaved progress is lost", "セーブしていないぶんはきえます" } }
 };
@@ -59,7 +61,8 @@ static const Words words[PAUSE_WORDS] = {
     [SAYS_NO_QUICK_SAVE] = { "No quick save yet", "クイックセーブがありません" },
     [SAYS_OTHER_VERSION] = { "Saved by another version", "べつのバージョンのセーブです" },
     [SAYS_NOT_WRITTEN] = { "Could not be saved", "セーブできませんでした" },
-    [SAYS_NOT_LOADED] = { "Could not be loaded", "ロードできませんでした" }
+    [SAYS_NOT_LOADED] = { "Could not be loaded", "ロードできませんでした" },
+    [SAYS_NEXT_START] = { "Asked at the next start", "つぎにはじめるときにききます" }
 };
 static const Words text_press = { "Press a key or button", "キーかボタンをおしてください" };
 static const Words text_press_button = { "Press a button", "ボタンをおしてください" };
@@ -98,6 +101,7 @@ static const ArtBox list_box = { 8, 8, 13, 22 }, rows_box = { 112, 8, 17, 22 }, 
 enum {
     LIST_X = 24, FIRST_Y = 18, LIST_DOWN = 15, LIST_WIDE = 10 * LETTER_DOTS,
     GROUP_APART = 14,                   /* more between the game's items, the settings and the two that leave */
+    LIST_LINES = 9,                     /* so many have this room; with one more all are a little closer */
     ROWS_X = 120, ROW_DOWN = 12, KEY_X = 184, KEY_LETTERS = 7, ROW_WIDE = KEY_X + KEY_LETTERS * LETTER_DOTS - ROWS_X,
     DEFAULTS_APART = 4,                 /* more between the last row and the defaults */
     FOOT_X = 24, FOOT_Y = 196
@@ -125,6 +129,9 @@ bool panel_offers(PausePage page, PauseItem item)
     }
     if (item == ITEM_CINEMATIC) {
         return movie_quality() != MOVIE_CPU;
+    }
+    if (item == ITEM_FILES) {
+        return own_files_can_be_added();
     }
     if (item == ITEM_WINDOW || item == ITEM_QUIT) {
         return settings_has_window();
@@ -156,7 +163,7 @@ typedef struct Place { int x, y, wide, above, high; } Place;
 
 static Place item_place(PauseItem item)
 {
-    int groups = (item >= ITEM_WINDOW) + (item >= ITEM_TITLE);
+    int groups = (item >= ITEM_WINDOW) + (item >= ITEM_TITLE), closer;
 
     if (item == ITEM_YES || item == ITEM_NO) {
         return (Place){
@@ -174,7 +181,11 @@ static Place item_place(PauseItem item)
 
         return (Place){ ROWS_X, FIRST_Y + (int)item * ROW_DOWN + apart, ROW_WIDE, 2, ROW_DOWN };
     }
-    return (Place){ LIST_X, FIRST_Y + line_of(item) * LIST_DOWN + groups * GROUP_APART, LIST_WIDE, 2, LIST_DOWN };
+    closer = line_of(ITEM_QUIT + 1) > LIST_LINES;
+    return (Place){
+        LIST_X, FIRST_Y + line_of(item) * (LIST_DOWN - closer) + groups * (GROUP_APART - 2 * closer), LIST_WIDE, 2,
+        LIST_DOWN - closer
+    };
 }
 
 /* ---- going from one to the next ---- */

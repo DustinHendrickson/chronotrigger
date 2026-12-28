@@ -51,7 +51,7 @@ file repeats the test. A manual choice overrides the test and persists across la
 **Renderer support.** Linux and Android compile the compute shader to SPIR-V with
 `glslangValidator`. Windows builds embed DXIL from `dxc` for Direct3D 12 and HLSL source for
 Direct3D 11. The Windows runtime follows the active renderer, including the automatic Direct3D 11
-fallback. Direct3D 11 uses `d3dcompiler_47.dll` and shader model 5.0. The builder embeds the models
+fallback. Direct3D 11 uses `d3dcompiler_47.dll` and shader model 5.0. The build embeds the models
 in the executable or Android native library. No training tools are needed to play.
 
 **What the wide nets see.** Seven layers, of 160 or 96 channels, get 48 numbers for each dot: its brightness as it was

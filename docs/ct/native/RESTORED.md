@@ -33,8 +33,9 @@ the error output says that it is missing. English is never shown under the name 
 The settings file keeps its form: the byte that was "Japanese or not" is now the language, 0 English, 1 Japanese, 2 Restored. Who has a settings
 file keeps the language in it; who has none begins with Restored. Saved games and quick saves do not depend on the language.
 
-The [Builder](../../../builder/README.md) has a converter of its own, which makes neither Restored nor the picture over THE END yet. Until it does,
-`builder/build.sh` finds that the two do not make the same bytes, and stops.
+The downloads make Restored on the player's machine, of the player's own cartridges. They hold only `restored_recipe.c`
+(`tools/convert/restored/recipe.py`): what is ours, and for all else where in the cartridges it is taken from.
+`release/data.sh` makes it, and stops if what comes of it is not `convert.py`'s to the byte. After a change here it is run again.
 
 ## Working on it
 

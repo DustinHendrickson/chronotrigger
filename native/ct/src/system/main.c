@@ -18,6 +18,9 @@
 #include "system/window_shapes.h"
 #include "video/picture.h"
 #include "video/view.h"
+#ifdef CT_SETUP
+#include "setup.h"
+#endif
 
 static const FrameWork *frame_work;
 STATE_LINK(frame_work);
@@ -138,7 +141,8 @@ int main(int argc, char **argv)
 {
     static const nshvc_game game = {
         .title = "Chrono Trigger",
-        .id = "chrono-trigger",         /* where the saved games are */
+        .id = "chrono-trigger",
+        .save_in_game_folder = 1,       /* saved games and settings beside the game, not in the system's folders */
         .update_hz = 60,
         .init = init,
         .update = update,
@@ -149,5 +153,12 @@ int main(int argc, char **argv)
                    .mix_fine = mix }
     };
 
+#ifdef CT_SETUP
+    int status;
+
+    if (!setup_start(argc, argv, &status)) {
+        return status;
+    }
+#endif
     return nshvc_run(&game, argc, argv);
 }

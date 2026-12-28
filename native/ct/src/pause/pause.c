@@ -1,4 +1,5 @@
 /* pause.c: the pause screen: when it opens and closes, moving about on it, and what choosing does (pause.h). */
+#include "data/own_files.h"
 #include "input/controls.h"
 #include "input/touch.h"
 #include "movie/movie.h"
@@ -198,6 +199,9 @@ static void choose(PauseItem item)
         break;
     case ITEM_CINEMATIC:
         movie_quality_cycle();
+        break;
+    case ITEM_FILES:
+        shows.says = own_files_ask() ? SAYS_NEXT_START : SAYS_NOT_WRITTEN;
         break;
     case ITEM_TITLE:
         if (chosen_twice(item)) {
