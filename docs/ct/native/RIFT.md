@@ -16,6 +16,12 @@ original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that o
   opens the same menu. Camps and shops lead to it too, and gear that is chosen can be put on at once.
 - What happens on the way, and a camp, is shown on a small stage (`rift/rift_scene.c`) with the game's own figures. Texts and
   effects are in `rift/rift_events.c`, the look of each stage in `scenes[]`, in the same order.
+- Every other page is made in the same way, from one set of brushes (`rift/rift_paint.c`: the large letters in any colour,
+  figures, stages, light, rules and bands): the lobby at the time gate, the crystals and the team (`rift/rift_home.c`);
+  the cards, which lie side by side (left and right choose one, down goes to drawing again or taking nothing), gear, the
+  shop, and skills and powers (`rift/rift_finds.c`); the battle's name, rising again and the end (`rift/rift_scene.c`).
+  The map and its menu are in `rift/rift_screen.c`. On the page of the team left and right choose, too; who is locked can
+  be looked at.
 - The run is saved whenever the map comes up. A node that was left in the middle is done again, with the same chances.
 - Beaten, or behind the third boss, the run ends and is paid in Time Crystals.
 

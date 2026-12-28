@@ -10,7 +10,7 @@
 const char *const rift_names[CHARACTERS] = { "Crono", "Marle", "Lucca", "Robo", "Frog", "Ayla", "Magus" };
 const char *const figure_names[RIFT_FIGURES] = {
     [FIGURE_POWER] = "Power", [FIGURE_MAGIC] = "Magic", [FIGURE_SPEED] = "Speed", [FIGURE_STAMINA] = "Stamina",
-    [FIGURE_HIT] = "Hit", [FIGURE_EVADE] = "Evade", [FIGURE_WARD] = "Magic defense", [FIGURE_LIFE] = "Max HP",
+    [FIGURE_HIT] = "Hit", [FIGURE_EVADE] = "Evade", [FIGURE_WARD] = "Magic def.", [FIGURE_LIFE] = "Max HP",
     [FIGURE_MIND] = "Max MP"
 };
 const PowerText power_texts[POWERS] = {
@@ -43,7 +43,7 @@ const SkillText skill_texts[1 + CHARACTERS * OWN_SKILLS] = {
     { "Fire", "Fire on one enemy", 1 }, { "Napalm", "Fire bomb on an area", 1 },
     { "Protect", "One ally takes less damage", 2 }, { "Fire 2", "Fire on all enemies", 2 },
     { "Mega Bomb", "Great bomb on an area", 3 }, { "Flare", "Huge fire on all enemies", 3 },
-    { "RocketPunch", "Strong punch from afar", 1 }, { "Cure Beam", "Heal one ally", 1 },
+    { "Rocket Punch", "Strong punch from afar", 1 }, { "Cure Beam", "Heal one ally", 1 },
     { "Laser Spin", "Shadow beams on all enemies", 1 }, { "Robo Tackle", "Ram one enemy hard", 2 },
     { "Heal Beam", "Heal all allies", 2 }, { "Uzzi Punch", "A hail of punches on one", 3 },
     { "Area Bomb", "Blast all enemies close by", 3 }, { "Shock", "Huge shock on all enemies", 3 },

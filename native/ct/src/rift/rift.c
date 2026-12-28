@@ -329,6 +329,16 @@ bool rift_choice_can(unsigned choice)
     return game.money >= money;
 }
 
+static unsigned powers_held(void)
+{
+    unsigned held = 0;
+
+    for (unsigned power = 0; power < POWERS; power++) {
+        held += rift_has((Power)power);
+    }
+    return held;
+}
+
 unsigned rift_lines(void)
 {
     switch ((RiftPage)rift.page) {
@@ -345,7 +355,7 @@ unsigned rift_lines(void)
         return wearers + 1;
     }
     case PAGE_MORE: return MORE_LINES;
-    case PAGE_MEMBERS: return OWN_SKILLS;
+    case PAGE_MEMBERS: return rift.member < rift_members() ? OWN_SKILLS : powers_held();
     case PAGE_CARDS: return rift.card_count + 2u;
     case PAGE_EVENT: return EVENT_CHOICES;
     case PAGE_CAMP: return CAMP_LINES;
@@ -362,14 +372,11 @@ bool rift_line_there(unsigned line)
     switch ((RiftPage)rift.page) {
     case PAGE_LOBBY:
         return line != RIFT_GO_ON || rift_run_there();
-    case PAGE_TEAM:
-        return line == TEAM_GO || rift_owned((u8)line);
     case PAGE_MAP:
         return line >= RIFT_COLUMNS ? true : rift.run.rows_done == 0 ? rift.map.kinds[0][line] != NODE_NONE
              : rift_can_reach(&rift.map, rift.run.rows_done - 1u, rift.run.path[rift.run.rows_done - 1], line);
     case PAGE_MEMBERS:
-        return rift.member < rift_members() ? line == 0 || rift.run.skills[member_of(rift.member)->number][line] != 0
-                                            : line == 0;
+        return rift.member >= rift_members() || line == 0 || rift.run.skills[member_of(rift.member)->number][line] != 0;
     case PAGE_CARDS:
         return line != rift_line_redraw() || rift.run.redraws != 0;
     case PAGE_EVENT:
@@ -398,12 +405,38 @@ static void look_ahead(void)
     }
 }
 
+/* The cards lie side by side; what else there is stands below them. */
+static void move_on_cards(void)
+{
+    u8 redraw = (u8)rift_line_redraw(), nothing = (u8)rift_line_nothing(), was = rift.chosen;
+    bool on_card = was < rift.card_count;
+
+    if (on_card && (buttons.pressed & (BUTTON_LEFT | BUTTON_RIGHT))) {
+        rift.chosen = (u8)((was + (buttons.pressed & BUTTON_LEFT ? rift.card_count - 1u : 1u)) % rift.card_count);
+    } else if (buttons.pressed & BUTTON_DOWN) {
+        rift.chosen = on_card && rift_line_there(redraw) ? redraw : was == nothing ? rift.top : nothing;
+    } else if (buttons.pressed & BUTTON_UP) {
+        rift.chosen = on_card ? nothing : was == nothing && rift_line_there(redraw) ? redraw : rift.top;
+    }
+    if (rift.chosen < rift.card_count) {
+        rift.top = rift.chosen;         /* there the hand comes back to */
+    }
+    if (rift.chosen != was) {
+        arena_sound();
+    }
+}
+
 static void move_hand(void)
 {
-    bool both = rift.page == PAGE_MAP && rift.chosen >= RIFT_COLUMNS;   /* among what stands below the map, side by side */
+    /* those that stand side by side: what is below the map, and who can go */
+    bool both = (rift.page == PAGE_MAP && rift.chosen >= RIFT_COLUMNS) || rift.page == PAGE_TEAM;
     u16 back = both ? BUTTON_UP | BUTTON_LEFT : BUTTON_UP, on = both ? BUTTON_DOWN | BUTTON_RIGHT : BUTTON_DOWN;
     unsigned lines = rift_lines(), step;
 
+    if (rift.page == PAGE_CARDS) {
+        move_on_cards();
+        return;
+    }
     if (rift.page == PAGE_MAP && !both) {
         look_ahead();
     }
@@ -614,7 +647,7 @@ static void choose_in_lobby(void)
     case RIFT_NEW:
         if (rift_run_there() && !rift.sure) {
             rift.sure = true;
-            rift.says = "This ends the saved run. Again?";
+            rift.says = "Ends your saved run! Choose again: yes";
             break;
         }
         rift.team[0] = CRONO;
@@ -653,11 +686,13 @@ static void choose_in_team(void)
         } else {
             begin_run();
         }
+    } else if (!rift_owned(character)) {
+        rift.says = "Spend crystals to open this friend";
     } else if (!rift_picked(character)) {
         if (rift.picked < rift_party_places()) {
             rift.team[rift.picked++] = character;
         } else {
-            rift.says = "No more places. Take one out";
+            rift.says = "No more places. Take someone out first";
         }
     } else {
         while (rift.team[n] != character) {
@@ -708,7 +743,7 @@ static void choose_more(void)
     default:
         if (!rift.sure) {
             rift.sure = true;
-            rift.says = "End this run here? Again: yes";
+            rift.says = "Sure? Choose again to end it";
         } else {
             end_run(false);
         }
@@ -836,7 +871,7 @@ static void choose_in_shop(void)
         break;
     case SHOP_CARDS:
         if (rift.cards_bought) {
-            rift.says = "One for each shop";
+            rift.says = "Only one in each shop";
         } else if (pay(rift_cards_price())) {
             rift.cards_bought = true;
             show(PAGE_CARDS);
