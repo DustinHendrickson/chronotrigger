@@ -51,6 +51,7 @@ picture. Nothing is blurred and the picture is not darkened.
 - **Of two choices** the one in force is white and the other dim, as in the game's settings. Quick Load and Autosave are dim while
   there is nothing to load, and Bestiary while nobody has been beaten.
 - **Quick Save and Quit to Title** are not there at the title: there is no game to save or to leave.
+- **Quick Save** is dim in the arena, which has a save of its own ([ARENA.md](ARENA.md)).
 
 Up and down go round a window, left and right go over to the other. The mouse and a finger choose what they touch.
 

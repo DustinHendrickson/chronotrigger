@@ -150,3 +150,33 @@ void BattleShareRewards(void)
     BattleLearnTechniques();
     share_with_reserve();
 }
+
+static u16 less(u16 points, u8 gain)
+{
+    return points > gain ? (u16)(points - gain) : 1;
+}
+
+/* Makes a character what he would be at a level, had he begun at the first: for the arena, where all begin alike. The points
+   that he has when he joins are first brought back to what they were at level 1. */
+void character_to_level(Character *of, u8 level)
+{
+    const Growing who = {
+        .number = of->number, .level = &of->level, .hp_most = &of->hp_most, .mp_most = &of->mp_most,
+        .wanted = &of->experience_wanted, .first = &of->raised, .figures = &of->abilities
+    };
+    u32 needed = 0;
+
+    for (; of->level > 1; of->level--) {
+        of->hp_most = less(of->hp_most, gain_at(hit_point_gains[of->number], of->level));
+        of->mp_most = less(of->mp_most, gain_at(magic_point_gains[of->number], of->level));
+    }
+    for (u8 reached = 1; reached < level; reached++) {
+        needed += experience_for_level[reached];
+    }
+    of->abilities = of->raised;
+    of->experience_wanted = experience_for_level[1];
+    of->experience = needed;
+    spend_experience(&who, needed);
+    of->hp = of->hp_most;
+    of->mp = of->mp_most;
+}

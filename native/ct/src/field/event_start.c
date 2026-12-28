@@ -4,6 +4,7 @@
  */
 #include <string.h>
 
+#include "arena/arena.h"
 #include "field/field_events.h"
 #include "system/game.h"
 
@@ -12,7 +13,7 @@ static u32 script_size;                 /* and how long it is */
 
 static Bytes place_script(void)
 {
-    return block(&place_scripts, place_record->script);
+    return arena_on() ? arena_script() : block(&place_scripts, place_record->script);
 }
 
 /* The place's script: the number of its objects, and behind that byte the script itself. */

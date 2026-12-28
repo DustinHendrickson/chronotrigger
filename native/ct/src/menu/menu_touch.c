@@ -894,30 +894,15 @@ static void pursue_member(void)
 
 /* ---- the choice of files ---- */
 
-/* The window above the saved games: New Game, and beside it New Game + when a game has been finished. */
+/* The windows above the saved games: New Game, and beside it New Game + when a game has been finished, and the arena. */
 static const Area new_game_area = { 8, 8, 248, 40 };
-
-static bool plus_is_on(void)
-{
-    enum { RIGHT_WORD_X = 0x78 };
-
-    return hand_places[FILES_NEW_GAME].x == RIGHT_WORD_X;
-}
-
-/* New Game + is there with a finished game among those that are saved. */
-static bool plus_at(s16 column)
-{
-    bool there = saved_new_game_plus && (save_places_used[0] || save_places_used[1] || save_places_used[2]);
-
-    return there && column >= SCREEN_WIDTH / 2;
-}
 
 static bool files_tap(s16 column, s16 line)
 {
     if (!within(new_game_area, column, line)) {
         return false;
     }
-    begin_errand(new_game_allowed ? ERRAND_NEW_GAME : ERRAND_NONE, plus_at(column));
+    begin_errand(new_game_allowed ? ERRAND_NEW_GAME : ERRAND_NONE, (u8)new_game_word_at(column));
     return true;
 }
 
@@ -926,7 +911,7 @@ static bool files_follow(bool lifted)
     if (!within(new_game_area, finger.from_column, finger.from_line)) {
         return false;
     }
-    if (lifted && menu_cursor == FILES_NEW_GAME && plus_at(finger.column) == plus_is_on()
+    if (lifted && menu_cursor == FILES_NEW_GAME && new_game_word_at(finger.column) == new_game_word()
         && within(new_game_area, finger.column, finger.line)) {
         press(MENU_CONFIRM);
     } else if (lifted) {
@@ -937,17 +922,16 @@ static bool files_follow(bool lifted)
 
 static void pursue_new_game(void)
 {
-    bool plus = errand.value != 0;
-
     if (!in_step(SCREEN_FILES, AT_FILES_CHOOSE)) {
         errand.kind = ERRAND_NONE;
     } else if (menu_cursor != FILES_NEW_GAME) {
         lead(FILES_NEW_GAME);
     } else {
-        if (plus != plus_is_on()) {
-            push(plus ? GOES_RIGHT : GOES_LEFT, 0);
+        if (errand.value != new_game_word()) {
+            push(errand.value > new_game_word() ? GOES_RIGHT : GOES_LEFT, 0);
+        } else {
+            errand.kind = ERRAND_NONE;
         }
-        errand.kind = ERRAND_NONE;
     }
 }
 

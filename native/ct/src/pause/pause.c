@@ -1,4 +1,5 @@
 /* pause.c: the pause screen: when it opens and closes, moving about on it, and what choosing does (pause.h). */
+#include "arena/arena.h"
 #include "battle/bestiary.h"
 #include "input/controls.h"
 #include "input/rumble.h"
@@ -156,7 +157,9 @@ static void make_quick_save(void)
 static void ask_to_save(void)
 {
     shows.file = FILE_QUICK;
-    if (quick_save_game(FILE_QUICK) != NULL) {
+    if (arena_on()) {
+        shows.says = SAYS_IN_ARENA;
+    } else if (quick_save_game(FILE_QUICK) != NULL) {
         go_to(PAGE_SAVE, ITEM_YES);
     } else {
         make_quick_save();
@@ -436,10 +439,14 @@ bool pause_is_up(void)
 
 void pause_draw(void)
 {
+    bool arena = !open && arena_shows();
+
     if (open) {
         panel_show(&shows);
+    } else if (arena) {
+        arena_draw();
     } else if (drawn) {
         panel_hide();
     }
-    drawn = open;
+    drawn = open || arena;
 }

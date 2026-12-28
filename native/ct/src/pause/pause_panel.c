@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "arena/arena.h"
 #include "battle/bestiary.h"
 #include "movie/movie.h"
 #include "pause/pause_art.h"
@@ -105,6 +106,7 @@ static const Words words[PAUSE_WORDS] = {
     [SAYS_NO_AUTOSAVE] = { "No autosave yet", "オートセーブがありません" },
     [SAYS_NO_BEASTS] = { "No enemies beaten yet", "まだいません" },
     [SAYS_OTHER_VERSION] = { "Saved by another version", "べつのバージョンのセーブです" },
+    [SAYS_IN_ARENA] = { "Not in the arena", "アリーナではできません" },
     [SAYS_NOT_WRITTEN] = { "Could not be saved", "セーブできませんでした" },
     [SAYS_NOT_LOADED] = { "Could not be loaded", "ロードできませんでした" },
     [SAYS_ONLY_WINDOW] = { "Choose Windowed first", "ウィンドウでえらべます" }
@@ -537,7 +539,7 @@ static PauseColour label_colour(PauseItem item, unsigned line)
     if (is_choice(item)) {
         return line == in_force(item) ? COLOUR_WHITE : COLOUR_DIM;
     }
-    return (item == ITEM_LOAD && !quick_save_can_load(FILE_QUICK))
+    return (item == ITEM_SAVE && arena_on()) || (item == ITEM_LOAD && !quick_save_can_load(FILE_QUICK))
          || (item == ITEM_BESTIARY && bestiary_list() == 0) || (item == ITEM_LOAD_AUTO && !quick_save_can_load(FILE_AUTO)) || (item == ITEM_SIZE && !display_has_sizes())
          ? COLOUR_DIM : COLOUR_WHITE;
 }
@@ -779,28 +781,33 @@ static void enlarge(const ArtScreen *screen, const Screen *at, u32 wide, u32 hig
     nshvc_image_write(image, pixels);
 }
 
-void panel_show(const PauseShows *shows)
+void panel_put(const ArtScreen *drawn)
 {
-    static ArtScreen drawn;
     Screen at = find_screen();
-    bool before;
     u32 wide = (u32)ceilf(at.dot_wide * SCREEN_WIDTH), high = (u32)ceilf(at.dot_high * SCREEN_LINES);
 
     if (wide == 0 || high == 0 || !image_fits(wide, high)) {
         return;
     }
-    /* The language chosen here is seen here at once; the game behind may take a moment. */
-    before = language_show(settings_japanese());
-    draw_screen(&drawn, shows);
-    (void)language_show(before);
-    if (memcmp(&drawn, &shown, sizeof drawn) != 0 || memcmp(&at, &shown_at, sizeof at) != 0) {
-        enlarge(&drawn, &at, wide, high);
-        shown = drawn;
+    if (memcmp(drawn, &shown, sizeof shown) != 0 || memcmp(&at, &shown_at, sizeof at) != 0) {
+        enlarge(drawn, &at, wide, high);
+        shown = *drawn;
         shown_at = at;
     }
     nshvc_overlay_set(OVERLAY, image,
                       (const float[]){ at.left, at.top, at.left + (float)image_wide, at.top, at.left,
                                        at.top + (float)image_high }, 1);
+}
+
+void panel_show(const PauseShows *shows)
+{
+    static ArtScreen drawn;
+    /* The language chosen here is seen here at once; the game behind may take a moment. */
+    bool before = language_show(settings_japanese());
+
+    draw_screen(&drawn, shows);
+    (void)language_show(before);
+    panel_put(&drawn);
 }
 
 void panel_hide(void)

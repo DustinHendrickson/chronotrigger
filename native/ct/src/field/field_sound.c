@@ -1,5 +1,6 @@
 /* field_sound.c: what the map itself asks of the sound program: a place's music, doors and chests, and the change of
    music around a battle. */
+#include "arena/arena.h"
 #include "field/field.h"
 #include "field/field_frame.h"
 #include "field/field_objects.h"
@@ -15,7 +16,9 @@ void FieldStartMusic(void)
 {
     enum { MUSIC_STAYS = 0x80 };
 
-    if (game.story[STORY_BATTLE_SONG_OFF] == 0) {
+    if (arena_on()) {
+        game.song = arena_song();
+    } else if (game.story[STORY_BATTLE_SONG_OFF] == 0) {
         SoundRequest(SOUND_SONG_VOLUME, 0, SOUND_FULL, 0xFF);
         if (place_record->song & MUSIC_STAYS) {
             return;

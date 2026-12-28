@@ -1,5 +1,6 @@
 /* equipment_in_battle.c: what weapon, armour and helmet do to a member's figures, and what he has of his gear through
    the whole battle. */
+#include "arena/arena.h"
 #include "battle/battle_party.h"
 
 /*
@@ -55,7 +56,7 @@ void BattleCopyPieceData(u8 member)
     }
     weapon = &weapon_records[fighter->weapon];
     fighter->gear = (FighterGear){
-        .weapon_power = weapon->power,
+        .weapon_power = arena_on() ? arena_weapon_strength(fighter->number, fighter->level, weapon->power) : weapon->power,
         .critical_chance = weapon->critical_chance,
         .weapon_effect = weapon->effect,
         .answer_chance = accessory_records[fighter->accessory - FIRST_ACCESSORY].answer_chance,

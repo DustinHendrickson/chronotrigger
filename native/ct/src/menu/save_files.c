@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "arena/arena.h"
 #include "menu/menu_gear.h"
 #include "menu/menu_saves.h"
 #include "system/language.h"
@@ -138,6 +139,9 @@ bool MenuSaveWrite(unsigned place)
     enum { MOST_SAVES = 0xFFFF };
     static SavedGame file;
 
+    if (arena_on()) {
+        return false;                   /* it has a file of its own */
+    }
     read_files();
     file = (SavedGame){ .version = FILE_VERSION, .size = sizeof game, .game = game };
     if (file.game.times_saved < MOST_SAVES) {

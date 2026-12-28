@@ -1,4 +1,5 @@
 /* battle_spoils.c: what a battle brings: collected as the enemies fall, and told to the player at the end. */
+#include "arena/arena.h"
 #include "battle/battle_attacks.h"
 #include "battle/battle_enemies.h"
 #include "battle/battle_party.h"
@@ -33,7 +34,9 @@ void BattleCollectSpoils(u8 fighter)
     if (who_takes_part[fighter] == WHO_NONE) {
         return;
     }
-    bestiary_beaten(who_takes_part[fighter]);
+    if (!arena_on()) {
+        bestiary_beaten(who_takes_part[fighter]);
+    }
     loot = &enemy_loot[who_takes_part[fighter]];
     spoils.experience += loot->experience;
     spoils.money += loot->money;
@@ -53,6 +56,9 @@ void spoils_by_choice(void)
 {
     unsigned experience = play_reward_percent(PLAY_EXPERIENCE), money = play_reward_percent(PLAY_MONEY);
 
+    if (arena_on()) {
+        arena_rewards(&spoils.experience, &spoils.money, &spoils.technique_points);
+    }
     /* rounded up, so that a little is never nothing */
     spoils.experience = (spoils.experience * experience + 99) / 100;
     spoils.technique_points = (spoils.technique_points * experience + 99) / 100;

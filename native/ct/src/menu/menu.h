@@ -30,6 +30,7 @@ void MenuJoin(u8 character);
 void MenuGoAway(u8 character);
 void MenuFillHitPoints(void);
 void MenuFillMagicPoints(void);
+void MenuNewGameMemory(void);           /* the memory as a new game begins (memory_setup.c) */
 void MenuSetSavedMark(void);
 void MenuLookForSavedGames(void);
 void MenuEquipForField(u8 item, u8 character);  /* item 0: everything off him */

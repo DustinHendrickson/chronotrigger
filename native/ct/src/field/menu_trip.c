@@ -2,6 +2,7 @@
    field loads anew after it. */
 #include <string.h>
 
+#include "arena/arena.h"
 #include "field/field_events.h"
 #include "field/field_frame.h"
 #include "input/pads.h"
@@ -221,6 +222,10 @@ Flow FieldCheckMenuButtons(void)
     for (;;) {
         switch (step->at) {
         case LOOK:
+            if (arena_asks_for_menu()) {
+                step->at = DARKEN_FOR_MENU;
+                break;
+            }
             if (buttons.pressed & WORK_EXCHANGE) {
                 if (dialogue_is_open()) {
                     dialogue.place = dialogue.place == DIALOGUE_TOP ? DIALOGUE_BOTTOM : DIALOGUE_TOP;

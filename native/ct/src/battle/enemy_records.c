@@ -1,6 +1,7 @@
 /* The records of the enemies: made from their tables, brought back into the battle, and what is kept of them. */
 #include <string.h>
 
+#include "arena/arena.h"
 #include "battle/battle_attacks.h"
 #include "battle/battle_enemies.h"
 
@@ -73,6 +74,9 @@ void BattleMakeEnemyRecord(u8 enemy)
     memcpy(fighter->gear_states, from->gear_states, sizeof fighter->gear_states);
     memcpy(&fighter->states[ROW_HELP], from->gear_states, sizeof fighter->gear_states);
     memcpy(fighter->elements, from->elements, sizeof fighter->elements);
+    if (arena_on()) {
+        fighter->hp = fighter->hp_most = arena_strengthened(kind, from->hp);
+    }
 }
 
 bool enemy_can_come_back(u8 enemy)

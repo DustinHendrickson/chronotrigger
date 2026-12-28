@@ -2,6 +2,7 @@
    who can wear a thing; and the hidden bag. */
 #include <string.h>
 
+#include "arena/arena.h"
 #include "menu/menu_gear.h"
 
 Abilities new_abilities;
@@ -82,7 +83,9 @@ static void MenuAddToAbilities(Worn *worn, u8 item)
  */
 static void MenuAddWeapon(Worn *worn)
 {
-    worn->attack = item_facts[member_copy.weapon].strength;
+    u8 strength = item_facts[member_copy.weapon].strength;
+
+    worn->attack = arena_on() ? arena_weapon_strength(member_copy.number, member_copy.level, strength) : strength;
     MenuAddToAbilities(worn, member_copy.weapon);
 }
 

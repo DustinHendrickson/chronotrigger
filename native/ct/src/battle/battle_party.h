@@ -96,6 +96,7 @@ void spoils_by_choice(void);            /* more or less of them, as the player w
 extern bool money_for_experience;       /* somebody wears ACCESSORY_MONEY */
 void BattleCollectSpoils(u8 fighter);   /* an enemy who falls */
 void BattleExperienceToMoney(void);
+void character_to_level(Character *of, u8 level);   /* as if he had begun at the first */
 void BattleShareRewards(void);          /* experience and technique points, also to those who wait outside */
 void BattleLearnTechniques(void);       /* the part of it for technique points */
 

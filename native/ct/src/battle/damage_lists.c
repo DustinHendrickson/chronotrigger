@@ -1,5 +1,6 @@
 /* damage_lists.c: the lists of results: what an attack takes from or gives to each fighter, for the battle and for the
    numbers shown, and entering it in the fighters' points at the end. */
+#include "arena/arena.h"
 #include "battle/battle_attacks.h"
 #include "battle/battle_enemies.h"
 #include "battle/battle_party.h"
@@ -46,6 +47,9 @@ static void change_by_strength(Attack *attack)
 {
     unsigned percent = play_damage_percent(is_member(attack->actor), is_member(attack->target));
 
+    if (arena_on()) {
+        percent = percent * arena_damage_percent(is_member(attack->actor)) / 100;
+    }
     if (!attack->does_good && percent != 100) {
         attack->points = attack->points * percent / 100;
         attack->points = attack->points == 0 ? 1 : attack->points;

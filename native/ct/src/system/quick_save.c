@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "arena/arena.h"
 #include "data/data.h"
 #include "field/field.h"
 #include "menu/menu.h"
@@ -102,7 +103,7 @@ static NotePlace *who_notes(void)
 {
     const FrameWork *work = system_frame_work_now();
 
-    if (work == NULL || movie_shows()) {
+    if (work == NULL || movie_shows() || arena_on()) {
         return NULL;
     }
     if (work->run == FieldFrameWork && FieldMayQuickSave()) {
@@ -174,8 +175,8 @@ static bool write_file(QuickFile file, const void *data, size_t bytes)
 
 bool quick_save_make(void)
 {
-    u8 *file = calloc(1, STATE_AT + state_copy_size() + sound_state_size());
-    bool written = write_file(FILE_QUICK, file, file != NULL ? make_file(file) : 0);
+    u8 *file = arena_on() ? NULL : calloc(1, STATE_AT + state_copy_size() + sound_state_size());
+    bool written = file != NULL && write_file(FILE_QUICK, file, file != NULL ? make_file(file) : 0);
 
     free(file);
     return written;

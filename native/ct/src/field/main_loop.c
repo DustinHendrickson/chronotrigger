@@ -4,6 +4,7 @@
  */
 #include <string.h>
 
+#include "arena/arena.h"
 #include "field/field.h"
 #include "field/field_events.h"
 #include "field/field_frame.h"
@@ -99,6 +100,7 @@ Flow FieldRunPlace(void)
         case TURN:
             script_pad_pressed |= pad_pressed;
             script_action_pressed |= buttons.pressed;
+            arena_turn();
             step->at = MENUS;
             // fall through
         case MENUS:
@@ -176,6 +178,7 @@ Flow FieldRunPlace(void)
  */
 static void start_game(void)
 {
+    arena_leave();
     memset(&game, 0, offsetof(Game, story));
     last_saved_place = 0;
     play_time_stopped = false;

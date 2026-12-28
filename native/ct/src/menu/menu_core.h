@@ -259,7 +259,6 @@ void MenuListMembers(void);
 void MenuCountLowHitPoints(void);
 void MenuUpdateParty(void);             /* what the rest of the game reads of it */
 void MenuMarkWornAccessories(void);
-void MenuNewGameMemory(void);
 void MenuClearEventMemory(void);
 void MenuBuildItemTables(void);
 void MenuUpdateAllValues(void);

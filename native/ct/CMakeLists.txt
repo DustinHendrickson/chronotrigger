@@ -43,8 +43,8 @@ endif()
 # Windows cannot, but its linker takes the files' variables in the order of the files: so there the groups' files are
 # linked one group after the other, with a mark before and after each (src/system/state_mark.c.in). Run-ahead is not for
 # Windows.
-set(NOT_STATE "/src/(pause/.*|movie/movie_.*|video/(picture_draw|picture_ground|picture_windows|scenery|screen_filter)|input/touch_(draw|art|signs)|data/.*|sound/(sound_state|loudness))[.]c$")
-set(STATE_1 "/src/(battle/bestiary|input/(controls|touch|touch_asked|typing)|system/(settings|display|play_options|autosave|quick_save)|video/view|video/picture_handles|sound/sound_request)[.]c$")
+set(NOT_STATE "/src/(pause/.*|arena/arena_screen|movie/movie_.*|video/(picture_draw|picture_ground|picture_windows|scenery|screen_filter)|input/touch_(draw|art|signs)|data/.*|sound/(sound_state|loudness))[.]c$")
+set(STATE_1 "/src/(arena/arena_file|battle/bestiary|input/(controls|touch|touch_asked|typing)|system/(settings|display|play_options|autosave|quick_save)|video/view|video/picture_handles|sound/sound_request)[.]c$")
 set(STATE_2 "/src/(sound/driver/.*|sound/synth)[.]c$")
 set(state_sources_0 ${game_sources})
 list(FILTER state_sources_0 EXCLUDE REGEX "${NOT_STATE}")

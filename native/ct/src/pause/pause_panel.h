@@ -52,6 +52,7 @@ typedef enum PausePage {
 typedef enum PauseWord {
     SAYS_NOTHING, SAYS_NO_QUICK_SAVE, SAYS_NO_AUTOSAVE, SAYS_NO_BEASTS,
     SAYS_OTHER_VERSION,                 /* another build made the quick save, where only that one can go on */
+    SAYS_IN_ARENA,                      /* it has a save of its own (arena/arena.h) */
     SAYS_NOT_WRITTEN, SAYS_NOT_LOADED,
     SAYS_ONLY_WINDOW,                   /* full screen there is no size to choose */
     PAUSE_WORDS

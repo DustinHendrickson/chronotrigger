@@ -171,23 +171,10 @@ static void open_screen(MenuCode code)
     MenuTasksBegin();
 }
 
-/* The first game of all begins at once, without a choice. */
-static void begin_first_game(void)
-{
-    enum { GAME_BEGUN = 1 };
-
-    MenuNewGameMemory();
-    game.story[STORY_GAME] = GAME_BEGUN;
-    saved_new_game_plus = false;
-    saved_rounds = 0;
-    saved_common_write();
-    game.number_begun = menu_frame_count;
-}
-
 /*
  * @routine C2:800E MenuOpen
- * WHAT IT DOES: Opens the menus on the screen asked for, until they are closed; or begins a new game where nothing has
- * been saved yet.
+ * WHAT IT DOES: Opens the menus on the screen asked for, until they are closed. The original began a new game at once
+ * where nothing had been saved yet; here there is the arena to choose too.
  */
 Flow MenuOpen(MenuCode code, u8 argument, MenuAnswer *answer)
 {
@@ -195,11 +182,6 @@ Flow MenuOpen(MenuCode code, u8 argument, MenuAnswer *answer)
     FlowStep *step = FLOW_ENTER_PLAIN();
 
     if (step->at == BEGIN) {
-        if (code == MENU_START && game.story[STORY_GAME] == 0) {
-            begin_first_game();
-            *answer = MENU_GAME_BEGINS;
-            return flow_done();
-        }
         opened_for = argument;
         open_screen(code);
         step->at = OPEN;

@@ -2,6 +2,7 @@
    is for sale and of what in the bag can be sold. */
 #include <string.h>
 
+#include "arena/arena.h"
 #include "menu/menu_shops.h"
 
 u8 shop_wares[BAG_PLACES], shop_wares_owned[BAG_PLACES], ware_count;
@@ -38,6 +39,10 @@ static void ShopCountWares(u8 shop)
     Bytes wares = block(&menu_shop_wares, shop < SHOPS ? shop : 0);
 
     memset(shop_wares, 0, sizeof shop_wares);
+    if (arena_on()) {
+        ware_count = (u8)arena_wares(shop_wares, sizeof shop_wares - 1);
+        return;
+    }
     for (ware_count = 0; ware_count < wares.size && wares.at[ware_count] != 0; ware_count++) {
         shop_wares[ware_count] = wares.at[ware_count];
     }

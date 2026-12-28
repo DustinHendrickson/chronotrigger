@@ -1,4 +1,5 @@
 /* shop_sums.c: the shop's sums: prices, how many can be bought or sold, and the purse with its limit. */
+#include "arena/arena.h"
 #include "menu/menu_shops.h"
 
 u16 shop_prices[ITEMS];
@@ -9,7 +10,8 @@ u32 piece_price;
 u16 ShopPriceOf(u8 item)
 {
     enum { WHOLE = 256, MOST = 0xFFFF, TOO_HIGH = 65000 };
-    u32 price = ((u32)item_facts[item].value * story_word(STORY_SHOP_PRICES) + WHOLE - 1) / WHOLE;
+    u32 value = arena_on() ? arena_price(item) : item_facts[item].value;
+    u32 price = (value * story_word(STORY_SHOP_PRICES) + WHOLE - 1) / WHOLE;
 
     return price == 0 ? 1 : price > MOST ? TOO_HIGH : (u16)price;
 }

@@ -54,4 +54,9 @@ void art_face(ArtScreen *screen, int x, int y, unsigned character);
 /* Two upright bars as large as a letter, in the letters' white: what a pause is shown by on the touch controls. */
 void art_pause(ArtScreen *screen, int x, int y);
 
+/* ---- over the picture (pause_panel.c) ---- */
+
+/* One drawing at a time, as large as the game's screen is in the window, until panel_hide. */
+void panel_put(const ArtScreen *drawn);
+
 #endif

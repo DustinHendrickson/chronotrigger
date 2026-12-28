@@ -1,5 +1,6 @@
 /* choose_file.c: the screen at the start of the game: choosing a saved game or a new one, a new game with a finished
-   game's things, and deleting a saved game. */
+   game's things, the arena (arena/arena.h), and deleting a saved game. */
+#include "arena/arena.h"
 #include "menu/menu_saves.h"
 #include "sound/sound.h"
 
@@ -18,7 +19,7 @@ static bool game_there(void)
     return save_places_used[0] || save_places_used[1] || save_places_used[2];
 }
 
-/* A new game with a finished game's things is a choice beside the new game. */
+/* A new game with a finished game's things is a choice beside the new game, and so is the arena, which is always there. */
 static bool new_game_plus_there(void)
 {
     return saved_new_game_plus && game_there();
@@ -39,21 +40,61 @@ static void go_on_to_choice(void)
     }
 }
 
-/* Which of the two new games the hand means goes by where it stands, and stays so while it is at a saved one. */
-enum { NEW_GAME_X = 0x08, NEW_GAME_PLUS_X = 0x78 };
+/* Which of the new games the hand means goes by where it stands, and stays so while it is at a saved one. */
+typedef struct NewGameWord { u8 column, width, text_column, hand_x; } NewGameWord;     /* its window, in cells */
+static const NewGameWord two_words[] = { { 2, 14, 5, 0x08 }, { 16, 14, 18, 0x78 } };
+static const NewGameWord three_words[] = { { 2, 10, 3, 0x08 }, { 12, 11, 13, 0x58 }, { 23, 7, 24, 0xB0 } };
+
+unsigned new_game_words(void)
+{
+    return new_game_plus_there() ? COUNT(three_words) : COUNT(two_words);
+}
+
+static const NewGameWord *word_of(unsigned word)
+{
+    return new_game_plus_there() ? &three_words[word] : &two_words[word];
+}
+
+unsigned new_game_word(void)
+{
+    unsigned word = new_game_words() - 1;
+
+    while (word > 0 && hand_places[FILES_NEW_GAME].x != word_of(word)->hand_x) {
+        word--;
+    }
+    return word;
+}
+
+unsigned new_game_word_at(int x)
+{
+    enum { CELL = 8 };
+    unsigned word = new_game_words() - 1;
+
+    while (word > 0 && x < word_of(word)->column * CELL) {
+        word--;
+    }
+    return word;
+}
+
+static bool means_arena(void)
+{
+    return new_game_word() == new_game_words() - 1;
+}
 
 static bool means_new_game_plus(void)
 {
-    return new_game_plus_there() && hand_places[FILES_NEW_GAME].x == NEW_GAME_PLUS_X;
+    return new_game_plus_there() && new_game_word() == 1;
 }
 
 static bool change_new_game(void)
 {
-    if (!new_game_plus_there() || cursor_before != FILES_NEW_GAME || menu_cursor != FILES_NEW_GAME
+    unsigned words = new_game_words(), step = (pressed_directions & PRESSED_LEFT) != 0 ? words - 1 : 1;
+
+    if (cursor_before != FILES_NEW_GAME || menu_cursor != FILES_NEW_GAME
         || (pressed_directions & (PRESSED_LEFT | PRESSED_RIGHT)) == 0) {
         return false;
     }
-    hand_places[FILES_NEW_GAME].x = means_new_game_plus() ? NEW_GAME_X : NEW_GAME_PLUS_X;
+    hand_places[FILES_NEW_GAME].x = word_of((new_game_word() + step) % words)->hand_x;
     return true;
 }
 
@@ -71,7 +112,7 @@ static void show_choice(void)
 /*
  * @routine C2:E743 MenuFileShow
  * WHAT IT DOES: Keeps the hand on what can be chosen, and shows what that holds when the hand has come to another one.
- * Left and right change between the new game and the one with a finished game's things.
+ * Left and right change between the new game, the one with a finished game's things, and the arena.
  */
 static void MenuFileShow(void)
 {
@@ -84,13 +125,38 @@ static void MenuFileShow(void)
     }
 }
 
-/* The windows and texts for a new game, of one kind or of both. */
+static void write_word(unsigned word, const u8 *letters, unsigned count)
+{
+    enum { ROW = 1 };
+
+    for (unsigned n = 0; n < count; n++) {
+        menu_cells[menu_at(LAYER_3, word_of(word)->text_column + (int)n, ROW)] =
+            menu_letter_cell(letters[n], letter_look);
+    }
+}
+
+/* The windows and texts for a new game of each kind there is. The list has one window for all, and its text. */
 static void draw_new_game(void)
 {
+    enum { WINDOW_ROW = 33, WINDOW_ROWS = 4, TITLE_CELLS = 2 * MENU_ROW };
+    static const u8 new_game[] = { 0xAD, 0xBE, 0xD0, 0xEF, 0xA6, 0xBA, 0xC6, 0xBE, 0xEC };     /* New Game+ */
+    static const u8 arena[] = { 0xA0, 0xCB, 0xBE, 0xC7, 0xBA };
+    u8 look = letter_look;
+
     MenuCommandsRun(LIST_FILES);
-    if (new_game_plus_there()) {
-        MenuCommandsRun(LIST_FILES_FINISHED);
+    MenuFill(menu_at(LAYER_3, 0, 0), TITLE_CELLS, menu_cell(0, 0));
+    for (unsigned word = 0; word < new_game_words(); word++) {
+        MenuWindow(menu_at(LAYER_2, word_of(word)->column, WINDOW_ROW), word_of(word)->width, WINDOW_ROWS,
+                   DESIGN_OF_MENUS, LOOK_PAGE);
     }
+    letter_look = LOOK_IN_FRONT;
+    write_word(0, new_game, COUNT(new_game) - 1);
+    if (new_game_plus_there()) {
+        write_word(1, new_game, COUNT(new_game));
+    }
+    write_word(new_game_words() - 1, arena, COUNT(arena));
+    letter_look = look;
+    hand_places[FILES_NEW_GAME].x = word_of(0)->hand_x;
 }
 
 /*
@@ -217,8 +283,6 @@ static void MenuFileDeleteAsk(void)
  */
 static void MenuFileDelete(void)
 {
-    enum { TITLE_CELLS = 2 * MENU_ROW };
-
     MenuSaveDelete(save_place);
     save_places_used[save_place] = false;
     MenuSlotChapter();
@@ -226,7 +290,6 @@ static void MenuFileDelete(void)
     if (!game_there() && saved_new_game_plus) {
         saved_new_game_plus = false;
         saved_common_write();
-        MenuFill(menu_at(LAYER_3, 0, 0), TITLE_CELLS, menu_cell(0, 0));
         draw_new_game();
         MenuShow(SHOW_LAYER_2_LOWER);
     }
@@ -256,6 +319,16 @@ static bool begin_chosen(void)
     }
     MenuNewGameMemory();
     game.story[STORY_GAME] = GAME_BEGUN;
+    if (means_arena()) {
+        MenuFileBegin();
+        arena_enter();
+        return true;
+    }
+    if (!game_there()) {
+        saved_new_game_plus = false;
+        saved_rounds = 0;
+        saved_common_write();
+    }
     game.rounds_finished = saved_rounds;
     if (!means_new_game_plus()) {
         MenuFileBeginNew();
