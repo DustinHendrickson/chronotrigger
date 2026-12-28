@@ -1,0 +1,204 @@
+# The Millennial Fair, Marle, Lucca's telepod, Melchior, Porre, the trial and the castle
+0 s
+1 s
+2 s
+3 s
+4 x T My, Princess! / How clever you are with your makeup!
+5 s
+6 s
+7 s
+8 s
+9 s
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 s
+20 s
+21 s
+22 s
+23 s
+24 s
+25 s
+26 s
+27 s
+28 s
+29 s
+30 s
+31 h A s [soda guzzling contest>drinking contest]
+32 s
+33 h A s [cans>mugs]
+34 s
+35 d A
+36 s
+37 s
+38 s
+39 s
+40 s
+41 s
+42 x T {Marle}: It may look old, but it means an awful lot to me. / May I please have it back?
+43 h T s [I feel a little out of place here.>It's no fun all by myself.]
+44 x M GIRL: Oh, come on! Wouldn't you help a poor, helpless girl? Please?♡ * Ok. * No.
+45 h M s [You're>Yippee! / You're]
+46 s
+47 s
+48 s
+49 s
+50 s
+51 s
+52 x M That's the lunch my missus made for me. / Gives me all my get-up-and-go! / It's the best part of my day.
+53 s
+54 s
+55 s
+56 s
+57 s
+58 x T Hee hee, I know all about it! / Hundreds of years ago, there was a huge war with {Magus}'s army!{page}My mom says that if we'd lost, we wouldn't be having a fair like this today!
+59 s
+60 s
+61 s
+62 s
+63 s
+64 s
+65 s
+66 s
+67 s
+68 s
+69 s
+70 x T {Marle}: You really give everything your all, don't you, {Crono}?
+71 x S {Marle}: I'm so happy! / Just being here with you like this, {Crono}...
+72 h M s [stock up on more goods.>stock up on more goods. Try the market in town!]
+73 s
+74 s
+75 s
+76 h T s [I hate fairs!>Ho, ho, ho! Nothing like a good fair!]
+77 x T Oh... Well, never mind, then.
+78 s
+79 s
+80 s
+81 h M s [my beautiful daughter,>my brilliant and beautiful daughter,]
+82 s
+83 s
+84 s
+85 s
+86 s
+87 s
+88 s
+89 s
+90 s
+91 s
+92 s
+93 x M {Marle}: You don't mind, do you, {Crono}? / Wait right here for me. / And don't you go anywhere!
+94 s
+95 s
+96 s
+97 s
+98 h T s [reappears!>disappears!]
+99 s
+100 s
+101 s
+102 s
+103 s
+104 s
+105 s
+106 s
+107 s
+108 x M TABAN: Y, yes! As you can see, folks, she's vanished without a trace! / Th...that's all! Show's over!
+109 s
+110 h M s [her pendant...>her pendant... / Or maybe by something else...]
+111 h M s [now?>now? / Isn't there some way to help her?]
+112 s
+113 =85
+114 s
+115 h T s [Listen!>That's it!] [where this machine is going to send you,>what's on the other side of that hole,] [Won't they both be lost?>But who says that hole's going to open up again?] [This is our only hope!>It's worth a try!]
+116 s
+117 s
+118 s
+119 s
+120 s
+121 s
+122 h M s [I'd like you to come over for dinner!>You've both done so much for me!]
+123 s
+124 s
+125 h M s [I've got some work to do.>I'm going to look into what made that Gate appear.]
+126 s
+127 s
+128 x T What's "teleport" mean?
+129 x T They say it moves things in the blink of an eye.
+130 s
+131 s
+132 s
+133 s
+134 s
+135 s
+136 x M CHANCELLOR: What shall we do with him? / Burn him at the stake? / Tickle him till he begs for mercy?{page}Hang him upside down for a few years?{page}Or...shall we have his head off at the guillotine?
+137 s
+138 x T JUDGE: The defendant, {Crono}! / You will now take the stand.
+139 s
+140 x M PIERRE: The prosecution claims that he planned to abduct the Princess. Is that so? No, it is not!{page}The two met completely by accident. There was nothing deliberate about it!
+141 s
+142 h M s [The defendant deliberately tried to get near the Princess!>The defendant deliberately approached the Princess, and made it look like an accident!]
+143 s
+144 h M s [sideshow.>sideshow. / A good many people saw you there.]
+145 s
+146 s
+147 s
+148 s
+149 s
+150 s
+151 s
+152 s
+153 s
+154 s
+155 s
+156 s
+157 s
+158 s
+159 s
+160 x T CHANCELLOR: There, you see! / The defendant lacks morals! / He admits it himself!{page}And now, listen to this cry of anguish!
+161 s
+162 x M Him! / He ate my lunch! I was lookin' forward to that all day! / My missus worked so hard on it, too!
+163 x M CHANCELLOR: He would rob an honest, hard-working man of his one small pleasure! / For such a defendant, there can be no sympathy!
+164 s
+165 h T s [What about ransom?>Forgive me for contradicting, but what about her riches?] [{Crono}, her fortune DID tempt you, did it not?>{Crono}, her fortune DID dazzle you, did it not?]
+166 s
+167 s
+168 s
+169 s
+170 s
+171 s
+172 s
+173 s
+174 s
+175 s
+176 s
+177 s
+178 s
+179 s
+180 s
+181 s
+182 s
+183 s
+184 d T
+185 s
+186 s
+187 s
+188 s
+189 s
+190 s
+191 s
+192 s
+193 s
+194 s
+195 s
+196 h N s [Hand'eth>Hand]
+197 h N s [Mine>My]
+198 h M s [Forthwith I shall slay {Magus} and>All these I now take up! / Forthwith I shall slay {Magus}, and]
+199 x M A note written in blood!{page}"The Juggler in {Magus}'s castle is always on his guard... Strike him, and he hardens himself against blows. Use magic, and he hardens himself against magic..."
+200 x T {Frog}: Be that magic which ye wield? / I had heard that none but the Mystics could use it in this age.
+201 s
+202 s

@@ -1,0 +1,10 @@
+# What the items do (menu_item_help): one line. The others stay.
+41 x T At times, cuts enemy's HP by 1/2
+57 x T Last digit of HP sets attack  # 自分のHP下1けたで攻撃力が可変
+113 h R s [Lightning>Heaven]
+117 h R s [Lightning>Heaven]
+134 x T Mg Defense +9/Protects status
+144 x S Ozzie's underpants. ???
+146 h R s [Lightning>Heaven]
+182 x M Magic, Mg Defense +5
+183 x M Power, Vigor +10

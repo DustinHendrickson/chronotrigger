@@ -1,0 +1,82 @@
+# The staff's room, and the campfire in the forest
+0 s
+1 s
+2 s
+3 s
+4 s
+5 s
+6 s
+7 s
+8 x M Kazuo Suzuki: I've turned into a real craftsman. / You push a ROM in from the hips!
+9 x M Shun Moriya: Good morning, 24 hours a day. / You pull a ROM out from the ribs.
+10 h M s [Hoshino Trigger!>Hoshino Trigger! / Just kidding.]
+11 s
+12 x PT Taizo Mamo: ...Huh? What d'you think you're doin', punk? / You're gettin' on my nerves! / You wanna get beat up?!
+13 s
+14 x M Minoru Akao: It's good to travel. / It's good to play, too. / Heh, let's have lots of fun!
+15 s
+16 x M Katsuhisa Higuchi: Legendary programmer, age 29. / I'm the one who never made it to Hero, and ended up just a legend.{page}Do write me a letter.
+17 x M Kenichi Nishi: Boy, it was a long haul... / I got my first grey hair. / And I lost weight.
+18 x M Hey out there in TV land! How're we doing? / It's me, Manabu Daishima!{page}Hmm?! Hey you! / No playing a borrowed copy!!
+19 x M Shinichiro Okaniwa: Heh heh... / I never once cut my hair, and now it's THIS long. / Time for a haircut.
+20 h M s [Well I hope everyone can say it was a learning experience!>May everyone who worked on this game, and everyone who played it, go on growing beyond "this" time.]
+21 s
+22 s
+23 s
+24 x M Fumi Nakashima: Hi, hi, ribbit! / I did the tiny people on the world map, ribbit.{page}Lucca reads a book, ribbit. / Crono's in a hurry, ribbit. / Did you notice, ribbit?
+25 s
+26 s
+27 s
+28 s
+29 x N Kato: There is no rain that never stops.{page}Even forever has an end...{page}I think...
+30 s
+31 h M s [just send money...>just send money... / Did you enjoy my events?]
+32 s
+33 s
+34 s
+35 x T Hiroki Chiba: 1-4! 1-4!! / 1-4!!! 1-4!!!! / Argh! I lost again!!  # a bet on a race
+36 s
+37 x S Akiyoshi Masuda: Instead of working, Kokubo and I were all over each other, rubbing and squeezing...{page}......I mean our shoulders.
+38 x M Tetsuya Takahashi: This time you won't die! / Relax, you're safe.{page}If you want to die, try Final Fantasy 2. / You'll die, all right~
+39 s
+40 s
+41 x S Koichi Ebe: Thank you for playing Chrono Trigger to the very end. / Here's a present for you. / Mwah! ♡
+42 x M Toshiaki Suzuki: Mmmm... / So sleepy... So hungry... / Well, first of all, I'm going to bed.
+43 x M Kiyoshi Yoshii: The 128th game in the Chrono Trigger series, and what a moving story...{page}Oh? I seem to be in the wrong era again.
+44 x M Tsutomu Terada: I caught every cold there was this year. / Ah-choo!!{page}You've become so strong by now. / Don't...ah-choo! / Don't be too hard on the monsters.
+45 s
+46 s
+47 x M Yasunori Mitsuda: I'm going on a journey, to a faraway land at the edge of the world...{page}It's to take my next step up. / But then, I might never come back.
+48 s
+49 x M Kaname: I'm only a trainee mapper. / The boss is off playing at the arcade.
+50 s
+51 x M Ah, sorry. / I haven't got my mask on right now...{page}Takashi Tokita has become the wind of Liverpool.
+52 h M s [Will you be my friend? Are you>Thanks for playing! Say, are you]
+53 s
+54 s
+55 s
+56 x M Yasuyuki Honne: This was my very first job. / I was nervous the whole time I was drawing.
+57 x M Shinichiro Hamasaka: I helped out, just a tiny little bit. / Good work, Chrono team!
+58 x M Yoshinori Kitase: There are more than 10 different endings. / It depends on when you beat Lavos.{page}Did you get to see them all?
+59 x M Yusuke Naora: I had fun drawing it. / How did you like it?
+60 s
+61 s
+62 s
+63 s
+64 s
+65 s
+66 s
+67 x M {Robo}: "I want to go back to that time." / "If only I had done it differently..."{page}Such strong feelings must be what calls the memories back.
+68 s
+69 s
+70 s
+71 x M {Frog}: Yet the one whose memories these are must be bound full deep to Lavos...{page}For Lavos hath a hand in every age.
+72 s
+73 s
+74 s
+75 s
+76 s
+77 s
+78 x T {Robo}: It has weighed on your mind all this time, has it not? / You have a kind heart, {Lucca}.
+79 s
+80 s

@@ -11,7 +11,7 @@
 enum { NAME_BYTES = 40, FORMAT = 2 };
 
 /* Which language a section is for. */
-enum { FOR_BOTH, FOR_ENGLISH, FOR_JAPANESE };
+enum { FOR_BOTH, FOR_ENGLISH, FOR_JAPANESE, FOR_RESTORED };
 
 /* The sections begin at multiples of 16 bytes, and so does malloc's memory on every 64-bit system. */
 _Static_assert(sizeof(void *) == 8, "a 64-bit system");
@@ -25,6 +25,8 @@ static const FileHeader *header;
 static const SectionHeader *sections;
 static u32 looked_at;                  /* the section found last: the next one that is asked for is mostly the next */
 static u32 language;                   /* FOR_ENGLISH or FOR_JAPANESE: whose sections are found */
+static u32 *restored;                  /* by section: the restored script's of the same name, or the section itself */
+static bool restored_there, in_restored;
 
 static _Noreturn void give_up(const char *what, const char *name)
 {
@@ -59,6 +61,25 @@ static void read_file(void)
     sections = (const SectionHeader *)(file + sizeof *header);
 }
 
+/* Each of the restored script's sections stands for the one that is found in English. */
+static void find_restored(void)
+{
+    restored = malloc(header->sections * sizeof *restored);
+    if (restored == NULL) {
+        give_up("no memory", "");
+    }
+    for (u32 n = 0; n < header->sections; n++) {
+        restored[n] = n;
+        for (u32 own = 0; own < header->sections; own++) {
+            if (sections[own].language == FOR_RESTORED && sections[n].language != FOR_JAPANESE
+                && strncmp(sections[own].name, sections[n].name, NAME_BYTES) == 0) {
+                restored[n] = own;
+                restored_there = true;
+            }
+        }
+    }
+}
+
 static const SectionHeader *find(const char *name)
 {
     for (u32 i = 0; i < header->sections; i++) {
@@ -67,7 +88,7 @@ static const SectionHeader *find(const char *name)
         if ((sections[n].language == FOR_BOTH || sections[n].language == language)
             && strncmp(sections[n].name, name, NAME_BYTES) == 0) {
             looked_at = n;
-            return &sections[n];
+            return &sections[in_restored ? restored[n] : n];
         }
     }
     give_up("a section is missing", name);
@@ -90,11 +111,14 @@ const void *data_section(const char *name, size_t size, u32 count, u32 *found)
 const void *data_section_of(bool japanese, const char *name, size_t size, u32 count)
 {
     u32 present = language;
+    bool present_restored = in_restored;
     const void *section;
 
     language = japanese ? FOR_JAPANESE : FOR_ENGLISH;
+    in_restored = false;
     section = data_section(name, size, count, NULL);
     language = present;
+    in_restored = present_restored;
     return section;
 }
 
@@ -122,17 +146,24 @@ static void bind(void)
     touch_texts_make();
 }
 
-void data_language(bool in_japanese)
+bool data_has(Language of)
 {
-    language = in_japanese ? FOR_JAPANESE : FOR_ENGLISH;
+    return of == LANGUAGE_RESTORED ? restored_there : of < LANGUAGES;
+}
+
+void data_language(Language of)
+{
+    language = of == LANGUAGE_JAPANESE ? FOR_JAPANESE : FOR_ENGLISH;
+    in_restored = of == LANGUAGE_RESTORED && restored_there;
     bind();
 }
 
-/* The sound's tables are bound once, as they are read on the audio thread. */
-void data_load(bool in_japanese)
+/* The sound's tables are bound once, as they are read on the audio thread. They are the same in every language. */
+void data_load(void)
 {
     read_file();
-    data_language(in_japanese);
+    find_restored();
+    language = FOR_ENGLISH;
 #define PART(name)
 #define SOUND_PART(name) data_bind_##name();
 #include "data/parts.h"

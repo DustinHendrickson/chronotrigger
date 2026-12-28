@@ -1,0 +1,5 @@
+# The chapters of a saved game (menu_chapter_names, pause_chapters): in the middle of 125 dots. The others stay.
+2 d T  # 消えた王女: it is the princess who is gone
+8 x R The Mystic Village  # 魔の村の人々
+13 x M Fight, Masamune!
+25 d M  # 星の夢の終わりに

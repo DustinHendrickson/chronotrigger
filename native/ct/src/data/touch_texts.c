@@ -51,6 +51,10 @@ static const NewWords words_english[] = {
     { 20, 31, 23, 25, "Touch Drink as fast as you can!" },
     { MENU_NOTICES, 0, 14, 27, "then touch|the tick." },
 };
+/* The restored script has the English texts here, but for these. localization.py check finds those that are forgotten. */
+static const NewWords words_restored[] = {
+    { 20, 31, 25, 38, "Touch Drink as fast as you can!" },
+};
 static const NewWords words_japanese[] = {
     { 1, 94, 12, 8, "「のむ」をれんだ！" },
     { 1, 166, 0, 9, "1から5でダンス" },
@@ -119,6 +123,22 @@ static u8 new_line_of(Bytes text)
     return TEXT_LINE_ENDS;
 }
 
+static bool is_of(const NewWords *words, const NewWords *text)
+{
+    return words->list == text->list && words->number == text->number;
+}
+
+/* The words of a text in the restored script, where they are not the English ones. Each such text has one place only. */
+static const NewWords *restored_words(const NewWords *english)
+{
+    for (u32 n = 0; language_now == LANGUAGE_RESTORED && n < COUNT(words_restored); n++) {
+        if (is_of(&words_restored[n], english)) {
+            return &words_restored[n];
+        }
+    }
+    return NULL;
+}
+
 void touch_texts_make(void)
 {
     const NewWords *next = JP ? words_japanese : words_english;
@@ -133,10 +153,13 @@ void touch_texts_make(void)
         made_of[count].list = first->list;
         made_of[count].number = first->number;
         made.starts[count++] = at;
-        for (; next < end && next->list == first->list && next->number == first->number; next++) {
-            at = add(at, text.at + read, next->from - read);
-            at += art_large_codes(next->words, new_line_of(text), made.bytes + at, BYTES_MOST - at);
-            read = next->from + next->bytes;
+        for (; next < end && is_of(next, first); next++) {
+            const NewWords *own = restored_words(next);
+            const NewWords *words = own != NULL ? own : next;
+
+            at = add(at, text.at + read, words->from - read);
+            at += art_large_codes(words->words, new_line_of(text), made.bytes + at, BYTES_MOST - at);
+            read = words->from + words->bytes;
         }
         at = add(at, text.at + read, text.size - read);
     }

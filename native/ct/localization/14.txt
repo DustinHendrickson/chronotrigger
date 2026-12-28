@@ -1,0 +1,176 @@
+# Guardia castle in the present: the arrest, the King and Marle, the Chancellor, the Rainbow Shell
+0 s
+1 s
+2 s
+3 s
+4 s
+5 s
+6 s
+7 h T s [Admit it!>Seize him!]
+8 s
+9 s
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 h M s [Show him your respect!>Treat him as our guest!]
+20 s
+21 s
+22 s
+23 s
+24 d M
+25 s
+26 s
+27 s
+28 s
+29 h T s [It's called "common sense!">I made up my own mind!]
+30 s
+31 x T {Marle}: I can't stand it in here anymore! / I'm running away!
+32 s
+33 s
+34 s
+35 s
+36 s
+37 s
+38 s
+39 s
+40 s
+41 s
+42 s
+43 h T s [Aliza passed away, he worked all day!>Aliza, passed away...]
+44 x T {Marle}: When my mother...?!
+45 s
+46 s
+47 h T s [for the worst.>for the worse.] [but he couldn't find the time to drop by...>but the king, of all things...]
+48 x T CHANCELLOR: Busy as he was with affairs of state, he never came to her side...{page}And as you looked on, too young even to know what death was...
+49 x V CHANCELLOR: ...Queen Aliza passed away.{page}Alas, he as good as killed her himself...
+50 s
+51 d T
+52 s
+53 s
+54 x T KING: Wh, what did you come back for? / I thought you had no use for me!
+55 s
+56 h M s [It's your fault>Don't you look at me like that! It's your own fault] [You might as well beg for bread on the street corner!>Do you mean to start a circus?!]
+57 s
+58 x M KING: You call the likes of them friends? / How could I ever face our ancestors?!
+59 s
+60 s
+61 s
+62 s
+63 s
+64 s
+65 s
+66 s
+67 s
+68 s
+69 s
+70 h M s [but she can yell, too.>but she can yell, too. Runs in the family, I hear.]
+71 h M s [Fair.>Fair banquet.]
+72 x T They say the head chef's ancestor helped fight {Magus}'s army...with his cooking!
+73 s
+74 s
+75 s
+76 s
+77 x M Hey, there! I'm in charge of the Princess' physical education! / I'm a graduate of Guardia Athletic College, and every inch a sportsman!
+78 d M
+79 s
+80 h T s [probation>a stay of execution]
+81 x M The King may say he's disowned her, but he's waiting for his daughter to come home.
+82 s
+83 s
+84 s
+85 s
+86 s
+87 s
+88 x T Due to the King's orders, the prison is closed, too.
+89 s
+90 h T s [He may give us some trouble...>That's just what we were discussing.]
+91 s
+92 s
+93 s
+94 x T I'll bet it was the Chancellor who egged the King on at the trial, too...
+95 s
+96 s
+97 s
+98 x T ......{page}You can have no use for me now!
+99 s
+100 s
+101 s
+102 s
+103 s
+104 x N KING: Urrrgh...!!
+105 h T s [something this rich>something this spicy] [cholesterol>blood pressure]
+106 s
+107 h P s [how you REALLY feel!>how much you hate me!]
+108 s
+109 s
+110 s
+111 s
+112 s
+113 s
+114 h M s [one of his ancestors>a distant ancestor of mine] [but I don't know the recipe.>but I don't know the recipe. Nowadays it's what Porre is famous for.]
+115 x V Urgh...!{page}Mark my words, I'll have you executed yet!
+116 x V Urgh...!{page}That {Crono}! I'll have him executed yet!
+117 s
+118 s
+119 s
+120 s
+121 s
+122 s
+123 h F s [Who's,>Whose,]
+124 h M s [sold off the royal treasures.>secretly sold off a royal heirloom.]
+125 h T s [The King ordered>The Chancellor ordered]
+126 s
+127 h T s [The King requests that no one enter or leave.>By order of the Chancellor, no one may enter or leave.]
+128 s
+129 s
+130 s
+131 s
+132 h N s [Sorry, fellas.>I owe you all an apology.]
+133 s
+134 s
+135 s
+136 h N s [So, like, where's>In that case, where's]
+137 s
+138 s
+139 s
+140 s
+141 s
+142 x F Come, Princess! Let's start with P.E.!
+143 x T No, no! Lessons come first!
+144 s
+145 s
+146 s
+147 s
+148 s
+149 s
+150 s
+151 s
+152 s
+153 s
+154 s
+155 h F s [A fine choice This>A fine choice! / This]
+156 s
+157 s
+158 s
+159 s
+160 s
+161 s
+162 s
+163 s
+164 s
+165 s
+166 s
+167 s
+168 s
+169 s
+170 s
+171 h T s [some weapons>some armor]
+172 s
+173 s
+174 s

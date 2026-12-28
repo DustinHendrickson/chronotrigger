@@ -1,4 +1,5 @@
 /* language.c: the game's language, and changing it (language.h). */
+#include <stdio.h>
 #include <string.h>
 
 #include "btlgfx/btlgfx.h"
@@ -13,18 +14,46 @@
 #include "system/system.h"
 #include "world/world.h"
 
+Language language_now;
 bool language_japanese;
 static bool own_frame;                  /* a frame of the game itself is under way, none ahead of it */
 
+/* What the player has chosen; without the restored script's data it is English, and the pause screen says so. */
+Language language_wanted(void)
+{
+    return data_has(settings_language()) ? settings_language() : LANGUAGE_ENGLISH;
+}
+
+static void set_language(Language of)
+{
+    language_now = of;
+    language_japanese = of == LANGUAGE_JAPANESE;
+    data_language(of);
+}
+
 void language_start(void)
 {
-    language_japanese = settings_japanese();
-    data_load(language_japanese);
+    data_load();
+    set_language(language_wanted());
+    if (language_now != settings_language()) {
+        fprintf(stderr, "game.dat has no restored script: the game is in English\n");
+    }
+}
+
+void language_choose_next(void)
+{
+    static const Language next[LANGUAGES] = {
+        [LANGUAGE_RESTORED] = LANGUAGE_ENGLISH, [LANGUAGE_ENGLISH] = LANGUAGE_JAPANESE,
+        [LANGUAGE_JAPANESE] = LANGUAGE_RESTORED
+    };
+    Language chosen = next[language_wanted()];
+
+    settings_choose_language(data_has(chosen) ? chosen : next[chosen]);
 }
 
 bool language_waits(void)
 {
-    return language_japanese != settings_japanese();
+    return language_now != language_wanted();
 }
 
 bool language_may_change(void)
@@ -32,13 +61,12 @@ bool language_may_change(void)
     return own_frame && language_waits();
 }
 
-bool language_show(bool japanese)
+Language language_show(Language of)
 {
-    bool before = language_japanese;
+    Language before = language_now;
 
-    if (japanese != before) {
-        language_japanese = japanese;
-        data_language(japanese);
+    if (of != before) {
+        set_language(of);
     }
     return before;
 }
@@ -46,7 +74,7 @@ bool language_show(bool japanese)
 /* The lists are not as wide in both languages, so where a cursor stood in them means nothing in the other. */
 void language_change(void)
 {
-    language_show(settings_japanese());
+    (void)language_show(language_wanted());
     language_names_fit(&game);
     MenuForgetCursors();
     BattleGfxForgetCursors();

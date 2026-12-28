@@ -1,0 +1,187 @@
+# The Last Village after the fall of Zeal, Dalton the king, the north cape and Magus (the DS version's kiki1)
+0 s
+1 s
+2 s
+3 h F s [thine quest>thy quest]
+4 h V s [perish>die]
+5 s
+6 s
+7 s
+8 s
+9 x M {Frog}: Thou wouldst go and die alone? / Even now I am in thy debt...{page}I have had enough of others dying on my account!
+10 s
+11 s
+12 s
+13 s
+14 s
+15 h M s [a magic pendant and a knife were made.>the pendant and the Mammon Machine were made. / And so was the knife.] [dreams, sealed, within>hopes, sealed within]
+16 s
+17 x F ELDER: Ah! / You're awake!
+18 s
+19 s
+20 s
+21 s
+22 s
+23 s
+24 s
+25 s
+26 s
+27 h T s [What hast thou done with>What of]
+28 s
+29 s
+30 s
+31 s
+32 s
+33 s
+34 h V s [not gone!>not dead!]
+35 s
+36 s
+37 s
+38 s
+39 s
+40 x T {Lucca}: How awful... / Even this era...
+41 s
+42 x N {Frog}: What ruin is this...
+43 s
+44 s
+45 s
+46 s
+47 s
+48 s
+49 s
+50 s
+51 s
+52 s
+53 s
+54 s
+55 s
+56 s
+57 s
+58 s
+59 s
+60 h F s [hast befallen>hath befallen]
+61 s
+62 s
+63 s
+64 s
+65 s
+66 s
+67 s
+68 s
+69 h T s [calm down>cheer up]
+70 s
+71 s
+72 s
+73 s
+74 s
+75 s
+76 s
+77 s
+78 s
+79 s
+80 s
+81 s
+82 s
+83 s
+84 s
+85 s
+86 s
+87 s
+88 s
+89 s
+90 x T Tomorrow will take care of itself... / Let's live on, and trust in that.
+91 s
+92 x T Did you know? Someone else washed ashore after you did. / He seemed to be looking for somebody.
+93 s
+94 s
+95 x M Ahh, that felt good... / Seeing you people, I can't go on moping forever.
+96 s
+97 s
+98 x VT I saw somebody out on the north cape. / I hope he isn't thinking of doing anything desperate...  # hen na ki o okosu: she fears a suicide
+99 s
+100 s
+101 x T The one who washed ashore after you... / I'd never seen him before, not even in the world above. / Could he be a friend of yours?
+102 h T s [The Sun Keep>The Sun Palace] [Very old stones are required to harvest useful amounts of power.>But I've heard it takes a very long time to draw any great power from it.]
+103 s
+104 s
+105 s
+106 s
+107 s
+108 s
+109 s
+110 s
+111 s
+112 s
+113 s
+114 s
+115 s
+116 s
+117 x N DALTON: What's this, what's this?! / You're lucky to be alive, so why the long faces?!
+118 h T s [The old crone and the pesky Gurus are gone.>That crazy old queen and the meddling prophet are gone.]
+119 s
+120 s
+121 s
+122 s
+123 x N {Robo}: Th-that would be a problem.
+124 s
+125 s
+126 s
+127 s
+128 s
+129 s
+130 s
+131 s
+132 x T DALTON: What's that over there?!  # he makes them look away
+133 s
+134 s
+135 s
+136 s
+137 s
+138 s
+139 s
+140 s
+141 s
+142 x M {Magus}: I have lived for one thing alone: to destroy him...{page}Ever since the portal he made swallowed me, and cast me into the Middle Ages...{page}You interrupted me just when I had summoned Lavos to my castle...{page}And drawn into yet another portal, I ended up in this age, of all places. / How ironic...{page}Knowing what history held, I came to the Queen as a prophet, and waited to face Lavos...{page}But in the end...{page}...{page}Unimaginable is the power of Lavos. / Over all who stand before him howls the black wind of death...{page}At this rate, you too will meet the same fate. / Just like that poor fool, {Crono}!
+143 h V s [gone!>dead!]
+144 x T {Lucca}: ...! / {Crono}...
+145 x N {Frog}: ...!{page}Thou wouldst insult him...?!
+146 x V {Magus}: He is dead! / The weak die like insects. / That is all there is to it.
+147 x T {Marle}: I'll never forgive you!
+148 s
+149 s
+150 s
+151 x T {Marle}: Even if we defeated you...{page}It wouldn't make {Crono} happy...
+152 x T {Lucca}: {Crono}... / Defeating you wouldn't make him happy...
+153 h F s [will neither return>now would bring back neither]
+154 s
+155 s
+156 s
+157 s
+158 s
+159 x N {Magus}: There may yet be a way to bring him... / To bring {Crono} back to life.
+160 s
+161 s
+162 s
+163 s
+164 x RM {Magus}: Very well...{page}But I was feared as the Demon King... / You shall not take my life cheaply!
+165 x V {Magus}: If I die...the curse on {Frog} will, in time, be broken...
+166 s
+167 s
+168 s
+169 x N {Magus}: ...{page}I never imagined that I would settle the score with you in this age...{page}Come...!
+170 x F {Frog}: Cyrus... / I have avenged thee...
+171 x M He gathers up whatever washes ashore here, and sells it. / His wares may change from time to time.
+172 s
+173 s
+174 x T {Magus}: Behold. / Everything's at the bottom of the sea.{page}Zeal, the kingdom of eternal dreams...
+175 s
+176 x N {Magus}: The lost kingdom of dreams...{page}Heh... / To think that I would regain it like this, only to lose it again...
+177 s
+178 s
+179 s
+180 s
+181 s
+182 h T s [Guru of Time>Guru of Life]
+183 s
+184 h T s [save our environment.>help to keep the land green.]
+185 h T s [help change our environment?!>help to keep the land green.]

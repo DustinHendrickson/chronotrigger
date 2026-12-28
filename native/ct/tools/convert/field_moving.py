@@ -1,5 +1,8 @@
 """field_moving.py: what moves by itself in a place (src/data/field_moving_tables.h): tiles that go through eight pictures, and
 runs of colours that turn or go through pictures of their own. Both versions have the same.
+
+The last of the colours, those of the picture over THE END (the_end.py), have no moves of their own in the cartridge, which read
+what stands behind its list for them. Here they rest.
 """
 import struct
 
@@ -15,7 +18,7 @@ NO_TILES = 0x80
 PICTURES = 0x6000                               # where the two sheets lay unpacked, 0x1000 bytes apart
 GROUND_TILES = 0x1000                           # the word of video memory that the ground's tile 0 would have
 IN_ORDER, BY_LIST = 1, 8
-COLOUR_SETS = 88
+COLOUR_SETS, AT_REST = 88, 1
 
 
 def build(rom, pack):
@@ -79,6 +82,7 @@ def build(rom, pack):
                 shown = len(pictures)
                 pictures += rom.u16(source, needed * count)
             rows.append((kind, steps, first, count, frames, shown, order))
+    rows += [(0,) * 7] * (COLOUR_SLOTS * AT_REST)
     pack.raw('place_moving_colours', b''.join(struct.pack('<5Bx2H', *row) for row in rows), COLOUR_SLOTS * 10)
     pack.numbers('moving_colour_pictures', 'u16', pictures)
     pack.numbers('moving_colour_lists', 'u8', lists)

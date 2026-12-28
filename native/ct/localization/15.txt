@@ -1,0 +1,248 @@
+# The prison and the way out, Zenan Bridge and the Knight Captain, Cyrus and Glenn, Melchior and the Masamune, Medina and its gods
+0 s
+1 s
+2 s
+3 s
+4 s
+5 s
+6 s
+7 s
+8 s
+9 s
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 s
+20 s
+21 s
+22 s
+23 s
+24 s
+25 s
+26 s
+27 s
+28 s
+29 s
+30 s
+31 s
+32 s
+33 s
+34 s
+35 s
+36 s
+37 h M s [after all!>after all! / ...Aw, that's no fun.]
+38 s
+39 s
+40 s
+41 s
+42 s
+43 s
+44 x M To the Prison Supervisor / "Dragon Tank Owner's Manual"{page}The Tank Head repairs body damage. / It contains a shield that prevents damage by Heaven and Fire, so only swords and guns can harm it.{page}Unless the Head is destroyed, the Tank is unbeatable. / Guardia R & D  # heaven is the element here
+45 s
+46 s
+47 s
+48 s
+49 s
+50 s
+51 x A All right! It's festival time! / I'm gonna forget my troubles and drink, drink, drink!
+52 s
+53 s
+54 s
+55 x T Now if we can only drive off {Magus}'s army...
+56 s
+57 s
+58 s
+59 s
+60 s
+61 s
+62 x T KNIGHT CAPTAIN: {Magus}'s army has sent in fresh troops. / It's dangerous here. Keep back!
+63 s
+64 x T KNIGHT CAPTAIN: Th...this is...!{page}I see. So that brother of mine...  # the cook is the brother he has quarrelled with
+65 x V KNIGHT CAPTAIN: Sir {Crono}, if I should die here, tell my brother...
+66 s
+67 s
+68 s
+69 s
+70 s
+71 s
+72 s
+73 s
+74 s
+75 s
+76 s
+77 s
+78 s
+79 s
+80 s
+81 s
+82 s
+83 s
+84 s
+85 s
+86 x V OZZIE: Kill 'em!
+87 x V I'm Ozzie, first of {Magus}'s 3 great generals! / Death to all enemies of the great {Magus}!
+88 h V s [doom!>death!]
+89 s
+90 s
+91 x P OZZIE: Damn it!
+92 h M s [Now you're finished!>This time you're finished! / I mean it! Really!]
+93 s
+94 s
+95 s
+96 s
+97 s
+98 s
+99 s
+100 s
+101 s
+102 x T GLENN: No, not me. / In a real battle, I know I'd only stand there trembling.
+103 x M MELCHIOR: Ah, you came to see me! / Do have a look at my prize collection.{page}Say, could I interest you in a weapon I made? I'll let it go cheap. * Yes, I'd like to buy one. * No, I'm not interested.
+104 x T MELCHIOR: Weapons... / They are not for taking lives. / They ought to be for saving them.
+105 s
+106 s
+107 s
+108 s
+109 s
+110 s
+111 s
+112 s
+113 s
+114 s
+115 d N
+116 s
+117 s
+118 s
+119 s
+120 x T MELCHIOR: But that isn't what you came here to ask me, is it?
+121 x T {Marle}: Oh, right! / The Masamune!
+122 x T {Lucca}: Oh, of course! / The Masamune!
+123 s
+124 s
+125 s
+126 s
+127 s
+128 x T MELCHIOR: You can't find it anymore. / It was a shining red stone, once worth more than gold.{page}But that was long, long ago. / So long ago, it makes your head spin...
+129 s
+130 s
+131 s
+132 s
+133 s
+134 s
+135 s
+136 s
+137 s
+138 x T MELCHIOR: A sword can take life or save it. / It all depends on the heart of the one who wields it.{page}See that you use yours rightly!{page}Would you like to buy something? * Yes. * No.
+139 s
+140 s
+141 s
+142 s
+143 s
+144 s
+145 s
+146 s
+147 s
+148 s
+149 s
+150 s
+151 s
+152 s
+153 s
+154 x M MELCHIOR: This sword was broken, and lost its power. / To energize it, we must breathe new life into the blade.
+155 s
+156 s
+157 s
+158 s
+159 s
+160 x T MELCHIOR: Well, that's what you get when I put my hand to it!
+161 s
+162 s
+163 s
+164 x T {Lucca}: So this is the Masamune... / It gives off an energy I've never seen before. / I'm just itching to study it...
+165 x T Hey! Didn't you people just come out of our closet? / Why? How come?
+166 s
+167 h N s [Scram!>You humans are all alike...]
+168 h MP s [who lost a war to human beings.>who lost a war to human beings 400 years ago.] [hold a grudge against humans.>hate humans.]
+169 s
+170 s
+171 s
+172 s
+173 h T s [There's an odd man>There's an odd old human] [You might enjoy a chat with him.>I'm sure he'll be able to help you.]
+174 s
+175 s
+176 s
+177 s
+178 s
+179 s
+180 s
+181 s
+182 x PV Shut up! Quit your yapping!! / Kill 'em!
+183 s
+184 s
+185 s
+186 h A s [meal!>drink!]
+187 s
+188 s
+189 h V s [They got the boss?!>Th...they killed the boss?!] [Beasts!>They're monsters!]
+190 s
+191 s
+192 s
+193 s
+194 s
+195 x R Oh, great Ozzie♪ Ozzie the great♪ / Ozzie, our salvation♪
+196 x M Oh, great Ozzie♪ Ozzie the great♪ / At lonely noon, so clear and bright♪ / You're here, so we're all right♪ / Toot~♪
+197 h R s [the mighty Lavos,>the god Lavos,]
+198 h R s [When Lavos is awakened,>When the god Lavos awakens,]
+199 h R s [the all mighty {Magus} brought forth the all-powerful Lavos.>the almighty {Magus} brought forth the god Lavos.]
+200 h F s [difficult sneak by.>difficult to sneak by.]
+201 s
+202 x T All hail! / O great {Magus}!
+203 x T All hail! / O great Ozzie...{page}......Bah!
+204 s
+205 s
+206 s
+207 s
+208 s
+209 s
+210 s
+211 s
+212 s
+213 h M s [My ancestors served the great {Magus}.>My ancestor fought the humans as the great {Magus}'s right hand!]
+214 x R OZZIE VIII: In the village square, we worship my ancestor, the great Demon King Ozzie I! / Gwa ha ha!
+215 h M s [No, I'm not slacking off!>No, I'm not slacking off! Honest!{page}......Sob, sob. / You don't have to be so mean...]
+216 s
+217 s
+218 x A Hmmm... / The booze here in Medina's mighty tasty...
+219 s
+220 x P Damn that Ozzie VIII! / He uses his ancestor's fame to boss us around!
+221 s
+222 s
+223 s
+224 s
+225 x T {Frog}: A light shineth from the pendant?!
+226 s
+227 s
+228 s
+229 s
+230 s
+231 s
+232 s
+233 s
+234 s
+235 h R s [Lavos 400 years ago, had destroyed the human race!>the god Lavos had destroyed the human race 400 years ago!]
+236 x P {middle} DAMN IT!!
+237 s
+238 s
+239 s
+240 s
+241 s
+242 s
+243 s
+244 s
+245 x R Oh, the Black Omen, the Black Omen♪ / Today again we pray♪ / To the Black Omen♪
+246 s

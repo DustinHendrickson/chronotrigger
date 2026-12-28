@@ -55,7 +55,7 @@ static const ItemWords item_words[ITEMS] = {
         { { "Quick Load", "クイックロード" } }, { "Go on from the quick save", "クイックセーブからつづけます" }
     },
     [ITEM_WINDOW] = { { { "Fullscreen", "ぜんがめん" }, { "Windowed", "ウィンドウ" } }, { "Screen", "がめん" } },
-    [ITEM_LANGUAGE] = { { { "English", "English" }, { "にほんご", "にほんご" } }, { "Language", "ことば" } },
+    [ITEM_LANGUAGE] = { { { "Language", "ことば" }, { "", "" } }, { "Language", "ことば" } },
     [ITEM_CINEMATIC] = { { { "Cinematics", "ムービー" } }, { "Cinematic Quality", "ムービーのがしつ" } },
     [ITEM_TITLE] = {
         { { "Quit to", "タイトルに" }, { "Title", "もどる" } },
@@ -76,15 +76,25 @@ static const Words text_press_button = { "Press a button", "ボタンをおし�
 static const Words text_really = { "Really?", "ほんとうに?" };
 static const Words text_once_more = { "Choose it again to quit", "もういちどえらぶとやめます" };
 
+/* A language is called what it calls itself. The one in force stands in the second line of its item. */
+static const char *const language_names[LANGUAGES] = {
+    [LANGUAGE_ENGLISH] = "English", [LANGUAGE_JAPANESE] = "にほんご", [LANGUAGE_RESTORED] = "Restored"
+};
+
+static const char *label_text(PauseItem item, unsigned line)
+{
+    return item == ITEM_LANGUAGE && line == 1 ? language_names[language_wanted()] : in_words(&item_words[item].label[line]);
+}
+
 /* Of the two in the label the first is in force, or the second; the others have a name. */
 static bool is_choice(PauseItem item)
 {
-    return item == ITEM_WINDOW || item == ITEM_LANGUAGE;
+    return item == ITEM_WINDOW;
 }
 
-static unsigned in_force(PauseItem item)
+static unsigned in_force(void)
 {
-    return item == ITEM_WINDOW ? !settings_full_screen() : settings_japanese();
+    return !settings_full_screen();
 }
 
 static unsigned label_lines(PauseItem item)
@@ -370,11 +380,15 @@ static void draw_row(ArtScreen *screen, Action action, const PauseShows *shows)
     art_text(screen, KEY_X, place.y, key, COLOUR_WHITE);
 }
 
-/* Of two things to choose from the one in force is white and the other dim, as in the game's settings. */
+/* Of two things to choose from the one in force is white and the other dim, as in the game's settings. The language has
+   the colour of what a setting stands at. */
 static PauseColour label_colour(PauseItem item, unsigned line)
 {
     if (is_choice(item)) {
-        return line == in_force(item) ? COLOUR_WHITE : COLOUR_DIM;
+        return line == in_force() ? COLOUR_WHITE : COLOUR_DIM;
+    }
+    if (item == ITEM_LANGUAGE && line == 1) {
+        return VER(COLOUR_YELLOW, COLOUR_WHITE);
     }
     return item == ITEM_LOAD && !quick_save_can_load() ? COLOUR_DIM : COLOUR_WHITE;
 }
@@ -390,7 +404,7 @@ static void draw_item(ArtScreen *screen, PauseItem item, const PauseShows *shows
         return;
     }
     for (unsigned line = 0; line < label_lines(item); line++) {
-        const char *text = in_words(&item_words[item].label[line]);
+        const char *text = label_text(item, line);
 
         art_text(screen, x, y, text, label_colour(item, line));
         if (place.lines > 1) {
@@ -423,7 +437,9 @@ static void draw_foot(ArtScreen *screen, const PauseShows *shows)
         stands = movie_quality() == MOVIE_HIGH ? VER("High", "こうがしつ") :
                  movie_quality() == MOVIE_MEDIUM ? VER("Medium", "ふつう") : VER("Original", "オリジナル");
     } else if (is_choice(shows->chosen)) {
-        stands = in_words(&item_words[shows->chosen].label[in_force(shows->chosen)]);
+        stands = label_text(shows->chosen, in_force());
+    } else if (shows->chosen == ITEM_LANGUAGE) {
+        stands = label_text(ITEM_LANGUAGE, 1);
     }
     art_window(screen, &foot_box, game.settings.window_design);
     x = art_text_large(screen, FOOT_X, FOOT_Y, says, COLOUR_LARGE);
@@ -522,14 +538,14 @@ void panel_show(const PauseShows *shows)
 {
     static ArtScreen drawn;
     Screen at = find_screen();
-    bool before;
+    Language before;
     u32 wide = (u32)ceilf(at.dot_wide * SCREEN_WIDTH), high = (u32)ceilf(at.dot_high * SCREEN_LINES);
 
     if (wide == 0 || high == 0 || !image_fits(wide, high)) {
         return;
     }
     /* The language chosen here is seen here at once; the game behind may take a moment. */
-    before = language_show(settings_japanese());
+    before = language_show(language_wanted());
     draw_screen(&drawn, shows);
     (void)language_show(before);
     if (memcmp(&drawn, &shown, sizeof drawn) != 0 || memcmp(&at, &shown_at, sizeof at) != 0) {

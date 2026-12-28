@@ -1,0 +1,129 @@
+# The Moon Stone and the Sun Keep, Geno Dome, the Mother Brain and Atropos
+0 s
+1 s
+2 s
+3 s
+4 s
+5 s
+6 s
+7 s
+8 s
+9 s
+10 x N {Frog}: How long must we let it lie here?
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 s
+20 s
+21 s
+22 s
+23 s
+24 s
+25 s
+26 h N s [hast>hath] [Let us return in time.>Let us seek it in another age.]
+27 s
+28 h N s [Hast>Hath]
+29 s
+30 s
+31 s
+32 s
+33 s
+34 s
+35 s
+36 s
+37 s
+38 s
+39 s
+40 s
+41 s
+42 s
+43 x T {Robo}: This place...{page}Please put me at the front.
+44 x TN Who is trying to force a way into my heart...?{page}Oh, my... / Welcome home, R-66Y. / Or should I say, Prometheus...?{page}And behind you...living creatures? / It has been so long since any came here...{page}You are most welcome. / Please, do come in. / Tee hee hee...
+45 s
+46 s
+47 h M s [die out from pure despair.>die out, their hearts devoured by a disease called despair...]
+48 s
+49 x M Listen well, you imperfect, fragile, foolish creatures...{page}The children of Lavos will one day return to space, seeking new planets, and new prey...{page}This planet will recover...if only there are no humans on it.{page}And we robots will build a new world. / A nation of steel... / A utopia, with neither hatred nor sorrow!{page}It is WE who are the new "species" that will take the place of humans.{page}So stop your futile struggle. / Give up, and sleep...
+50 h M s [you must once again join us.>I shall open your eyes.]
+51 s
+52 s
+53 s
+54 x T {Robo}: I have come to want to place my bet on humans... / {Crono}, {Marle}, {Lucca}, {Frog}, and {Ayla}...{page}On my friends.
+55 s
+56 x T Ahahaha...! / Don't make me laugh, Prometheus! / YOU have nothing to bet!{page}I'll show you just how puny your hope is!
+57 s
+58 s
+59 s
+60 s
+61 s
+62 s
+63 s
+64 s
+65 s
+66 s
+67 h T s [You must obtain the 2 figurines on this floor to fight the Mother Brain. Do not leave with them.>The 2 figurines on this floor are needed for an audience with Mother. Do not take them away without permission.]
+68 s
+69 s
+70 s
+71 s
+72 h N s [What be>What is]
+73 s
+74 s
+75 s
+76 s
+77 s
+78 s
+79 s
+80 x N {Robo}: This factory... / All of its functions have stopped...{page}It will never move again...
+81 s
+82 s
+83 s
+84 s
+85 s
+86 s
+87 s
+88 s
+89 s
+90 s
+91 s
+92 s
+93 s
+94 s
+95 s
+96 s
+97 s
+98 s
+99 s
+100 s
+101 x M ATROPOS: It's no lie.{page}Is it, Prometheus?
+102 =51
+103 s
+104 s
+105 s
+106 s
+107 s
+108 x M {Robo}: Atropos...you are not the Atropos I know...
+109 x M ATROPOS: That's right. I was reborn. / Thanks to Mother, I can eliminate humans better than ever!{page}Step back, Prometheus!!
+110 s
+111 s
+112 s
+113 s
+114 s
+115 s
+116 s
+117 s
+118 x T ATROPOS: My memory bank...{page}Yes...I remember... / When Mother...was rewriting...my program...
+119 x T I hid...my memories away...{page}I'm sorry...Prometheus...
+120 s
+121 s
+122 s
+123 s
+124 s
+125 s
+126 s
+127 s

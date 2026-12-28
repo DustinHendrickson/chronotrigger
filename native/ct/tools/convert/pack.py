@@ -9,14 +9,15 @@ A record's format is the C struct's own layout, its padding written out with x, 
 Section names are at most 39 letters (32 for blocks) and used once.
 
 `write` makes one file of the packs of both versions. The game itself is one, the US version's: a section that is the
-same in both, or that is in SHARED, is there once. Every other is there twice, for English and for Japanese.
+same in both, or that is in SHARED, is there once. Every other is there twice, for English and for Japanese. Behind them
+stand the sections of the restored script (convert/restored), when there are any: what it has none of is as in English.
 """
 import struct
 
 NAME_BYTES = 40
 ALIGNMENT = 16
 FORMAT = 2
-BOTH, ENGLISH, JAPANESE = 0, 1, 2       # which language a section is for
+BOTH, ENGLISH, JAPANESE, RESTORED = range(4)   # which language a section is for
 NO_LETTER = b'\xff'                     # behind the names of the language that has the shorter ones
 
 # What the game goes by, whichever language is shown: from the US version, though the Japanese one's is not the same.
@@ -145,8 +146,37 @@ def merged(english, japanese):
     return sections + [(BOTH,) + section for section in japanese.sections if section[0] not in english.names]
 
 
-def write(path, english, japanese):
-    sections = merged(english, japanese)
+def restored_beside(sections, restored):
+    """The restored script's sections, each of the form of the English one it stands for."""
+    forms = {name: element for language, name, element, _, _ in sections if language in (BOTH, ENGLISH)}
+    for section in restored.sections:
+        if section[0] not in forms:
+            raise ValueError('nothing in English is called ' + section[0])
+        yield (RESTORED,) + widened(section, forms[section[0]])
+
+
+def write(path, english, japanese, restored=None):
+    return write_sections(path, merged(english, japanese), restored)
+
+
+def read(path):
+    """The sections of a file, as merged() gives them."""
+    with open(path, 'rb') as f:
+        file = f.read()
+    magic, form, _, count, size = struct.unpack_from('<8s4I', file)
+    if magic != b'CTDATA\0\0' or form != FORMAT or size != len(file):
+        raise ValueError('%s is not of this form' % path)
+    sections = []
+    for n in range(count):
+        name, language, element, count, at, size = struct.unpack_from('<%ds5I' % NAME_BYTES, file, 24 + n * (NAME_BYTES + 20))
+        sections.append((language, name.rstrip(b'\0').decode(), element, count, file[at:at + size]))
+    return sections
+
+
+def write_sections(path, sections, restored=None):
+    """The file of merged sections, with the restored script's behind them."""
+    if restored:
+        sections = sections + list(restored_beside(sections, restored))
     head = 24 + (NAME_BYTES + 20) * len(sections)
     first = (head + ALIGNMENT - 1) // ALIGNMENT * ALIGNMENT
     table, body = [], []

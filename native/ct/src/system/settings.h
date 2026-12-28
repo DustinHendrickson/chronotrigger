@@ -15,7 +15,7 @@ bool settings_has_window(void);         /* a computer's: it can be full screen o
 bool settings_full_screen(void);
 void settings_switch_full_screen(void);
 
-bool settings_japanese(void);           /* the language asked for: the game follows when it can (system/language.h) */
-void settings_switch_language(void);
+Language settings_language(void);       /* the one asked for, there or not: the game follows when it can (system/language.h) */
+void settings_choose_language(Language of);
 
 #endif

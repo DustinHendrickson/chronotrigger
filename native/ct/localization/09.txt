@@ -1,0 +1,241 @@
+# The domes of 2300, Doan, the End of Time and its old man, the pendant and the sealed doors
+0 s
+1 s
+2 s
+3 s
+4 s
+5 s
+6 s
+7 s
+8 s
+9 s
+10 d N
+11 d T
+12 s
+13 s
+14 s
+15 s
+16 h T s [You'll find some food>They say there's food] [beasts>ghosts]
+17 s
+18 s
+19 s
+20 h V s [think you're gonna expire>don't care if you die]
+21 s
+22 s
+23 s
+24 s
+25 s
+26 s
+27 s
+28 s
+29 s
+30 s
+31 h M s ['cause of the robot guards.>'cause of the robot guards. They're still running.] [It's a pity.>Ironic, isn't it?]
+32 s
+33 s
+34 x T DOAN: We've tried time and again, and we've never once made it down there.
+35 s
+36 s
+37 s
+38 s
+39 s
+40 s
+41 x M Since you came, we've all found the strength to live. / Is this what they call being "healthy"?
+42 x M You can reach the continent to the south through the Sewer Access, but you'd better not. / "Death Peak" is there...the source of the great disaster.{page}Not that you'd get that far. Even you couldn't beat the mutants nesting in those sewers...
+43 h M s [near "Death Peak.">near "Death Peak," just to keep an eye on it.]
+44 d M
+45 s
+46 x T A time portal? What in the...? / Well, if you can get the big computer down below running, you might find out a thing or two...
+47 s
+48 s
+49 s
+50 d V
+51 s
+52 h T s [this seed>that sprout]
+53 s
+54 s
+55 s
+56 s
+57 s
+58 s
+59 s
+60 s
+61 s
+62 s
+63 s
+64 s
+65 d T
+66 d N
+67 s
+68 s
+69 s
+70 s
+71 s
+72 s
+73 s
+74 s
+75 s
+76 s
+77 d T
+78 s
+79 d P
+80 s
+81 d N
+82 s
+83 s
+84 s
+85 s
+86 s
+87 s
+88 s
+89 s
+90 h M s [Those seeds might be your only hope.>Please, try growing those seeds.]
+91 d M
+92 s
+93 s
+94 x M DOAN: Heal-thy? / Never heard the word, but it's got a nice ring to it!{page}I don't know what kind of seeds these are, but we'll try growing them...
+95 s
+96 s
+97 s
+98 s
+99 s
+100 s
+101 s
+102 s
+103 s
+104 s
+105 s
+106 s
+107 s
+108 s
+109 h M s [4 or more beings>4 or more beings from different eras]
+110 s
+111 s
+112 h T s [It is pretty bleak here...>"HERE," she says. That's a bit harsh...] [But you can never travel in groups greater than 3...>But time travel is unstable. Always go in groups of 3.]
+113 s
+114 s
+115 d T
+116 d S
+117 s
+118 s
+119 s
+120 s
+121 s
+122 d VM
+123 s
+124 s
+125 s
+126 d T
+127 s
+128 s
+129 s
+130 s
+131 s
+132 s
+133 s
+134 s
+135 s
+136 s
+137 s
+138 x N {Frog}: Hast thou no need of a master of the sword? * Yes. * No.
+139 x N {Frog}: Very well! Let us be off!
+140 x N {Frog}: My sword arm shall grow dull...
+141 s
+142 x T {Ayla}: {Ayla} go wild! / Make up for all that waiting!
+143 s
+144 s
+145 x N {Magus}: You need my power... / Don't you? * Yes. * No.
+146 x PT {Magus}: Slow me down, and I will kill you...
+147 x T {Magus}: Hmph. The weaker they are, the tougher they talk...
+148 s
+149 s
+150 s
+151 s
+152 s
+153 s
+154 s
+155 s
+156 h N s ["Tyran Fortress">"Tyrano Lair" ruins]
+157 s
+158 s
+159 s
+160 s
+161 s
+162 s
+163 s
+164 s
+165 s
+166 s
+167 s
+168 s
+169 s
+170 x N You gots any money? * Yes. * No.  # the small child of the dome plays shopkeeper and lisps the grown one's lines
+171 x N You sure dis is money...? / Oh, well, I gots some good stuff anyway.
+172 x N No money, no lookie!
+173 x N Save money, it'll do you good.{page}Dat's what the big boy who went past the ruins used to say.
+174 s
+175 s
+176 s
+177 s
+178 s
+179 s
+180 s
+181 x T OLD MAN: Say, haven't I seen you somewhere before...?
+182 x T OLD MAN: I see... / You've grown into a fine man. / If a rather twisted one.
+183 x N {Magus}: What...?
+184 s
+185 s
+186 x M {Frog}: 'Tis said he can restore our {Crono} to life... / Though I give the tale little credence.
+187 s
+188 s
+189 h VT s [To bring back lost loved ones...>To bring the dead back to life...] [It's what everyone wants...>How many have wished for that?] [must be proud...>is a lucky man...]
+190 s
+191 s
+192 h N s [What be this?>What is this?] [Me thinks>Methinks]
+193 s
+194 s
+195 x TM OLD MAN: That is the Chrono Trigger... / A Time Egg. / Ask the one who made your Wings of Time how to hatch it...{page}Like any egg, it is only a possibility. It may or may not hatch. / But you don't act just for the sake of the result, do you?{page}You act, and so the result follows... / That is how it should be.{page}Don't forget that. / As long as you keep {Crono} in your hearts, perhaps...
+196 s
+197 s
+198 s
+199 s
+200 h N s [Thee art>Thou art]
+201 h N s [Um...well...>Heh heh...]
+202 s
+203 s
+204 x M {Lucca}: ......{page}He was a pain, but now that he's gone...{page}D, don't get any funny ideas! / He was like a little brother to me, that's all!{page}......
+205 s
+206 x V {Frog}: That fool...{page}'Tis the eldest who ought to die first...
+207 h V s [Not gone yet!>{crono} dead? Lie!!]
+208 h M s [My attention is focused elsewhere...>All that matters is bringing IT down.]
+209 s
+210 x S {Lucca}: You shouldn't go making girls cry like that!
+211 s
+212 x SV {Frog}: Hah! 'Tis hard to be a ladies' man. / Thou canst not even die in peace.
+213 s
+214 x N {Magus}: ......{page}You died because you were weak.
+215 h T s [If you really want to thank me, make me a member of your team!>If you want to thank someone, thank your friends. They're the ones who cared about this young man.] [it's own>its own]
+216 x MT OLD MAN: You mean to fight Lavos, don't you?{page}You could leap into the Gate in that bucket. / Or fly the Wings of Time to "The Day of Lavos"...{page}Or there's that huge black thing that has appeared across the ages... It, too, seeks to awaken Lavos.{page}Foolish hearts, that relied on power, and were swallowed by it... / Enter that black nightmare, and you'll end up fighting Lavos, too.{page}It's up to you when and where you fight him. / But whatever you do, don't try to fight him all by yourselves...{page}I can see them, dimly... / Those who will lend you their strength...
+217 s
+218 x M In the Middle Ages, the three evil henchmen of {Magus} are still at large, nesting in their hideout...
+219 x T In the Future, there's the birthplace of machines...
+220 x T And there's a stone that goes on gathering the light of the sun through all the ages, from the distant past to the far future...
+221 s
+222 x M There's something that sparkles like a rainbow... / In the Middle Ages, they call it a mere legend.
+223 x T OLD MAN: Some of you may know about these things, if they're from your own time. Try asking...{page}Borrow the strength of the people of every age of this planet... / No, of every living thing, and fight!{page}You can't defeat him otherwise. / It takes that much energy to change the future...{page}As for the fate of this planet... / I'll take my time, and watch it from right here...
+224 h N s [the entire world!>the planet itself!]
+225 s
+226 s
+227 s
+228 x T OLD MAN: Ah, a Dreamstone! / I'd forgotten how beautiful they are...{page}A man who can work that stone...? / He's made his home near Medina, a village of Mystics.
+229 x M OLD MAN: What luster! / The Masa...Mune?{page}There should be someone in the Middle Ages who must defeat {Magus} with that in hand.{page}I don't suppose any of you could wield it?
+230 s
+231 s
+232 s
+233 s
+234 x T {Magus}: ......{page}Those three... / I doubt that they're dead yet.{page}Come to think of it, Ozzie had a hideout much like my castle...
+235 x N {Marle}: I wonder how he's doing now...{page}Father...
+236 h N s [The origin of machines...?>The birthplace of machines...?] [You mean to tell me I have a birthplace?>Do I have a place where I was born, too?]
+237 x N {Frog}: The ghost of a wandering knight...{page}It cannot be...
+238 s
+239 s

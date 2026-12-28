@@ -1,4 +1,4 @@
-/* types.h: the number types, and the two languages of the game. */
+/* types.h: the number types, and the languages of the game. */
 #ifndef CT_TYPES_H
 #define CT_TYPES_H
 
@@ -14,8 +14,14 @@ typedef int8_t s8;
 typedef int16_t s16;
 typedef int32_t s32;
 
-/* The language the game is in (system/language.h), which can change from one frame to the next: so neither of these is
-   for an array's size, an enum or a table that is made once. */
+/* The languages the game can be in (system/language.h). The numbers are in the settings' file. The restored script is
+   English of its own, made anew from the Japanese (docs/ct/native/RESTORED.md): it has the English letters, names and
+   screens, and all that is asked of VER and JP is as in English. Only the data are its own. */
+typedef enum Language { LANGUAGE_ENGLISH, LANGUAGE_JAPANESE, LANGUAGE_RESTORED, LANGUAGES } Language;
+
+/* The one the game is in, and whether that is Japanese. They can change from one frame to the next: so neither of
+   these is for an array's size, an enum or a table that is made once. */
+extern Language language_now;
 extern bool language_japanese;
 #define JP language_japanese
 #define VER(english, japanese) (language_japanese ? (japanese) : (english))

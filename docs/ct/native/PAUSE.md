@@ -37,10 +37,12 @@ picture. Nothing is blurred and the picture is not darkened.
 
 | Window | What is in it |
 |---|---|
-| Left | Resume, Default Controls, Quick Save, Quick Load, Fullscreen or Windowed, English or Japanese, Cinematics, Quit to Title, Quit Game |
+| Left | Resume, Default Controls, Quick Save, Quick Load, Fullscreen or Windowed, Language, Cinematics, Quit to Title, Quit Game |
 | Right | the twelve actions of `input/controls.h`, each with its key, or with its button on the controller that was used last |
 | Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, the screen, the language |
 
+- **Language** cycles through Restored, English and Japanese; its second line names the one that is shown. Restored
+  is passed over when the game's data has none of it ([RESTORED.md](RESTORED.md)).
 - **Cinematics** cycles Cinematic Quality through Original, Medium and High on macOS and iOS with the movies
   installed. The foot shows the current choice. The [first-launch test](MOVIES.md#drawn-larger) sets the
   default. A change applies when playback resumes and is saved for later launches.

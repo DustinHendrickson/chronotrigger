@@ -1,0 +1,248 @@
+# The Kingdom of Zeal: its palace, the Mammon Machine, the Ocean Palace and what happens there (the DS version's kmes2)
+0 s
+1 s
+2 s
+3 h R s [communes with>prays to] [starts to glow.>glows with a strange light.]
+4 s
+5 s
+6 s
+7 h T s [He said it was a magical sapling, with powers to cure the environment.>And he told me it was a magical sapling, with the power to protect all that is green!]
+8 s
+9 s
+10 h M s [I'm going to grow it with love. Someday it may save the environment.>Very well. I'll plant it somewhere and tend it with care. / Someday it may help those who protect the green of the earth.]
+11 x M If I could be born again, I'd like to live down on the earth, among green and growing things...
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 h M s [No pain, no gain…>When one gains something great, what one loses is also great...] [Zeal, too, was born out of much sacrifice and work.>Though it is thanks to that we have the Zeal of today.]
+20 s
+21 s
+22 s
+23 x R Born of dreams, and to dreams returning... / There is life of that kind, too. {page} At times the prayers and wishes of people borrow the power of Lavos, and take on bodies of their own.
+24 h T s [she probably won't give you the time of day.>the way the Queen is now, there's no telling what answer you'd get...]
+25 x T Mark this: the earth is alive. / Slowly it moves, over long ages... Plains become mountains, and mountains become seas... {page} No one can go near the sealed palace in the north now, nor the Sun Palace... / But once thousands upon thousands of years have gone by, a way may be found.
+26 s
+27 s
+28 h F s [again>again.]
+29 s
+30 s
+31 h N s [Humans are so odd…>I can't stand it. Honestly, humans...]
+32 s
+33 s
+34 s
+35 s
+36 s
+37 s
+38 s
+39 h R s [When she chants, the pendant glows.>When she holds it and prays to the Machine, it glows with a strange light.]
+40 s
+41 s
+42 s
+43 s
+44 h M s [moved.>moved. / Oh, I could cry...]
+45 h T s [them!>it!] [The last of the great Lavos's emanations!>The vibrations of the great Lavos! / The ultimate swoon!]
+46 h T s [Tragic…I can no longer feel the last waves of energy.>Oh... But even I can feel it no longer. / That ultimate swoon...!]
+47 h M s [He'll destroy himself, and those he loves.>If he goes on so, he will destroy himself one day, and drag down with him even those he loves...]
+48 s
+49 s
+50 s
+51 s
+52 h R s [chants>prays] [As if they were in union.>It's as if the two were trading words in secret.]
+53 h T s [But then he disappeared…>And so...]
+54 d M
+55 h V s [changed almost over night.>turned cold, like a different person.] [vanishes.>is done away with, without mercy.]
+56 s
+57 s
+58 s
+59 s
+60 s
+61 s
+62 s
+63 s
+64 h P s ['Tis a>Damnation! / 'Tis a]
+65 s
+66 s
+67 s
+68 s
+69 s
+70 s
+71 s
+72 s
+73 h M s [You feel it too?>You feel it too...that ill omen?]
+74 s
+75 s
+76 h R s [a kind of amulet.>an amulet.] [If something should happen, it'll protect you.>I put my prayers into it, that it may protect you if something should happen.] [But mother has other plans.>But mother's plan...]
+77 h T s [She's NOT our mother!>That woman is NOT our mother!] [but inside she has changed.>but inside she's something else...]
+78 s
+79 s
+80 s
+81 s
+82 s
+83 s
+84 h N s [Miss>Lady]
+85 s
+86 s
+87 s
+88 s
+89 s
+90 s
+91 s
+92 x T QUEEN: What?! So, foreigners... / You would defy Zeal, just as the Gurus did?!
+93 s
+94 h F s [Dalton:>DALTON:]
+95 s
+96 h P s [That was inexcusable!>You'll pay for that, you curs!]
+97 x V QUEEN: Mwa, ha, ha... / Fear not! I won't kill you right away... {page} First you shall taste every sorrow, every pain...and terror itself. / Then you may regret to your heart's content that you defied my plan! {page} Mwa, ha, ha... / Ah, ha, ha, ha, ha...!
+98 s
+99 s
+100 s
+101 s
+102 s
+103 s
+104 h M s [sent to the Mountain of Woe for opposing the Queen.>imprisoned on Mt. Woe for opposing the plan.]
+105 s
+106 h N s [You'll…just have to disappear!>It is time you disappeared.]
+107 s
+108 s
+109 s
+110 x N PROPHET: ...Hmph. / Very well. I'll spare their lives. {page} But in return, you will lend me your power... / Schala.
+111 s
+112 s
+113 s
+114 s
+115 s
+116 s
+117 h P s [Phooey!>Damn it all!] [the Prophet allowed inside while I'm stuck>that wretched Prophet allowed inside, while the great Dalton is stuck]
+118 s
+119 d T
+120 x V DALTON: Now die, and be gracious about it!!
+121 s
+122 s
+123 s
+124 s
+125 s
+126 s
+127 s
+128 s
+129 s
+130 s
+131 s
+132 x T SCHALA: Wh...what is this black, swirling energy...?! / Aaah...!
+133 s
+134 s
+135 s
+136 h R s [Immortality will be ours!>Eternal life will be mine!] [Zeal will have the glory it deserves!>And our kingdom of Zeal shall be bathed in the light of our god!]
+137 h N s [Too long have I waited…!>Ah, ha, ha, ha, ha...!!]
+138 h R s [hall>altar]
+139 s
+140 s
+141 s
+142 s
+143 s
+144 s
+145 s
+146 s
+147 d T
+148 s
+149 s
+150 s
+151 s
+152 s
+153 s
+154 s
+155 s
+156 s
+157 s
+158 s
+159 s
+160 s
+161 h N s [N, no stop!>N, no...!!] [can't stop it!>can't hold back this power!]
+162 x M How long I have waited... / ...for this moment to come!
+163 x T {Magus}: It has been a long time, Lavos...
+164 x V {Magus}: On that distant day, I swore... / That I would crush you with my own hands! {page} No matter what I had to lose for it...!! {page} At last it is time to fulfill that vow. / Die, Lavos!!
+165 s
+166 s
+167 s
+168 h T s [lives in all of us…>lives and breathes in me...]
+169 s
+170 s
+171 s
+172 x P {Magus}: Damn...!
+173 s
+174 s
+175 s
+176 h M s [I survived the darkness to defeat you, Lavos!>I survived alone in the darkness...for the sole purpose of defeating you, Lavos!!]
+177 s
+178 s
+179 s
+180 s
+181 s
+182 s
+183 x M {Frog}: M...{Magus}! / Thou shalt not fall to any hand but mine!
+184 s
+185 s
+186 h M s [We can't leave Schala here.>Please, help Schala...! / It's too cruel, to leave it like this!]
+187 s
+188 x T {Lucca}: There's no way my science... / ...is going to lose in a place like this!
+189 s
+190 s
+191 s
+192 s
+193 d T
+194 d M
+195 x P QUEEN: Mwa, ha, ha... / Die, you worm! / Behold the power of Lavos!
+196 s
+197 s
+198 s
+199 s
+200 s
+201 s
+202 s
+203 s
+204 s
+205 x M {Lucca}: {Crono}...!! / I was right there with him, and still...!
+206 s
+207 h M s [We must plan our escape!>Think now of naught but leaving this place alive!]
+208 s
+209 s
+210 s
+211 s
+212 h N s [Now, off you go!>Now, to the surface...!]
+213 s
+214 s
+215 s
+216 s
+217 s
+218 s
+219 s
+220 s
+221 s
+222 s
+223 s
+224 s
+225 s
+226 s
+227 h T s [hellos>touching reunion] [We've got work to do.>If you're finished here, we're leaving.]
+228 s
+229 x T {Magus}: How pathetic... {page} In the end, I could not change a single thing.
+230 s
+231 s
+232 s
+233 s
+234 s
+235 s
+236 s
+237 s
+238 s
+239 s
+240 s
+241 s
+242 s
+243 s
+244 s
+245 s
+246 s

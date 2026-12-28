@@ -1,0 +1,77 @@
+# What the techniques do (technique_helps, menu_technique_help): one line. Behind the stroke stands the element of the
+# magic, which the American version left out. Those without one stay where they say the same as the Japanese.
+2 x M Hurl a cutting wind / Heaven
+3 x M Lightning on one enemy / Heaven
+5 x M Lightning on all enemies / Heaven
+7 x T Strike one enemy 4 times in a row
+8 x R Ultimate holy magic / Heaven  # せいなる最強魔法
+11 x M Ice on one enemy / Water
+14 x M Ice on all enemies / Water
+17 x M Burn all foes on a line / Fire
+19 x M Flames on one enemy / Fire
+20 x M Bomb a circle of enemies / Fire
+22 x M Flames on all enemies / Fire
+23 x M Giant bomb on a circle / Fire
+24 x M Ultimate fire magic / Fire
+27 x M Spinning laser on all / Shadow
+31 x M Scorch the enemies nearby / Fire
+32 x M Full-power shock on all / Heaven
+33 x S Lick an ally to restore HP (Some)  # ベロでなめて
+35 x M Water on one enemy / Water
+38 x M Water on all enemies / Water
+40 x M Hits all. Low HP = greater damage
+44 x T Hurl one enemy
+45 x S Ooh~! Charm an item from an enemy  # ウフ～ン
+47 =40
+49 =5
+50 =14
+51 =22
+52 x M Dark bomb on a circle / Shadow
+54 x M Dark magic on all / Shadow
+55 x T Life or death for a circle of foes  # 生死のせんたく
+56 x M Ultimate dark magic / Shadow
+58 x M Ice blade on one enemy / Water
+59 x M Ice blade on a circle / Water
+60 x M Flaming spin-cut / Fire
+61 x M Fire blade on one enemy / Fire
+62 x M Fire blade on a circle / Fire
+63 x M Full-spin laser on all / Shadow
+64 x T Swing {Crono} round to slash
+65 x M Full-power shock on all / Heaven
+67 x M Waterfall slash / Water
+68 x M Stab, then lightning / Heaven
+70 x M Lightning-charged bite / Heaven
+71 x T Hurl {Crono} along a row
+72 x M Water-fire bomb / Shadow  # water and fire together make shadow
+73 x M Great water-fire bomb / Shadow
+74 x M Water-fire bomb on all / Shadow
+76 x M {Robo} clad in ice / Water
+78 x M Shower of ice on all / Water
+79 x M Giant icicle on one foe / Water
+81 =45
+82 x M Hurl a flurry of ice / Water
+83 x M Hurl one huge ice block / Water
+84 x M Flaming punch on a circle / Fire
+85 x M {Robo} clad in fire / Fire
+86 x M Max bomb around {Robo} / Fire
+87 x M Flaming kick / Fire
+88 x M Tornado of fire on all / Fire
+89 x M Blazing triple kick / Fire
+90 x T Throw {Frog} to slash a foe
+91 x T Drop {Robo} on an enemy
+95 x T Play catch with an enemy  # 敵単体をキャッチボール
+97 x T Drop {Ayla} on an enemy
+98 x R Hell drop on one enemy  # じごく落下
+99 x M Flaming jump-slash / Fire
+100 x M Storm of bombs on a row / Fire
+101 x M Two ultimate techs at once / Fire
+102 x M Heaven, Fire & Water clash / Shadow  # 天火水のぶっつけ魔法／冥
+104 x M Ice blade jump-slash / Water
+105 x M Heaven & Water kick / Shadow  # 天と水のぶっつけキック／冥
+106 x M Swing {Crono}, aflame / Fire
+107 =102
+108 x M Heaven & Fire kick / Shadow  # 天と火のぶっつけキック／冥
+110 x M Tornado of three on all / Shadow
+112 x M Ultimate of dark magic / Shadow
+113 x M Laser at full output / Shadow
+116 x T Reborn Masamune strikes all foes  # 『新生グランドリオン』の敵全物理

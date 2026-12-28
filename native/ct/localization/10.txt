@@ -1,0 +1,179 @@
+# Magus's castle and the night after it, the duel at the cape, Spekkio (the DS version's cmes3)
+0 s
+1 s
+2 s
+3 s
+4 s
+5 h R s [is a tad busy right now.>is in the midst of a most important rite.]
+6 s
+7 s
+8 s
+9 s
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 x V Hmmm...{page}You cut through all the corpses I made...and so easily.
+17 x N {Frog}: It hath been an age, Slash, thou wicked blade...!
+18 x M SLASH: Never did I dream you would make it this far, Glenn.{page}Had Cyrus not been there that day, you'd have shared the fate...
+19 x M SLASH: ...of those corpses back there!
+20 x M SLASH: Not bad. Not bad at all. / It's been ages since I had to fight in earnest.
+21 x M SLASH: But do you, without Cyrus...
+22 x M SLASH: ...think you can beat ME?!
+23 x T SLASH: Splendidly done...! / But to fall in battle for {Magus}...
+24 h T s [few regrets>no regrets]
+25 s
+26 s
+27 s
+28 x S My, my, Froggy! You never come to see me any more!  # omikagiri: what a bar hostess says to a guest who stays away
+29 h T s [Who IS this person?>Who IS this girl?]  # she is taken for a woman, or the next lines have no joke
+30 s
+31 s
+32 s
+33 h N s [Hey, I'm a GUY!>Fine, so I'm a GUY! / What of it?!]
+34 s
+35 s
+36 s
+37 s
+38 s
+39 s
+40 s
+41 x S FLEA: Me, beaten? How can this be...{page}Oh, {Magus}~ ♡
+42 s
+43 h P s [...deserve to be punished!>...deserve to die!]
+44 s
+45 x V ...as a corpse!
+46 s
+47 s
+48 s
+49 s
+50 s
+51 x V In that case, allow me to kill you!
+52 h R s [our leader is to be born!>the god of us Mystics is to be born!]
+53 s
+54 x T Even reduced to bones, they go on killing each other. What fools...
+55 x T ...you humans are!
+56 x V Please let me die...
+57 x V Kill me...
+58 s
+59 s
+60 x T OZZIE: So, you've come...
+61 s
+62 s
+63 x N {Frog}: Alas for thee, Ozzie! / They shall not come to thine aid.
+64 s
+65 s
+66 h N s [Thou can'st not run!>Thou shalt not escape!]
+67 s
+68 h F s [How's this ?>Not bad. But how's this?]
+69 s
+70 s
+71 x T OZZIE: Blast it! / That was the last one!
+72 h F s [hath cometh>hath come]
+73 x M OZZIE: Harharhar...{page}But by now {Magus} must have summoned him...{page}The great Lavos!!
+74 s
+75 s
+76 s
+77 s
+78 s
+79 s
+80 s
+81 s
+82 x N {Frog}: Every moment is precious! / We must make haste to {Magus}!
+83 s
+84 x M Be thou woven, in the rift between heaven and earth...
+85 x M In exchange for the life of this world...!
+86 s
+87 h M s [I...it's that stupid frog!>Ah, the frog from back then...] [Kissed>And how has life been since? / Kissed]
+88 x M {Frog}: I am much obliged to thee. / For it is only in this form...
+89 x T {Frog}: ...that I have won this!
+90 x M {Magus}: Ah... / So you have the Masamune.{wait 6}{on}Let us hope your friends do not drag you down, this time.{wait 8}{wait 0}
+91 h N s [begins to blow...>begins to howl again...] [Okay...>Very well...]
+92 s
+93 x T {Magus}: Ngh... / You have mastered the Masamune to such a degree...?
+94 s
+95 s
+96 s
+97 s
+98 x M {Magus}: No, this is bad...! / If he is roused from his sleep now...
+99 h M s [Wake up?>Sleep?]
+100 h M s [What do you mean?!>What do you mean, sleep?!]
+101 h M s [What do you mean?>Sleep?]
+102 h M s [He lives in the inner earth, absorbing>Since time immemorial he has lived deep in the earth, absorbing]
+103 s
+104 s
+105 s
+106 x N {Frog}: What is this I feel?!
+107 x F {Marle}: A G...Gate?!
+108 h F s [A g, Gate?!>A G...Gate?!]
+109 s
+110 s
+111 s
+112 s
+113 s
+114 s
+115 h M s [We're the one's who created weapons...>We humans are the ones who put weapons on this body of yours.]
+116 s
+117 h F s [Let him sleep>Let him sleep.]
+118 s
+119 s
+120 x T {Marle}: Where're you going? / I just made some tea.
+121 x N {Frog}: 'Tis but a trifling matter I must attend to...
+122 s
+123 x T Fool...!
+124 s
+125 x T My, my! You don't think much of us at all, do you...?
+126 x T Trying to take little me on all by yourself!
+127 s
+128 h M s [Now the chosen time has come...>Be thou woven, in the rift between heaven and earth...]
+129 x M In exchange for the life of this world...!
+130 s
+131 x M {Magus}: My Mystics and the humans have all but perished...{wait 12}{on}Save for you and me, those still alive are no better than insects...{wait 12}{on}Whoever is left living when this battle ends will hold the world...{wait 12}{on}No...he will hold the future...{wait 6}{wait 0}
+132 x N {Frog}: So it would seem... / But that mattereth not to me.
+133 x M {Frog}: It is in fighting thee that my purpose lies...!
+134 x M {Magus}: Ah... / So you have the Masamune...{wait 12}{on}Very well. / Give me your best shot...{wait 6}{wait 0}
+135 h R s [Master of War>God of War]
+136 s
+137 s
+138 h MR s [But in time, people began to abuse their powers. It got so bad that no one was allowed to use magic except wizards.>But the kingdom drowned in its own power, and it was destroyed... / Since then, nobody can use magic. Except the Mystics.] [Lightning, Fire, Water, & Shadow.>Heaven, Shadow, Fire & Water.]
+139 h R s [Lightning>Heaven]
+140 s
+141 s
+142 h M s [You've got great strength, however, since I can't measure your inner character, I can't give any magic to you.>You've got a strong heart, too, but you've none of the blood of the old magic folk, so magic's out.]
+143 s
+144 h M s [Don't lose track, now.>And be careful you don't turn into butter!]
+145 s
+146 s
+147 s
+148 s
+149 s
+150 s
+151 s
+152 s
+153 s
+154 s
+155 h R s [Master of War>God of War]
+156 s
+157 x RM SPEKKIO: There's some mistake! / I'M the God of War!{page}Oh, I know! You only won because I taught you magic!
+158 h R s [Master of War>God of War]
+159 s
+160 h RM s [Master of War>God of War] [Sometimes I scare myself!>I'm so generous, I scare myself!]
+161 s
+162 s
+163 s
+164 s
+165 x S SPEKKIO: Wh...whoa! / That's one sexy babe!{page}But, babe, you were born before magic existed! A body like dynamite, but magic? No can do!
+166 s
+167 h M s [He can use>Such rare power of] [And he could probably teach me a thing or two!>There's nothing I could teach HIM!]
+168 s
+169 s
+170 s
+171 s
+172 s
+173 s
+174 s
+175 s
+176 h FM s [Don't judge a book by it's cover...>Don't judge a book by its cover. / Real strength has nothing to do with looks...]
+177 s

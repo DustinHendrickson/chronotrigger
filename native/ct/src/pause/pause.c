@@ -5,6 +5,7 @@
 #include "pause/pause.h"
 #include "pause/pause_panel.h"
 #include "sound/sound.h"
+#include "system/language.h"
 #include "system/quick_save.h"
 #include "system/settings.h"
 #include "system/system.h"
@@ -190,7 +191,7 @@ static void choose(PauseItem item)
         settings_switch_full_screen();
         break;
     case ITEM_LANGUAGE:
-        settings_switch_language();
+        language_choose_next();
         break;
     case ITEM_CINEMATIC:
         movie_quality_cycle();

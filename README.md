@@ -137,7 +137,9 @@ the certified decompilation, routine by routine: no processor instructions
 run, and there is no imitated video chip, transfer, sound chip or bus. The
 decompilation stays as it is, the record the native game was written from.
 
-- **English and Japanese** in one program, changed while you play.
+- **Three languages** in one program, changed while you play: the American and
+  the Japanese script, and a restored English one that says what was left out in
+  1995 ([RESTORED.md](docs/ct/native/RESTORED.md)).
 - **The picture takes the window's shape**, from 8:7 to 32:9, with new scenery
   made of the game's own art where a place ends; 4:3 is the original's picture
   ([WIDE_VIEW.md](docs/ct/native/WIDE_VIEW.md)).

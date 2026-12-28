@@ -20,6 +20,9 @@ python3 native/ct/tools/convert.py
 
 Both are needed: one program has both languages, and the player changes from one to the other while playing.
 
+With the DS version in `references/` as well, `Chrono Trigger (USA) (En,Fr).nds` (SHA-1 `11f9e8204e484eab42181b210c9f214584be75bf`), the restored
+English script is made too, and is what a new player sees ([RESTORED.md](RESTORED.md)). Without it the game has the two original languages.
+
 With the disc of *Final Fantasy Chronicles* (Rev 1) in `references/` as well, its movies are put beside `game.dat` ([MOVIES.md](MOVIES.md)).
 Without it the game is whole without them.
 
@@ -49,4 +52,4 @@ The result is in `native/ct/build/<platform>`. The game has no code of its own f
 (`src/system/state.h`, `CMakeLists.txt`); hosts and renderers are the engine's.
 
 `python3 native/ct/tools/check_state.py` reads the source and says whether every pointer in the game's state is known to the quick save and to
-running ahead.
+running ahead. `python3 native/ct/tests/localization.py` and `native/ct/tests/languages.sh` go over the texts of all languages.

@@ -1,5 +1,5 @@
 /*
- * data.h: the game's own data. assets/game.dat is made from the player's two
+ * data.h: the game's own data. assets/game.dat is made from the player's own
  * cartridges by tools/convert.py: every table as an array of numbers or of
  * the struct the game reads it as, every packed picture, map and layout
  * unpacked. It is read once, at the start.
@@ -8,7 +8,9 @@
  * them, the places on a screen) is in it twice, and data_language says which of
  * the two the pointers below lead to. A list of names has rows as wide as the
  * language with the longer ones needs; the letters used are VER(13, 9) or so.
- * Everything the game goes by is there once.
+ * Everything the game goes by is there once. The restored script has sections of
+ * its own only for what is not as in English; it is there when the converter had
+ * the third cartridge it needs.
  *
  * Each part of the game has its tables in data/<part>_tables.{h,c}: a typed,
  * constant pointer for each table, bound to its section by name. Game code reads
@@ -34,8 +36,9 @@ static inline Bytes block(const BlockSet *set, u32 n)
     return (Bytes){ set->bytes + set->starts[n], set->starts[n + 1] - set->starts[n] };
 }
 
-void data_load(bool in_japanese);       /* at the start; ends the run with a message when game.dat is missing or an older one */
-void data_language(bool in_japanese);   /* from now on; what was read before stays good (system/language.h) */
+void data_load(void);                   /* at the start, before data_language; ends the run with a message when game.dat is missing or an older one */
+bool data_has(Language of);             /* English and Japanese always */
+void data_language(Language of);        /* from now on; what was read before stays good (system/language.h) */
 
 /* ---- for the quick save (system/state.h) ---- */
 
