@@ -64,7 +64,7 @@ u32 arena_prize(void);
 u32 arena_rest_price(void);
 
 /* The start of a run (arena_team.c). */
-void arena_make_characters(void);       /* a new game with all seven as they begin, none of them there yet */
+void arena_make_characters(u8 level);   /* a new game with all seven as they begin, none of them there yet */
 void arena_make_team(void);             /* and the three of the arena */
 
 typedef struct ArenaPlace { u16 place; u8 x, y; } ArenaPlace;   /* where the leader stands */

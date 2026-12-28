@@ -109,6 +109,48 @@ void rift_level_up(void)
     MenuUpdateAllValues();
 }
 
+/* ---- gear ---- */
+
+bool rift_can_wear(const Character *who, u8 item)
+{
+    enum { FIRST = 0x80 };
+
+    return MenuItemClass(item) < WORN_PLACES && (item_facts[item].wearers & (FIRST >> who->number)) != 0;
+}
+
+u8 rift_wearer(unsigned n)
+{
+    for (u8 place = 0; place < rift_members(); place++) {
+        if (rift_can_wear(member_of(place), rift.found) && n-- == 0) {
+            return place;
+        }
+    }
+    return PARTY;
+}
+
+void rift_put_on(Character *who, u8 item)
+{
+    MenuPutOn(who, MenuItemClass(item), item);
+    MenuUpdateAllValues();
+}
+
+bool rift_better_there(void)
+{
+    for (unsigned n = 0; n < COUNT(game.bag_items); n++) {
+        u8 item = game.bag_items[n];
+
+        for (unsigned place = 0; item != 0 && game.bag_counts[n] != 0 && place < rift_members(); place++) {
+            Character *who = member_of(place);
+
+            if (rift_can_wear(who, item) && MenuItemClass(item) != CLASS_ACCESSORY
+                && item_facts[item].strength > item_facts[*worn_item(who, MenuItemClass(item))].strength) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 /* ---- techniques ---- */
 
 static bool has_skill(u8 character, u8 technique)

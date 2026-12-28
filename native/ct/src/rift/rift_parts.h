@@ -7,14 +7,13 @@
 
 /* ---- the map (rift_map.c) ---- */
 
-enum { RIFT_ACTS = 3, RIFT_COLUMNS = 5, RIFT_ROWS = 9, BOSS_ROW = RIFT_ROWS - 1, BOSS_COLUMN = RIFT_COLUMNS / 2 };
+enum { RIFT_ACTS = 3, RIFT_COLUMNS = 6, RIFT_ROWS = 10, BOSS_ROW = RIFT_ROWS - 1, BOSS_COLUMN = RIFT_COLUMNS / 2 };
 typedef enum NodeKind {
     NODE_NONE, NODE_BATTLE, NODE_ELITE, NODE_BOSS, NODE_SHOP, NODE_EVENT, NODE_SHRINE, NODE_CAMP, NODE_CHEST, NODE_KINDS
 } NodeKind;
-enum { WAY_LEFT = 1, WAY_UP = 2, WAY_RIGHT = 4 };       /* from a node to the row above */
 typedef struct RiftMap {
-    u8 kinds[RIFT_ROWS][RIFT_COLUMNS];  /* the first row is the lowest */
-    u8 ways[RIFT_ROWS][RIFT_COLUMNS];   /* bits of WAY_LEFT and on; all of the last row but one lead to the boss */
+    u8 kinds[RIFT_ROWS][RIFT_COLUMNS];  /* by the step and the lane */
+    u8 ways[RIFT_ROWS][RIFT_COLUMNS];   /* to which lanes of the next step, a bit for each */
 } RiftMap;
 void rift_make_map(RiftMap *map, u32 seed);
 bool rift_can_reach(const RiftMap *map, unsigned row, unsigned from, unsigned to);      /* from that row to the next */
@@ -99,12 +98,14 @@ typedef struct RiftRun {
 
 typedef enum RiftPage {
     PAGE_LOBBY, PAGE_UNLOCKS, PAGE_TEAM, PAGE_MAP, PAGE_MORE, PAGE_MEMBERS, PAGE_FIGHT, PAGE_FOUGHT, PAGE_CARDS, PAGE_EVENT,
-    PAGE_TOLD, PAGE_CAMP, PAGE_SHOP, PAGE_RETURN, PAGE_END
+    PAGE_TOLD, PAGE_CAMP, PAGE_SHOP, PAGE_WEAR, PAGE_RETURN, PAGE_END
 } RiftPage;
 typedef enum LobbyChoice { RIFT_GO_ON, RIFT_NEW, RIFT_CRYSTALS, RIFT_LEAVE, RIFT_LOBBY_LINES } LobbyChoice;
-typedef enum MoreChoice { MORE_BACK, MORE_MENU, MORE_TEAM, MORE_SAVE, MORE_GIVE_UP, MORE_LINES } MoreChoice;
-typedef enum CampChoice { CAMP_REST, CAMP_TRAIN, CAMP_STUDY, CAMP_LINES } CampChoice;
-typedef enum ShopChoice { SHOP_GOODS, SHOP_CARDS, SHOP_HEAL, SHOP_LEAVE, SHOP_LINES } ShopChoice;
+/* On the map, behind the lanes: what is always there to choose. */
+typedef enum MapChoice { MAP_PARTY = RIFT_COLUMNS, MAP_SKILLS, MAP_MORE, MAP_LINES } MapChoice;
+typedef enum MoreChoice { MORE_BACK, MORE_SAVE, MORE_GIVE_UP, MORE_LINES } MoreChoice;
+typedef enum CampChoice { CAMP_REST, CAMP_TRAIN, CAMP_STUDY, CAMP_PARTY, CAMP_LINES } CampChoice;
+typedef enum ShopChoice { SHOP_GOODS, SHOP_CARDS, SHOP_HEAL, SHOP_PARTY, SHOP_LEAVE, SHOP_LINES } ShopChoice;
 
 typedef struct Rift {
     bool on;
@@ -126,6 +127,7 @@ typedef struct Rift {
     char told[2][32];                   /* and what that did */
     u8 told_lines;
     u8 member;                          /* whose page is seen */
+    u8 found;                           /* gear that somebody could put on now */
     bool cards_bought, won;
     u32 paid;                           /* crystals, at the end */
 } Rift;
@@ -138,6 +140,11 @@ u32 rift_heal_price(void);
 u32 rift_cards_price(void);
 void rift_heal(unsigned percent);       /* everybody; the fallen too */
 void rift_level_up(void);
+bool rift_can_wear(const Character *who, u8 item);
+bool rift_better_there(void);           /* gear in the bag is stronger than what somebody wears */
+u8 rift_wearer(unsigned n);             /* the place of the nth who can put on rift.found; PARTY: nobody more */
+void rift_put_on(Character *who, u8 item);
+void rift_peek(unsigned column, ArenaWave *wave);       /* who waits at a node of the next step */
 unsigned rift_lines(void);              /* of the page */
 bool rift_line_there(unsigned line);
 enum { TEAM_GO = CHARACTERS };          /* the line behind the characters */

@@ -43,10 +43,41 @@ static void line_at(int x, int y, unsigned line, const char *text)
     }
 }
 
+/* A text over as many lines as it takes, broken between words. */
+static void text_over_lines(int x, int y, int down, unsigned letters, const char *text, PauseColour colour)
+{
+    while (*text != 0) {
+        char line[TEXT];
+        size_t length = strlen(text), next;
+
+        if (length > letters) {
+            length = letters;
+            while (length > 0 && text[length] != ' ') {
+                length--;
+            }
+            length = length == 0 ? letters : length;
+        }
+        snprintf(line, sizeof line, "%.*s", (int)length, text);
+        text_at(x, y, line, colour);
+        next = length + strspn(text + length, " ");
+        text += next;
+        y += down;
+    }
+}
+
+/* One line in the large letters, or two in the small ones when it is longer than the window. */
 static void foot(const char *says)
 {
+    enum { X = 24, WIDE = 208, LETTERS = WIDE / LETTER_DOTS };
+    static ArtScreen aside;
+
     window(8, 184, 30, 4);
-    title_at(24, 194, rift.says != NULL ? rift.says : says);
+    says = rift.says != NULL ? rift.says : says;
+    if (art_text_large(&aside, 0, 0, says, COLOUR_LARGE) <= WIDE) {
+        title_at(X, 194, says);
+    } else {
+        text_over_lines(X, 192, 10, LETTERS, says, COLOUR_WHITE);
+    }
 }
 
 /* ---- small pictures ---- */
@@ -108,39 +139,82 @@ static void frame_at(int x, int y, u16 colour)
 
 /* ---- the map ---- */
 
-enum { MAP_X = 26, MAP_ACROSS = 32, MAP_FOOT = 162, MAP_UP = 18 };
-enum { WHITE = 0x7FFF, YELLOW = 0x2BBF, FAINT = 0x4210, CLEAR = 0x7F6A };
+enum { MAP_X = 23, MAP_ACROSS = 23, MAP_Y = 10, MAP_DOWN = 21 };
+enum { WHITE = 0x7FFF, YELLOW = 0x2BBF, FAINT = 0x4A52, CLEAR = 0x7F6A, DARK = 0x0842 };
 
-static int node_x(unsigned column) { return MAP_X + (int)column * MAP_ACROSS; }
-static int node_y(unsigned row) { return MAP_FOOT - (int)row * MAP_UP; }
-
-static void draw_way(unsigned row, unsigned from, unsigned to)
+/* No node lies quite on its lane: each a little aside, always the same in the same run. */
+static int aside(unsigned row, unsigned column, unsigned which, int most)
 {
-    enum { STEPS = 32 };
-    int x1 = node_x(from) + ICON / 2, y1 = node_y(row) - 2, x2 = node_x(to) + ICON / 2, y2 = node_y(row + 1) + ICON + 1;
-    bool walked = rift.run.path[row] == from && rift.run.path[row + 1] == to && row + 1 < rift.run.rows_done;
-    bool open = row + 1 == rift.run.rows_done && rift.run.path[row] == from;
+    u32 chance = rift.run.seed + rift.run.act * 977u + row * 131u + column * 17u + which;
+
+    return (int)arena_chance(&chance, 2u * (unsigned)most + 1u) - most;
+}
+
+static int node_x(unsigned row, unsigned column)
+{
+    return MAP_X + (int)row * MAP_ACROSS + (row == BOSS_ROW ? 0 : aside(row, column, 1, 3));
+}
+
+static int node_y(unsigned row, unsigned column)
+{
+    return row == BOSS_ROW ? MAP_Y + (RIFT_COLUMNS - 1) * MAP_DOWN / 2
+                           : MAP_Y + (int)column * MAP_DOWN + aside(row, column, 2, 4);
+}
+
+/* A way from one step to the next, bent like an S: gone, open from here, one that the node under the hand leads to, or any other. */
+static void draw_way(unsigned row, unsigned from, unsigned to, u16 colour, bool dotted)
+{
+    enum { STEPS = 128 };
+    int x1 = node_x(row, from) + ICON + 1, y1 = node_y(row, from) + ICON / 2;
+    int x2 = node_x(row + 1, to) - 2, y2 = node_y(row + 1, to) + ICON / 2;
 
     for (int n = 0; n <= STEPS; n++) {
-        if (walked || open || n % 4 < 2) {
-            int x = x1 + (x2 - x1) * n / STEPS, y = y1 + (y2 - y1) * n / STEPS;
+        int x = x1 + (x2 - x1) * n / STEPS, y = y1 + (y2 - y1) * (3 * STEPS - 2 * n) * n / STEPS * n / (STEPS * STEPS);
 
-            art_dot(&screen, x, y, walked ? YELLOW : open ? WHITE : FAINT);
-            art_dot(&screen, x + 1, y, walked ? YELLOW : open ? WHITE : FAINT);
+        if (!dotted || (x + y) % 3 != 0) {
+            art_dot(&screen, x, y + 1, DARK);
+            art_dot(&screen, x, y, colour);
         }
     }
 }
 
-static const char *node_says(NodeKind kind)
+static u16 way_colour(unsigned row, unsigned from, unsigned to, bool *dotted)
 {
-    static const char *const says[NODE_KINDS] = {
-        [NODE_BATTLE] = "Battle: money and experience", [NODE_ELITE] = "Elite: hard, a great upgrade",
-        [NODE_BOSS] = "The boss of this age", [NODE_SHOP] = "Shop: goods and upgrades",
-        [NODE_EVENT] = "Who knows what happens here", [NODE_SHRINE] = "Shrine: choose an upgrade",
-        [NODE_CAMP] = "Campfire: rest or train", [NODE_CHEST] = "Treasure: choose one"
+    unsigned now = rift.run.rows_done;
+
+    *dotted = false;
+    if (row + 1 < now && rift.run.path[row] == from && rift.run.path[row + 1] == to) {
+        return YELLOW;
+    }
+    if (row + 1 == now && rift.run.path[row] == from) {
+        return to == rift.chosen ? WHITE : CLEAR;
+    }
+    if (row == now && from == rift.chosen) {
+        return CLEAR;
+    }
+    *dotted = true;
+    return FAINT;
+}
+
+static const char *node_name(NodeKind kind)
+{
+    static const char *const names[NODE_KINDS] = {
+        [NODE_BATTLE] = "Battle", [NODE_ELITE] = "Elite battle", [NODE_BOSS] = "Boss", [NODE_SHOP] = "Shop",
+        [NODE_EVENT] = "Unknown", [NODE_SHRINE] = "Shrine", [NODE_CAMP] = "Campfire", [NODE_CHEST] = "Treasure"
     };
 
-    return says[kind];
+    return names[kind];
+}
+
+static const char *node_does(NodeKind kind)
+{
+    static const char *const does[NODE_KINDS] = {
+        [NODE_SHOP] = "Goods, healing, one upgrade", [NODE_EVENT] = "A chance, or a danger",
+        [NODE_SHRINE] = "Choose a skill or strength", [NODE_CAMP] = "Rest, train or learn a skill",
+        [NODE_CHEST] = "Take one of the things here"
+    };
+
+    return does[kind];
 }
 
 static void draw_party(int x, int y)
@@ -163,69 +237,183 @@ static void draw_party(int x, int y)
 
 static const char *const ages[RIFT_ACTS] = { "Age 1", "Age 2", "Age 3" };
 
-static void draw_map(bool hand)
+static unsigned name_length(const u8 *name)
 {
+    unsigned letters = NAME_ROW;
+
+    while (letters > 0 && name[letters - 1] == NAME_END) {
+        letters--;
+    }
+    return letters;
+}
+
+/* Who waits there: each kind once, and how many. */
+static void draw_enemies(int x, int y, unsigned column)
+{
+    ArenaWave wave;
     char text[TEXT];
 
-    window(8, 0, 21, 23);
-    for (unsigned row = 0; row + 1 < RIFT_ROWS; row++) {
-        for (unsigned from = 0; from < RIFT_COLUMNS; from++) {
-            for (unsigned to = 0; to < RIFT_COLUMNS; to++) {
-                if (rift.map.kinds[row][from] != NODE_NONE && rift_can_reach(&rift.map, row, from, to)) {
-                    draw_way(row, from, to);
-                }
+    rift_peek(column, &wave);
+    for (unsigned n = 0; n < wave.count; n++) {
+        const u8 *name = enemy_names[wave.kinds[n]];
+        unsigned many = 0, first = n;
+
+        for (unsigned other = 0; other < wave.count; other++) {
+            if (wave.kinds[other] == wave.kinds[n]) {
+                many++;
+                first = other < first ? other : first;
             }
         }
+        if (first != n) {
+            continue;
+        }
+        if (n > 0) {
+            text_at(x - LETTER_DOTS, y, ",", COLOUR_WHITE);
+            x += LETTER_DOTS;
+        }
+        if (many > 1) {
+            snprintf(text, sizeof text, "%u", many);
+            text_at(x, y, text, COLOUR_WHITE);
+            x += 2 * LETTER_DOTS;
+        }
+        art_codes(&screen, x, y, name, name_length(name), COLOUR_WHITE);
+        x += (int)(name_length(name) + 1) * LETTER_DOTS;
     }
+}
+
+/* What the node under the hand is, and what can come after it. */
+static void draw_node_told(int x, int y)
+{
+    NodeKind kind = (NodeKind)rift.map.kinds[rift.run.rows_done][rift.chosen];
+    unsigned kinds = 0;
+
+    if (kind == NODE_NONE) {
+        return;
+    }
+    text_at(x, y, node_name(kind), COLOUR_YELLOW);
+    if (kind == NODE_BATTLE || kind == NODE_ELITE || kind == NODE_BOSS) {
+        draw_enemies(x, y + 11, rift.chosen);
+    } else {
+        text_at(x, y + 11, node_does(kind), COLOUR_WHITE);
+    }
+    if (rift.run.rows_done == BOSS_ROW) {
+        return;
+    }
+    text_at(x, y + 24, "Leads to", COLOUR_DIM);
+    x += 9 * LETTER_DOTS;
+    for (unsigned to = 0; to < RIFT_COLUMNS; to++) {
+        u8 next = rift.map.kinds[rift.run.rows_done + 1][to];
+
+        if (rift_can_reach(&rift.map, rift.run.rows_done, rift.chosen, to) && !(kinds & (1u << next))) {
+            kinds |= 1u << next;
+            icon_at(x, y + 22, (NodeKind)next, false);
+            x += ICON + 5;
+        }
+    }
+}
+
+static void draw_nodes(bool hand)
+{
     for (unsigned row = 0; row < RIFT_ROWS; row++) {
         for (unsigned column = 0; column < RIFT_COLUMNS; column++) {
-            bool was = row < rift.run.rows_done, next = row == rift.run.rows_done && hand && rift_line_there(column);
+            bool was = row < rift.run.rows_done, next = row == rift.run.rows_done && rift_line_there(column);
             NodeKind kind = (NodeKind)rift.map.kinds[row][column];
+            int x = node_x(row, column), y = node_y(row, column);
 
             if (kind == NODE_NONE) {
                 continue;
             }
-            icon_at(node_x(column), node_y(row), kind, was);
+            icon_at(x, y, kind, was && rift.run.path[row] != column);
             if (was && rift.run.path[row] == column) {
-                frame_at(node_x(column), node_y(row), YELLOW);
-            } else if (next) {
-                frame_at(node_x(column), node_y(row), column == rift.chosen ? WHITE : FAINT);
+                frame_at(x, y, YELLOW);
+            } else if (next && hand) {
+                frame_at(x, y, column == rift.chosen ? WHITE : CLEAR);
                 if (column == rift.chosen) {
-                    art_hand(&screen, node_x(column) - 4, node_y(row) + 2);
+                    art_hand(&screen, x - 3, y + 2);
                 }
             }
         }
     }
-    window(176, 0, 10, 23);
-    title_at(186, 8, ages[rift.run.act % RIFT_ACTS]);
-    draw_party(186, 25);
+}
+
+static void draw_ways(unsigned round)
+{
+    for (unsigned row = 0; row + 1 < RIFT_ROWS; row++) {
+        for (unsigned from = 0; from < RIFT_COLUMNS; from++) {
+            for (unsigned to = 0; to < RIFT_COLUMNS; to++) {
+                bool dotted;
+
+                if (rift_can_reach(&rift.map, row, from, to)) {
+                    u16 colour = way_colour(row, from, to, &dotted);
+
+                    if (dotted == (round == 0)) {       /* the others first, so that these lie above */
+                        draw_way(row, from, to, colour, dotted);
+                    }
+                }
+            }
+        }
+    }
+}
+
+static void draw_map(bool hand)
+{
+    enum { X = 20, RIGHT = 236, Y = 150, BUTTONS_Y = 208 };
+    char text[TEXT];
+
+    window(4, 0, 31, 18);
+    draw_ways(0);
+    draw_ways(1);
+    draw_nodes(hand);
+    window(4, 144, 31, 10);
+    if (hand && rift.chosen < RIFT_COLUMNS) {
+        draw_node_told(X, Y + 2);
+    } else if (hand) {
+        text_at(X, Y + 2, rift.chosen == MAP_PARTY ? "Party" : rift.chosen == MAP_SKILLS ? "Skills and status" : "More",
+                COLOUR_YELLOW);
+        text_over_lines(X, Y + 13, 10, 26,
+                        rift.chosen == MAP_PARTY ? (rift_better_there() ? "There is better gear in your bag. Put it on here."
+                                                                        : "Equipment, items, order and settings.")
+                        : rift.chosen == MAP_SKILLS ? "Figures, gear, every skill and power found so far."
+                                                    : "Save and quit, or end the run.", COLOUR_WHITE);
+    }
+    snprintf(text, sizeof text, "%s", ages[rift.run.act % RIFT_ACTS]);
+    text_right(RIGHT, Y + 2, text, COLOUR_DIM);
+    for (unsigned place = 0; place < rift_members(); place++) {
+        const Character *who = member_of(place);
+        int x = X - 4 + (int)place * 50;
+
+        snprintf(text, sizeof text, "%u", who->hp);
+        art_face(&screen, x, 187, who->number);
+        text_at(x + 18, 192, text, who->hp <= who->hp_most_with_gear / 4 ? COLOUR_YELLOW : COLOUR_WHITE);
+    }
     snprintf(text, sizeof text, "%uG", (unsigned)game.money);
-    text_right(248, 134, text, COLOUR_WHITE);
-    icon_at(186, 144, NODE_SHRINE, false);
+    text_right(RIGHT, 184, text, COLOUR_WHITE);
     snprintf(text, sizeof text, "%u", (unsigned)rift_crystals_earned());
-    text_right(248, 146, text, COLOUR_WHITE);
+    text_right(RIGHT, 195, text, COLOUR_WHITE);
+    icon_at(RIGHT - ((int)art_letters(text) + 1) * LETTER_DOTS - 6, 193, NODE_SHRINE, false);
     if (hand) {
-        text_at(184, 160, "Menu key", COLOUR_DIM);
-        text_at(184, 169, "for more", COLOUR_DIM);
-        foot(rift.chosen < RIFT_COLUMNS ? node_says((NodeKind)rift.map.kinds[rift.run.rows_done][rift.chosen]) : "");
+        line_at(X + 8, BUTTONS_Y, MAP_PARTY, "Equip");
+        if (rift_better_there()) {
+            text_at(X + 8, BUTTONS_Y, "Equip!", COLOUR_YELLOW);
+        }
+        line_at(X + 88, BUTTONS_Y, MAP_SKILLS, "Skills");
+        line_at(X + 168, BUTTONS_Y, MAP_MORE, "More");
     }
 }
 
 static void draw_more(void)
 {
     static const char *const lines[MORE_LINES] = {
-        [MORE_BACK] = "Back to the map", [MORE_MENU] = "Items, equipment", [MORE_TEAM] = "Skills, powers",
-        [MORE_SAVE] = "Save and quit", [MORE_GIVE_UP] = "End this run"
+        [MORE_BACK] = "Back to the map", [MORE_SAVE] = "Save and quit", [MORE_GIVE_UP] = "End this run"
     };
     static const char *const says[MORE_LINES] = {
-        [MORE_BACK] = "Choose the way", [MORE_MENU] = "The game's own menu", [MORE_TEAM] = "What you have found so far",
-        [MORE_SAVE] = "Go on from here later", [MORE_GIVE_UP] = "You keep the crystals of it"
+        [MORE_BACK] = "Choose the way", [MORE_SAVE] = "Go on from here later", [MORE_GIVE_UP] = "You keep the crystals of it"
     };
 
     draw_map(false);
-    window(32, 40, 21, 13);
+    window(48, 40, 20, 10);
     for (unsigned line = 0; line < MORE_LINES; line++) {
-        line_at(56, 54 + (int)line * 17, line, lines[line]);
+        line_at(72, 56 + (int)line * 18, line, lines[line]);
     }
     foot(says[rift.chosen % MORE_LINES]);
 }
@@ -262,14 +450,15 @@ static void draw_lobby(void)
 
 static void draw_unlocks(void)
 {
-    enum { IN_VIEW = 9, X = 40, FIRST_Y = 44, DOWN = 15 };
+    enum { IN_VIEW = 7, X = 40, FIRST_Y = 38, DOWN = 13, ABOUT_Y = 154 };
+    u32 price = rift_unlock_price(rift.chosen);
     char text[TEXT];
 
-    window(8, 8, 30, 22);
-    title_at(24, 18, "Time Crystals");
+    window(8, 4, 30, 17);
+    title_at(24, 13, "Time Crystals");
     snprintf(text, sizeof text, "%u", (unsigned)rift_stays()->crystals);
-    text_right(232, 22, text, COLOUR_YELLOW);
-    icon_at(232 - ((int)art_letters(text) + 2) * LETTER_DOTS, 20, NODE_SHRINE, false);
+    text_right(232, 17, text, COLOUR_YELLOW);
+    icon_at(232 - ((int)art_letters(text) + 2) * LETTER_DOTS, 15, NODE_SHRINE, false);
     if (rift.chosen < rift.top) {
         rift.top = rift.chosen;
     } else if (rift.chosen >= rift.top + IN_VIEW) {
@@ -278,7 +467,7 @@ static void draw_unlocks(void)
     for (unsigned n = 0; n < IN_VIEW; n++) {
         unsigned line = rift.top + n, have, most;
         int y = FIRST_Y + (int)n * DOWN;
-        u32 price = rift_unlock_price(line);
+        u32 costs = rift_unlock_price(line);
 
         rift_unlock_steps(line, &have, &most);
         line_at(X, y, line, rift_unlock_name(line));
@@ -286,11 +475,23 @@ static void draw_unlocks(void)
             snprintf(text, sizeof text, "%u/%u", have, most);
             text_at(160, y, text, COLOUR_WHITE);
         }
-        snprintf(text, sizeof text, "%u", (unsigned)price);
-        text_right(232, y, price == 0 ? "Have" : text,
-                   price == 0 ? COLOUR_DIM : price <= rift_stays()->crystals ? COLOUR_YELLOW : COLOUR_WHITE);
+        snprintf(text, sizeof text, "%u", (unsigned)costs);
+        text_right(232, y, costs == 0 ? "Have" : text,
+                   costs == 0 ? COLOUR_DIM : costs <= rift_stays()->crystals ? COLOUR_YELLOW : COLOUR_WHITE);
     }
-    foot(rift_unlock_does(rift.chosen));
+    window(8, 140, 30, 10);
+    text_at(24, ABOUT_Y - 4, rift_unlock_name(rift.chosen), COLOUR_YELLOW);
+    snprintf(text, sizeof text, "%u of %u", rift.chosen + 1u, (unsigned)UNLOCKS);
+    text_right(232, ABOUT_Y - 4, text, COLOUR_DIM);
+    text_over_lines(24, ABOUT_Y + 8, 10, 26, rift_unlock_does(rift.chosen), COLOUR_WHITE);
+    if (rift.says != NULL) {
+        text_at(24, 204, rift.says, COLOUR_YELLOW);
+    } else if (price == 0) {
+        text_at(24, 204, "You have all of this", COLOUR_DIM);
+    } else {
+        snprintf(text, sizeof text, "Costs %u, you have %u", (unsigned)price, (unsigned)rift_stays()->crystals);
+        text_at(24, 204, text, COLOUR_DIM);
+    }
 }
 
 static void draw_team(void)
@@ -317,6 +518,8 @@ static void draw_team(void)
 }
 
 /* ---- what they have ---- */
+
+static void item_name_at(int x, int y, u8 item);
 
 static void draw_members(void)
 {
@@ -349,15 +552,21 @@ static void draw_members(void)
     art_face(&screen, 24, 14, who->number);
     title_at(44, 14, rift_names[who->number]);
     snprintf(text, sizeof text, "LV %u  HP %u/%u  MP %u/%u", who->level, who->hp, who->hp_most_with_gear, who->mp, who->mp_most);
-    text_at(24, 36, text, COLOUR_WHITE);
+    text_at(24, 32, text, COLOUR_WHITE);
     snprintf(text, sizeof text, "Power %2u Magic %2u Speed %2u", who->with_gear.power, who->with_gear.magic, who->with_gear.speed);
-    text_at(24, 50, text, COLOUR_WHITE);
+    text_at(24, 43, text, COLOUR_WHITE);
     snprintf(text, sizeof text, "Hit   %2u Evade %2u Stam. %2u", who->with_gear.accuracy, who->with_gear.evasion,
              who->with_gear.stamina);
-    text_at(24, 61, text, COLOUR_WHITE);
+    text_at(24, 53, text, COLOUR_WHITE);
+    snprintf(text, sizeof text, "Attack %u  Defense %u", who->attack, who->defence);
+    text_at(24, 63, text, COLOUR_YELLOW);
+    for (unsigned class = 0; class < WORN_PLACES; class++) {
+        item_name_at(24 + (int)(class % 2) * 104, 74 + (int)(class / 2) * 10,
+                     *worn_item(member_of(rift.member), (ItemClass)class));
+    }
     for (unsigned n = 0; n < OWN_SKILLS; n++) {
         u8 skill = rift.run.skills[who->number][n];
-        int y = 80 + (int)n * 12;
+        int y = 97 + (int)n * 10;
 
         if (skill == 0) {
             text_at(40, y, "-", COLOUR_DIM);
@@ -368,7 +577,8 @@ static void draw_members(void)
         snprintf(text, sizeof text, "%u", technique_records[skill].costs[0]);
         text_right(232, y, text, COLOUR_WHITE);
     }
-    foot(skill_texts[rift.run.skills[who->number][rift.chosen % OWN_SKILLS]].does);
+    snprintf(text, sizeof text, "%s", skill_texts[rift.run.skills[who->number][rift.chosen % OWN_SKILLS]].does);
+    foot(text);
 }
 
 /* ---- cards ---- */
@@ -386,12 +596,8 @@ static const char *item_kind(u8 item)
 static void item_name_at(int x, int y, u8 item)
 {
     const u8 *name = item_names[item];
-    unsigned letters = NAME_ROW;
 
-    while (letters > 0 && name[letters - 1] == NAME_END) {
-        letters--;
-    }
-    art_codes(&screen, x, y, name, letters, COLOUR_WHITE);
+    art_codes(&screen, x, y, name, name_length(name), COLOUR_WHITE);
 }
 
 /* What a thing is good for; `text` has room for it. */
@@ -504,6 +710,40 @@ static void draw_cards(void)
 
 /* ---- what happens ---- */
 
+/* Gear that was just taken: who puts it on, and what that changes. */
+static void draw_wear(void)
+{
+    ItemClass class = MenuItemClass(rift.found);
+    unsigned line = 0;
+    char text[TEXT];
+    u8 place;
+
+    window(8, 8, 30, 22);
+    title_at(24, 18, "Put it on now?");
+    item_name_at(24, 44, rift.found);
+    if (class != CLASS_ACCESSORY) {
+        snprintf(text, sizeof text, "%s %u", class == CLASS_WEAPON ? "Attack" : "Defense", item_facts[rift.found].strength);
+        text_right(232, 44, text, COLOUR_YELLOW);
+    }
+    for (; (place = rift_wearer(line)) != PARTY; line++) {
+        Character *who = member_of(place);
+        int y = 66 + (int)line * 26;
+
+        art_face(&screen, 40, y, who->number);
+        text_at(64, y, rift_names[who->number], COLOUR_WHITE);
+        if (rift.chosen == line) {
+            art_hand(&screen, 40, y + 4);
+        }
+        item_name_at(64, y + 10, *worn_item(who, class));
+        if (class != CLASS_ACCESSORY) {
+            snprintf(text, sizeof text, "now %u", item_facts[*worn_item(who, class)].strength);
+            text_right(232, y + 10, text, COLOUR_DIM);
+        }
+    }
+    line_at(40, 156, line, "Keep it in the bag");
+    foot(rift.chosen == line ? "Put it on later: Equip, on the map" : "The old piece goes into the bag");
+}
+
 static void draw_event(void)
 {
     const RiftEvent *event = &rift_events[rift.event];
@@ -556,10 +796,11 @@ static void draw_side_party(void)
 
 static void draw_camp(void)
 {
-    static const char *const lines[CAMP_LINES] = { [CAMP_REST] = "Rest", [CAMP_TRAIN] = "Train", [CAMP_STUDY] = "Study" };
+    static const char *const lines[CAMP_LINES] = { [CAMP_REST] = "Rest", [CAMP_TRAIN] = "Train", [CAMP_STUDY] = "Study",
+                                                      [CAMP_PARTY] = "Equip" };
     static const char *const says[CAMP_LINES] = {
         [CAMP_REST] = "Heal 60% of HP and MP", [CAMP_TRAIN] = "Everybody gains a level",
-        [CAMP_STUDY] = "Choose one new skill"
+        [CAMP_STUDY] = "Choose one new skill", [CAMP_PARTY] = "Equipment and items"
     };
 
     window(8, 16, 17, 20);
@@ -575,7 +816,7 @@ static void draw_camp(void)
 static void draw_shop(void)
 {
     static const char *const lines[SHOP_LINES] = {
-        [SHOP_GOODS] = "Goods", [SHOP_CARDS] = "Upgrade", [SHOP_HEAL] = "Healing", [SHOP_LEAVE] = "Leave"
+        [SHOP_GOODS] = "Goods", [SHOP_CARDS] = "Upgrade", [SHOP_HEAL] = "Healing", [SHOP_PARTY] = "Equip", [SHOP_LEAVE] = "Leave"
     };
     char text[TEXT];
 
@@ -583,7 +824,7 @@ static void draw_shop(void)
     title_at(24, 28, "Shop");
     icon_at(112, 28, NODE_SHOP, false);
     for (unsigned line = 0; line < SHOP_LINES; line++) {
-        line_at(40, 60 + (int)line * 20, line, lines[line]);
+        line_at(40, 56 + (int)line * 18, line, lines[line]);
     }
     draw_side_party();
     if (rift.chosen == SHOP_CARDS && !rift.cards_bought) {
@@ -592,7 +833,8 @@ static void draw_shop(void)
         snprintf(text, sizeof text, "Heal 50%% of HP and MP: %u G", (unsigned)rift_heal_price());
     } else {
         snprintf(text, sizeof text, "%s", rift.chosen == SHOP_GOODS ? "Buy, sell and equip"
-                                          : rift.chosen == SHOP_LEAVE ? "Back to the way" : "Sold");
+                                          : rift.chosen == SHOP_LEAVE ? "Back to the way"
+                                          : rift.chosen == SHOP_PARTY ? "Equipment and items" : "Sold");
     }
     foot(text);
 }
@@ -600,16 +842,13 @@ static void draw_shop(void)
 static void draw_fight(void)
 {
     const u8 *name = enemy_names[arena.enemies.kinds[0]];
+    unsigned letters = name_length(name);
     const char *title = rift.node == NODE_BOSS ? "Boss battle" : rift.node == NODE_ELITE ? "Elite battle" : "Battle";
-    unsigned letters = NAME_ROW;
 
     window(72, 8, 14, rift.node == NODE_BATTLE ? 4 : 6);
     title_at(MIDDLE - (int)art_letters(title) * 7 / 2, 18, title);
     if (rift.node == NODE_BATTLE) {
         return;
-    }
-    while (letters > 0 && name[letters - 1] == NAME_END) {
-        letters--;
     }
     art_codes(&screen, MIDDLE - (int)letters * LETTER_DOTS / 2, 36, name, letters, COLOUR_YELLOW);
 }
@@ -660,6 +899,7 @@ void rift_draw(void)
     case PAGE_TOLD: draw_told(); break;
     case PAGE_CAMP: draw_camp(); break;
     case PAGE_SHOP: draw_shop(); break;
+    case PAGE_WEAR: draw_wear(); break;
     case PAGE_RETURN: draw_return(); break;
     case PAGE_END: draw_end(); break;
     default: break;

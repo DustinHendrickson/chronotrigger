@@ -23,11 +23,11 @@ static void make_techniques(u8 number)
     game.characters[number].marks = 0;
 }
 
-static void make_member(u8 number)
+static void make_member(u8 number, u8 level)
 {
     Character *who = &game.characters[number];
 
-    character_to_level(who, FIRST_LEVEL);
+    character_to_level(who, level);
     who->armour = HIDE_TUNIC;
     who->helmet = HIDE_CAP;
     if (number == MAGUS) {
@@ -42,7 +42,7 @@ static void put_in_bag(unsigned place, u8 item, u8 count)
     game.bag_counts[place] = count;
 }
 
-void arena_make_characters(void)
+void arena_make_characters(u8 level)
 {
     enum { WHOLE_PRICE = 256, ALL = 0xFF };
 
@@ -57,7 +57,7 @@ void arena_make_characters(void)
     put_in_bag(1, REVIVE, 2);
     put_in_bag(2, HEAL, 2);
     for (u8 number = 0; number < CHARACTERS; number++) {
-        make_member(number);
+        make_member(number, level);
     }
 }
 
@@ -65,7 +65,7 @@ void arena_make_team(void)
 {
     enum { FIRST = 0x80 };
 
-    arena_make_characters();
+    arena_make_characters(FIRST_LEVEL);
     for (unsigned place = 0; place < PARTY; place++) {
         game.march[place] = arena.team[place];
         game.joined |= (u8)(FIRST >> arena.team[place]);

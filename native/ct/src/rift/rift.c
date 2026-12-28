@@ -3,6 +3,7 @@
 
 #include "battle/battle_party.h"
 #include "data/battle_enemies_tables.h"
+#include "data/battle_party_tables.h"
 #include "field/field.h"
 #include "field/field_events.h"
 #include "field/field_frame.h"
@@ -109,11 +110,20 @@ static const Boss *boss_here(void)
     return &bosses[rift.run.act % RIFT_ACTS][arena_chance(&chance, 4)];
 }
 
+/* As strong as they are at first, and a little ahead of the steps later on. */
+unsigned rift_level(void)
+{
+    enum { AHEAD = 5, SLOWLY = 4 };
+    unsigned ahead = arena.wave / SLOWLY;
+
+    return arena.wave + (ahead < AHEAD ? ahead : AHEAD);
+}
+
 void rift_make_wave(ArenaWave *wave)
 {
     enum { HARDER = 4, SECOND_KIND = 60 };
     unsigned members = rift_members(), level = arena_wave_level() + (rift.node == NODE_ELITE ? HARDER : 0u);
-    u32 chance = chance_of(power_now() + 500);
+    u32 chance = chance_of((power_now() + 500) * 8 + rift.column);
     unsigned points = 0;
     u8 kinds[2];
 
@@ -137,6 +147,18 @@ void rift_make_wave(ArenaWave *wave)
         }
         wave->kinds[n] = kinds[n % 2];
     }
+}
+
+void rift_peek(unsigned column, ArenaWave *wave)
+{
+    u8 node = rift.node, before = rift.column;
+
+    memset(wave, 0, sizeof *wave);
+    rift.node = rift.map.kinds[rift.run.rows_done][column];
+    rift.column = (u8)column;
+    rift_make_wave(wave);
+    rift.node = node;
+    rift.column = before;
 }
 
 unsigned rift_life_percent(void)
@@ -170,10 +192,9 @@ u8 rift_defence(u8 defence)
 /* Fewer battles than the arena has waves, so each brings more; techniques are found, not learned. */
 void rift_rewards(u32 *experience, u32 *money, u32 *technique_points)
 {
-    unsigned times = rift.node == NODE_ELITE ? 3 : 2;
+    unsigned times = rift.node == NODE_ELITE ? 3 : 2, exp_times = rift.node == NODE_BATTLE ? 3 : 5;
 
-    *experience = *experience * times * (rift_has(POWER_STUDY) ? 150 : 100) / 200;
-    *experience += *experience / 2;
+    *experience = experience_for_level[rift_level() + 1] * exp_times * (rift_has(POWER_STUDY) ? 150u : 100u) / 200;
     *money = *money * times * (rift_has(POWER_GOLD) ? 150 : 100) / 200;
     *technique_points = 0;
 }
@@ -312,7 +333,15 @@ unsigned rift_lines(void)
     case PAGE_LOBBY: return RIFT_LOBBY_LINES;
     case PAGE_UNLOCKS: return UNLOCKS;
     case PAGE_TEAM: return TEAM_GO + 1;
-    case PAGE_MAP: return RIFT_COLUMNS;
+    case PAGE_MAP: return MAP_LINES;
+    case PAGE_WEAR: {
+        unsigned wearers = 0;
+
+        while (rift_wearer(wearers) != PARTY) {
+            wearers++;
+        }
+        return wearers + 1;
+    }
     case PAGE_MORE: return MORE_LINES;
     case PAGE_MEMBERS: return OWN_SKILLS;
     case PAGE_CARDS: return rift.card_count + 2u;
@@ -334,7 +363,7 @@ bool rift_line_there(unsigned line)
     case PAGE_TEAM:
         return line == TEAM_GO || rift_owned((u8)line);
     case PAGE_MAP:
-        return rift.run.rows_done == 0 ? rift.map.kinds[0][line] != NODE_NONE
+        return line >= RIFT_COLUMNS ? true : rift.run.rows_done == 0 ? rift.map.kinds[0][line] != NODE_NONE
              : rift_can_reach(&rift.map, rift.run.rows_done - 1u, rift.run.path[rift.run.rows_done - 1], line);
     case PAGE_MEMBERS:
         return rift.member < rift_members() ? line == 0 || rift.run.skills[member_of(rift.member)->number][line] != 0
@@ -350,8 +379,8 @@ bool rift_line_there(unsigned line)
 
 static void move_hand(void)
 {
-    bool sideways = rift.page == PAGE_MAP;
-    u16 back = sideways ? BUTTON_LEFT : BUTTON_UP, on = sideways ? BUTTON_RIGHT : BUTTON_DOWN;
+    bool both = rift.page == PAGE_MAP;
+    u16 back = both ? BUTTON_UP | BUTTON_LEFT : BUTTON_UP, on = both ? BUTTON_DOWN | BUTTON_RIGHT : BUTTON_DOWN;
     unsigned lines = rift_lines(), step;
 
     if ((buttons.pressed & (back | on)) == 0 || lines == 0) {
@@ -614,19 +643,37 @@ static void choose_in_team(void)
     }
 }
 
+/* The game's own menu: equipment, items, techniques and figures. The page is there again behind it. */
+static void open_menu(void)
+{
+    arena.shows = false;
+    arena.asks_for_menu = true;
+}
+
+static void choose_on_map(void)
+{
+    switch (rift.chosen) {
+    case MAP_PARTY:
+        open_menu();
+        break;
+    case MAP_SKILLS:
+        show(PAGE_MEMBERS);
+        rift.member = 0;
+        break;
+    case MAP_MORE:
+        show(PAGE_MORE);
+        break;
+    default:
+        enter_node(rift.chosen);
+        break;
+    }
+}
+
 static void choose_more(void)
 {
     switch ((MoreChoice)rift.chosen) {
     case MORE_BACK:
         show_map();
-        break;
-    case MORE_MENU:
-        arena.shows = false;
-        arena.asks_for_menu = true;
-        break;
-    case MORE_TEAM:
-        show(PAGE_MEMBERS);
-        rift.member = 0;
         break;
     case MORE_SAVE:
         rift_run_keep();
@@ -659,8 +706,15 @@ static void cards_done(void)
 static void choose_card(void)
 {
     if (rift.chosen < rift.card_count) {
-        rift_take(&rift.cards[rift.chosen]);
-        cards_done();
+        const RiftCard card = rift.cards[rift.chosen];
+
+        rift_take(&card);
+        rift.found = card.kind == CARD_ITEM ? card.value : 0;
+        if (rift.found != 0 && rift_wearer(0) != PARTY) {
+            show(PAGE_WEAR);
+        } else {
+            cards_done();
+        }
     } else if (rift.chosen == rift_line_redraw()) {
         rift.run.redraws--;
         rift_deal(rift.sort);
@@ -668,6 +722,16 @@ static void choose_card(void)
     } else {
         cards_done();
     }
+}
+
+static void choose_wearer(void)
+{
+    u8 place = rift_wearer(rift.chosen);
+
+    if (place != PARTY) {
+        rift_put_on(member_of(place), rift.found);
+    }
+    cards_done();
 }
 
 static void told_seen(void)
@@ -699,6 +763,9 @@ static void choose_in_camp(void)
         rift_level_up();
         rift.event_says = "Everybody gains a level.";
         break;
+    case CAMP_PARTY:
+        open_menu();
+        return;
     default:
         show(PAGE_CARDS);
         rift_deal(CARDS_SKILLS);
@@ -751,6 +818,9 @@ static void choose_in_shop(void)
             rift.says = "That feels better";
         }
         break;
+    case SHOP_PARTY:
+        open_menu();
+        break;
     default:
         node_done();
         break;
@@ -773,7 +843,13 @@ static void confirmed(void)
         choose_in_team();
         break;
     case PAGE_MAP:
-        enter_node(rift.chosen);
+        choose_on_map();
+        break;
+    case PAGE_MEMBERS:
+        open_menu();
+        break;
+    case PAGE_WEAR:
+        choose_wearer();
         break;
     case PAGE_MORE:
         choose_more();
@@ -818,10 +894,14 @@ static void cancelled(void)
         break;
     case PAGE_MORE:
         show_map();
+        rift.chosen = MAP_MORE;
         break;
     case PAGE_MEMBERS:
+        show_map();
+        rift.chosen = MAP_SKILLS;
+        break;
+    case PAGE_MAP:
         show(PAGE_MORE);
-        rift.chosen = MORE_TEAM;
         break;
     default:
         return;
@@ -889,6 +969,6 @@ void rift_turn(void)
         cancelled();
     } else if ((buttons.pressed & WORK_MENU) && rift.page == PAGE_MAP) {
         arena_sound();
-        show(PAGE_MORE);
+        open_menu();
     }
 }

@@ -6,9 +6,13 @@ original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that o
 
 ## A run
 
-- Crono begins alone at level 5, with his first technique, little gear and a few Tonics.
-- Each age is a map of eight steps and a boss. Left and right choose among the nodes that the last one leads to.
-- The menu button on the map opens: items and equipment, the skills and powers found so far, save and quit, end the run.
+- Crono begins alone at level 1, like everybody who joins, with his first technique, little gear and a few Tonics.
+- Each age is a map of nine steps and a boss, on six lanes. Every node leads to two or more of the next step, of different
+  kinds; ways part, meet and cross. The window below tells what waits at the node under the hand, who the enemies are, and
+  what it leads to.
+- Below the map, behind the nodes: Equip (the game's own menu: equipment, items, techniques; yellow when the bag holds
+  something better), Skills (figures, gear, skills and powers) and More (save and quit, end the run). The menu button
+  opens the same menu. Camps and shops lead to it too, and gear that is chosen can be put on at once.
 - The run is saved whenever the map comes up. A node that was left in the middle is done again, with the same chances.
 - Beaten, or behind the third boss, the run ends and is paid in Time Crystals.
 

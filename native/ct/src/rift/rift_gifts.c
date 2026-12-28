@@ -9,22 +9,41 @@
 
 typedef struct Unlock { const char *name, *does; u8 first_price, more, steps; } Unlock;        /* the next costs so much more */
 static const Unlock unlocks[UNLOCKS] = {
-    { "Marle", "Heals, ice and haste", 10, 0, 1 }, { "Lucca", "Fire, bombs and sleep", 10, 0, 1 },
-    { "Robo", "Tough, beams and healing", 25, 0, 1 }, { "Frog", "Sword, water and healing", 25, 0, 1 },
-    { "Ayla", "Great strength, no weapon", 40, 0, 1 }, { "Magus", "All magic, and a scythe", 60, 0, 1 },
-    [UNLOCK_SLOT] = { "Party place", "One more ally beside you", 40, 80, 2 },
-    [UNLOCK_GIFTS + GIFT_VITALITY] = { "Vitality", "Begin with 20 more max HP", 8, 6, 5 },
-    [UNLOCK_GIFTS + GIFT_MIGHT] = { "Might", "Begin with 2 Power, 2 Hit", 8, 6, 5 },
-    [UNLOCK_GIFTS + GIFT_MIND] = { "Mind", "Begin with 2 Magic, 4 max MP", 8, 6, 5 },
-    [UNLOCK_GIFTS + GIFT_GUARD] = { "Guard", "3 Stamina and Magic defense", 8, 6, 5 },
-    [UNLOCK_GIFTS + GIFT_SWIFTNESS] = { "Swiftness", "Begin with 1 more Speed", 25, 25, 2 },
-    [UNLOCK_GIFTS + GIFT_PURSE] = { "Purse", "Begin with 300 G more", 6, 6, 4 },
-    [UNLOCK_GIFTS + GIFT_SUPPLIES] = { "Supplies", "3 more Tonics and a Revive", 6, 6, 3 },
-    [UNLOCK_GIFTS + GIFT_START] = { "Head start", "Choose an upgrade at the start", 20, 30, 2 },
-    [UNLOCK_GIFTS + GIFT_REDRAW] = { "Redraw", "Once a run: other upgrades", 10, 10, 3 },
-    [UNLOCK_GIFTS + GIFT_INSIGHT] = { "Insight", "Upgrades: choose one of four", 50, 0, 1 },
-    [UNLOCK_GIFTS + GIFT_PROSPECTOR] = { "Prospector", "10% more Time Crystals", 15, 15, 3 },
-    [UNLOCK_GIFTS + GIFT_PHOENIX] = { "Phoenix", "Rise again once when beaten", 60, 0, 1 }
+    { "Marle", 
+      "Marle can join your runs. She heals, freezes enemies and hastens friends.", 10, 0, 1 }, { "Lucca", 
+      "Lucca can join your runs. She has fire, bombs, sleep and strong magic.", 10, 0, 1 },
+    { "Robo", 
+      "Robo can join your runs. He takes the most hits, and heals everybody at once.", 25, 0, 1 }, { "Frog", 
+      "Frog can join your runs. He has a sword, water magic and healing.", 25, 0, 1 },
+    { "Ayla", 
+      "Ayla can join your runs. She hits the hardest, needs no weapon and has no magic.", 40, 0, 1 }, { "Magus", 
+      "Magus can join your runs. He begins with fire, ice and lightning on all enemies.", 60, 0, 1 },
+    [UNLOCK_SLOT] = { "Party place", 
+      "Take one more character along from the start of each run, up to three together.", 40, 80, 2 },
+    [UNLOCK_GIFTS + GIFT_VITALITY] = { "Vitality", 
+      "Everybody begins each run with 20 more max HP for each step you buy.", 8, 6, 5 },
+    [UNLOCK_GIFTS + GIFT_MIGHT] = { "Might", 
+      "Everybody begins with 2 more Power and 2 more Hit for each step you buy.", 8, 6, 5 },
+    [UNLOCK_GIFTS + GIFT_MIND] = { "Mind", 
+      "Everybody begins with 2 more Magic and 4 more max MP for each step you buy.", 8, 6, 5 },
+    [UNLOCK_GIFTS + GIFT_GUARD] = { "Guard", 
+      "Everybody begins with 3 more Stamina and 3 more Magic defense for each step.", 8, 6, 5 },
+    [UNLOCK_GIFTS + GIFT_SWIFTNESS] = { "Swiftness", 
+      "Everybody begins with 1 more Speed for each step, and so acts more often.", 25, 25, 2 },
+    [UNLOCK_GIFTS + GIFT_PURSE] = { "Purse", 
+      "Begin each run with 300 G more for each step you buy.", 6, 6, 4 },
+    [UNLOCK_GIFTS + GIFT_SUPPLIES] = { "Supplies", 
+      "Begin each run with 3 more Tonics and 1 more Revive for each step you buy.", 6, 6, 3 },
+    [UNLOCK_GIFTS + GIFT_START] = { "Head start", 
+      "Choose an upgrade before the first battle of each run, one for each step.", 20, 30, 2 },
+    [UNLOCK_GIFTS + GIFT_REDRAW] = { "Redraw", 
+      "Do not like the upgrades you are offered? See others, once a run for each step.", 10, 10, 3 },
+    [UNLOCK_GIFTS + GIFT_INSIGHT] = { "Insight", 
+      "Whenever you choose an upgrade there are four to choose from, not three.", 50, 0, 1 },
+    [UNLOCK_GIFTS + GIFT_PROSPECTOR] = { "Prospector", 
+      "Each run pays 10% more Time Crystals for each step you buy.", 15, 15, 3 },
+    [UNLOCK_GIFTS + GIFT_PHOENIX] = { "Phoenix", 
+      "Once in each run, when you are beaten, you rise again with 60% of your HP.", 60, 0, 1 }
 };
 
 const char *rift_unlock_name(unsigned line)
@@ -108,9 +127,9 @@ static void give_gifts(Character *who)
 
 void rift_make_team(void)
 {
-    enum { FIRST = 0x80, TONIC = 0xBD, REVIVE = 0xC7, A_PURSE = 300, TONICS = 3 };
+    enum { FIRST = 0x80, TONIC = 0xBD, REVIVE = 0xC7, A_PURSE = 300, TONICS = 3, FIRST_LEVEL = 1 };
 
-    arena_make_characters();
+    arena_make_characters(FIRST_LEVEL);
     for (u8 character = 0; character < CHARACTERS; character++) {
         (void)rift_learn(character, (u8)(1 + OWN_SKILLS * character));
         give_gifts(&game.characters[character]);

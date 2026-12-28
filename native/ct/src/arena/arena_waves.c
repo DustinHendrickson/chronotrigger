@@ -51,7 +51,7 @@ unsigned arena_chance(u32 *chance, unsigned below)
 
 unsigned arena_wave_level(void)
 {
-    return arena.wave + 2u;
+    return rift_on() ? rift_level() : arena.wave + 2u;
 }
 
 /* Beyond the strongest enemies there are, the strongest come. */

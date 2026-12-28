@@ -24,6 +24,7 @@ void rift_turn(void);
 void rift_draw(void);
 unsigned rift_place(void);              /* which of the arena's places */
 void rift_make_wave(struct ArenaWave *wave);
+unsigned rift_level(void);              /* how strong enemies are meant to be */
 unsigned rift_life_percent(void);       /* of an enemy's hit points */
 unsigned rift_damage_percent(bool by_member);
 u8 rift_defence(u8 defence);            /* an enemy's: a small party may have nothing but its weapons */
