@@ -15,6 +15,9 @@ typedef struct RiftMap {
     u8 kinds[RIFT_ROWS][RIFT_COLUMNS];  /* by the step and the lane */
     u8 ways[RIFT_ROWS][RIFT_COLUMNS];   /* to which lanes of the next step, a bit for each */
 } RiftMap;
+unsigned rift_step_count(const RiftMap *map, unsigned row);      /* nodes; of the boss's step not to be asked */
+enum { MAP_SEEN = 6 };                  /* steps in view */
+unsigned rift_first_seen(void);
 void rift_make_map(RiftMap *map, u32 seed);
 bool rift_can_reach(const RiftMap *map, unsigned row, unsigned from, unsigned to);      /* from that row to the next */
 
@@ -127,6 +130,7 @@ typedef struct Rift {
     char told[2][32];                   /* and what that did */
     u8 told_lines;
     u8 member;                          /* whose page is seen */
+    u8 ahead;                           /* how many steps farther than usual the map is seen */
     u8 found;                           /* gear that somebody could put on now */
     bool cards_bought, won;
     u32 paid;                           /* crystals, at the end */

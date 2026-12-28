@@ -1,13 +1,10 @@
-/* rift_map.c: the paths of an age. Each step has a few nodes on six lanes; every one of them leads to two or more of the
-   next step, of different kinds where that can be, so that there is something to choose all the way to the boss. */
+/* rift_map.c: the paths of an age. Each step has three to five nodes, and each node leads on to those nearest to it in the
+   next step. Ways part and meet but never cross, so that they can be followed with the eye all the way to the boss. */
 #include <string.h>
 
 #include "rift/rift_parts.h"
 
 enum { LAST_STEP = BOSS_ROW - 1, HARD_FROM = 2, FEWEST = 3, MOST = 5 };
-
-/* The nodes of a step, from above. */
-typedef struct Step { u8 lanes[RIFT_COLUMNS]; unsigned count; } Step;
 
 bool rift_can_reach(const RiftMap *map, unsigned row, unsigned from, unsigned to)
 {
@@ -26,18 +23,22 @@ static unsigned ways_from(const RiftMap *map, unsigned row, unsigned column)
 
 /* ---- where the nodes are ---- */
 
-static Step draw_step(unsigned count, u32 *chance)
+unsigned rift_step_count(const RiftMap *map, unsigned row)
 {
-    Step step = { .count = 0 };
-    unsigned left = count;
+    unsigned count = 0;
 
-    for (u8 lane = 0; lane < RIFT_COLUMNS; lane++) {
-        if (arena_chance(chance, RIFT_COLUMNS - lane) < left) {
-            step.lanes[step.count++] = lane;
-            left--;
-        }
+    while (count < RIFT_COLUMNS && (map->ways[row][count] != 0 || map->kinds[row][count] != NODE_NONE)) {
+        count++;
     }
-    return step;
+    return count;
+}
+
+/* How many there are at the next step: one more or fewer than now, or as many. */
+static unsigned draw_count(unsigned now, u32 *chance)
+{
+    unsigned count = now + arena_chance(chance, 3) - 1;
+
+    return count < FEWEST ? FEWEST + 1 : count > MOST ? MOST - 1 : count;
 }
 
 static void lead(RiftMap *map, unsigned row, unsigned from, unsigned to)
@@ -45,58 +46,32 @@ static void lead(RiftMap *map, unsigned row, unsigned from, unsigned to)
     map->ways[row][from] |= (u8)(1u << to);
 }
 
-static unsigned apart(unsigned one, unsigned other)
+/* How far above or below each other two nodes stand, in halves of the space between two; each step is in the middle. */
+static unsigned apart(unsigned i, unsigned count, unsigned j, unsigned next_count)
 {
-    return one > other ? one - other : other - one;
+    int by = 2 * (int)i - (int)count - 2 * (int)j + (int)next_count;
+
+    return (unsigned)(by < 0 ? -by : by);
 }
 
-/* From the upper end of both steps to the lower: so everyone is reached and leads on, and none of these ways cross. The
-   nearer of the two next pairs is the likelier one. */
-static void join(RiftMap *map, unsigned row, const Step *here, const Step *next, u32 *chance)
+/* From the upper end of both steps to the lower, one on at a time on either side: so everyone is reached and leads on,
+   and no two ways cross. */
+static void join(RiftMap *map, unsigned row, unsigned here, unsigned next, u32 *chance)
 {
+    enum { NEAR = 2 };
     unsigned i = 0, j = 0;
 
-    lead(map, row, here->lanes[0], next->lanes[0]);
-    while (i + 1 < here->count || j + 1 < next->count) {
-        if (i + 1 == here->count) {
-            j++;
-        } else if (j + 1 == next->count) {
+    lead(map, row, 0, 0);
+    while (i + 1 < here || j + 1 < next) {
+        bool may_i = i + 1 < here && (j + 1 == next || apart(i + 1, here, j, next) <= NEAR);
+        bool may_j = j + 1 < next && (i + 1 == here || apart(i, here, j + 1, next) <= NEAR);
+
+        if (may_i && (!may_j || arena_chance(chance, 2) == 0)) {
             i++;
         } else {
-            unsigned by_i = apart(here->lanes[i + 1], next->lanes[j]), by_j = apart(here->lanes[i], next->lanes[j + 1]);
-
-            if (arena_chance(chance, 4) == 0) {
-                i++;
-                j++;
-            } else if (by_i < by_j || (by_i == by_j && arena_chance(chance, 2) == 0)) {
-                i++;
-            } else {
-                j++;
-            }
+            j++;
         }
-        lead(map, row, here->lanes[i], next->lanes[j]);
-    }
-}
-
-/* Whoever would lead to one node only leads to the nearest other one too, across another way if it must be. */
-static void add_choices(RiftMap *map, unsigned row, const Step *here, const Step *next)
-{
-    for (unsigned i = 0; i < here->count; i++) {
-        unsigned from = here->lanes[i], best = RIFT_COLUMNS;
-
-        if (ways_from(map, row, from) > 1) {
-            continue;
-        }
-        for (unsigned j = 0; j < next->count; j++) {
-            unsigned to = next->lanes[j];
-
-            if (!rift_can_reach(map, row, from, to) && (best == RIFT_COLUMNS || apart(from, to) < apart(from, best))) {
-                best = to;
-            }
-        }
-        if (best != RIFT_COLUMNS) {
-            lead(map, row, from, best);
-        }
+        lead(map, row, i, j);
     }
 }
 
@@ -199,38 +174,35 @@ static void make_sure_of(RiftMap *map, u8 kind, u32 *chance)
 }
 
 /* Before the boss there is a camp and something else by turns: whoever has two ways can rest. */
-static void fill_last_step(RiftMap *map, const Step *step, u32 *chance)
+static void fill_last_step(RiftMap *map, unsigned count, u32 *chance)
 {
     static const u8 others[] = { NODE_SHOP, NODE_SHRINE, NODE_ELITE };
-    unsigned turn = step->count % 2 != 0 ? 0 : arena_chance(chance, 2), other = arena_chance(chance, COUNT(others));
+    unsigned turn = count % 2 != 0 ? 0 : arena_chance(chance, 2), other = arena_chance(chance, COUNT(others));
 
-    for (unsigned n = 0; n < step->count; n++) {
-        map->kinds[LAST_STEP][step->lanes[n]] = (n + turn) % 2 == 0 ? NODE_CAMP : others[other++ % COUNT(others)];
+    for (unsigned n = 0; n < count; n++) {
+        map->kinds[LAST_STEP][n] = (n + turn) % 2 == 0 ? NODE_CAMP : others[other++ % COUNT(others)];
     }
 }
 
 static void draw_map(RiftMap *map, u32 chance)
 {
-    Step steps[BOSS_ROW];
+    unsigned counts[BOSS_ROW];
 
     memset(map, 0, sizeof *map);
-    for (unsigned row = 0; row < BOSS_ROW; row++) {
-        steps[row] = draw_step(row == 0 || row == LAST_STEP ? FEWEST + arena_chance(&chance, 2)
-                                                            : FEWEST + 1 + arena_chance(&chance, MOST - FEWEST), &chance);
+    counts[0] = FEWEST + arena_chance(&chance, 2);
+    for (unsigned row = 1; row < BOSS_ROW; row++) {
+        counts[row] = draw_count(counts[row - 1], &chance);
+        join(map, row - 1, counts[row - 1], counts[row], &chance);
+    }
+    for (unsigned n = 0; n < counts[LAST_STEP]; n++) {
+        lead(map, LAST_STEP, n, BOSS_COLUMN);
     }
     for (unsigned row = 0; row < LAST_STEP; row++) {
-        join(map, row, &steps[row], &steps[row + 1], &chance);
-        add_choices(map, row, &steps[row], &steps[row + 1]);
-    }
-    for (unsigned n = 0; n < steps[LAST_STEP].count; n++) {
-        lead(map, LAST_STEP, steps[LAST_STEP].lanes[n], BOSS_COLUMN);
-    }
-    for (unsigned row = 0; row < LAST_STEP; row++) {
-        for (unsigned n = 0; n < steps[row].count; n++) {
-            map->kinds[row][steps[row].lanes[n]] = draw_node(map, row, steps[row].lanes[n], &chance);
+        for (unsigned n = 0; n < counts[row]; n++) {
+            map->kinds[row][n] = draw_node(map, row, n, &chance);
         }
     }
-    fill_last_step(map, &steps[LAST_STEP], &chance);
+    fill_last_step(map, counts[LAST_STEP], &chance);
     make_sure_of(map, NODE_SHOP, &chance);
     make_sure_of(map, NODE_CHEST, &chance);
     make_sure_of(map, NODE_SHRINE, &chance);
@@ -239,19 +211,25 @@ static void draw_map(RiftMap *map, u32 chance)
     map->kinds[BOSS_ROW][BOSS_COLUMN] = NODE_BOSS;
 }
 
-/* Whether each choice on the way is one between different kinds. */
-static bool all_choices_differ(const RiftMap *map)
+/* Whether there is enough to choose: never two nodes one after the other with one way on only, and each choice one between
+   different kinds. */
+static bool choices_are_good(const RiftMap *map)
 {
-    for (unsigned at = 0; at < LAST_STEP * RIFT_COLUMNS; at++) {
-        unsigned kinds = 0;
+    for (unsigned row = 0; row < LAST_STEP; row++) {
+        for (unsigned from = 0; from < RIFT_COLUMNS; from++) {
+            unsigned kinds = 0, ways = ways_from(map, row, from);
 
-        for (unsigned to = 0; to < RIFT_COLUMNS; to++) {
-            if (rift_can_reach(map, at / RIFT_COLUMNS, at % RIFT_COLUMNS, to)) {
-                kinds |= 1u << map->kinds[at / RIFT_COLUMNS + 1][to];
+            for (unsigned to = 0; to < RIFT_COLUMNS; to++) {
+                if (rift_can_reach(map, row, from, to)) {
+                    kinds |= 1u << map->kinds[row + 1][to];
+                    if (ways == 1 && row + 1 < LAST_STEP && ways_from(map, row + 1, to) == 1) {
+                        return false;
+                    }
+                }
             }
-        }
-        if (kinds != 0 && (kinds & (kinds - 1)) == 0) {
-            return false;
+            if (ways > 1 && (kinds & (kinds - 1)) == 0) {
+                return false;
+            }
         }
     }
     return true;
@@ -259,13 +237,13 @@ static bool all_choices_differ(const RiftMap *map)
 
 void rift_make_map(RiftMap *map, u32 seed)
 {
-    enum { TRIES = 60 };
+    enum { TRIES = 400 };
     u32 chance = seed;
 
     for (unsigned tries = 0; tries < TRIES; tries++) {
         (void)arena_chance(&chance, TRIES);
         draw_map(map, chance);
-        if (all_choices_differ(map)) {
+        if (choices_are_good(map)) {
             return;
         }
     }

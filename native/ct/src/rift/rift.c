@@ -264,6 +264,7 @@ static void hand_on_map(void)
 {
     rift.node = NODE_NONE;
     rift.chosen = first_way();
+    rift.ahead = 0;
 }
 
 static void show_map(void)
@@ -377,15 +378,38 @@ bool rift_line_there(unsigned line)
     }
 }
 
+/* The step that they came from is the first in view, or a later one while they look ahead. */
+unsigned rift_first_seen(void)
+{
+    unsigned first = (rift.run.rows_done > 0 ? rift.run.rows_done - 1u : 0u) + rift.ahead;
+
+    return first < RIFT_ROWS - MAP_SEEN ? first : RIFT_ROWS - MAP_SEEN;
+}
+
+static void look_ahead(void)
+{
+    if ((buttons.pressed & BUTTON_RIGHT) && rift_first_seen() < RIFT_ROWS - MAP_SEEN) {
+        rift.ahead++;
+        arena_sound();
+    } else if ((buttons.pressed & BUTTON_LEFT) && rift.ahead > 0) {
+        rift.ahead--;
+        arena_sound();
+    }
+}
+
 static void move_hand(void)
 {
-    bool both = rift.page == PAGE_MAP;
+    bool both = rift.page == PAGE_MAP && rift.chosen >= RIFT_COLUMNS;   /* among what stands below the map, side by side */
     u16 back = both ? BUTTON_UP | BUTTON_LEFT : BUTTON_UP, on = both ? BUTTON_DOWN | BUTTON_RIGHT : BUTTON_DOWN;
     unsigned lines = rift_lines(), step;
 
+    if (rift.page == PAGE_MAP && !both) {
+        look_ahead();
+    }
     if ((buttons.pressed & (back | on)) == 0 || lines == 0) {
         return;
     }
+    rift.ahead = 0;
     step = buttons.pressed & back ? lines - 1 : 1;
     do {
         rift.chosen = (u8)((rift.chosen + step) % lines);

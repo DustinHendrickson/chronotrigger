@@ -139,10 +139,10 @@ static void frame_at(int x, int y, u16 colour)
 
 /* ---- the map ---- */
 
-enum { MAP_X = 23, MAP_ACROSS = 23, MAP_Y = 10, MAP_DOWN = 21 };
-enum { WHITE = 0x7FFF, YELLOW = 0x2BBF, FAINT = 0x4A52, CLEAR = 0x7F6A, DARK = 0x0842 };
+enum { MAP_LEFT = 12, MAP_RIGHT = 244, MAP_X = 26, MAP_ACROSS = 40, MAP_MIDDLE = 63, MAP_DOWN = 23, MAP_LOW = 123 };
+enum { WHITE = 0x7FFF, YELLOW = 0x2BBF, PLAIN = 0x5AD6, FAINT = 0x2D28, CLEAR = 0x7F6A, GROUND = 0x1062 };
 
-/* No node lies quite on its lane: each a little aside, always the same in the same run. */
+/* A node lies a little aside of its place, always the same in the same run. */
 static int aside(unsigned row, unsigned column, unsigned which, int most)
 {
     u32 chance = rift.run.seed + rift.run.act * 977u + row * 131u + column * 17u + which;
@@ -152,48 +152,88 @@ static int aside(unsigned row, unsigned column, unsigned which, int most)
 
 static int node_x(unsigned row, unsigned column)
 {
-    return MAP_X + (int)row * MAP_ACROSS + (row == BOSS_ROW ? 0 : aside(row, column, 1, 3));
+    return MAP_X + ((int)row - (int)rift_first_seen()) * MAP_ACROSS + (row == BOSS_ROW ? 0 : aside(row, column, 1, 3));
 }
 
+/* Each step has its nodes around the middle. */
 static int node_y(unsigned row, unsigned column)
 {
-    return row == BOSS_ROW ? MAP_Y + (RIFT_COLUMNS - 1) * MAP_DOWN / 2
-                           : MAP_Y + (int)column * MAP_DOWN + aside(row, column, 2, 4);
+    int middle = MAP_MIDDLE - ICON / 2;
+
+    return row == BOSS_ROW ? middle
+                           : middle + (2 * (int)column - (int)rift_step_count(&rift.map, row) + 1) * MAP_DOWN / 2
+                                 + aside(row, column, 2, 2);
 }
 
-/* A way from one step to the next, bent like an S: gone, open from here, one that the node under the hand leads to, or any other. */
-static void draw_way(unsigned row, unsigned from, unsigned to, u16 colour, bool dotted)
+/* Which nodes can still be come to: from the one under the hand, or from any that can be chosen now. */
+static void find_open(u8 open[RIFT_ROWS])
 {
-    enum { STEPS = 128 };
-    int x1 = node_x(row, from) + ICON + 1, y1 = node_y(row, from) + ICON / 2;
-    int x2 = node_x(row + 1, to) - 2, y2 = node_y(row + 1, to) + ICON / 2;
+    unsigned now = rift.run.rows_done;
 
-    for (int n = 0; n <= STEPS; n++) {
-        int x = x1 + (x2 - x1) * n / STEPS, y = y1 + (y2 - y1) * (3 * STEPS - 2 * n) * n / STEPS * n / (STEPS * STEPS);
-
-        if (!dotted || (x + y) % 3 != 0) {
-            art_dot(&screen, x, y + 1, DARK);
-            art_dot(&screen, x, y, colour);
+    memset(open, 0, RIFT_ROWS);
+    for (unsigned column = 0; column < RIFT_COLUMNS; column++) {
+        if (rift_line_there(column) && (rift.chosen >= RIFT_COLUMNS || column == rift.chosen)) {
+            open[now] |= (u8)(1u << column);
+        }
+    }
+    for (unsigned row = now; row + 1 < RIFT_ROWS; row++) {
+        for (unsigned column = 0; column < RIFT_COLUMNS; column++) {
+            open[row + 1] |= open[row] & (1u << column) ? rift.map.ways[row][column] : 0;
         }
     }
 }
 
-static u16 way_colour(unsigned row, unsigned from, unsigned to, bool *dotted)
+/* A straight way from one node to one of the next step, two dots strong when it counts now. */
+static void draw_way(unsigned row, unsigned from, unsigned to, u16 colour, bool strong)
+{
+    enum { STEPS = 64, GAP = 4 };
+    int x1 = node_x(row, from) + ICON + GAP, y1 = node_y(row, from) + ICON / 2;
+    int x2 = node_x(row + 1, to) - GAP - 1, y2 = node_y(row + 1, to) + ICON / 2;
+
+    for (int n = 0; n <= STEPS; n++) {
+        int x = x1 + (x2 - x1) * n / STEPS, y = y1 + (y2 - y1) * n / STEPS;
+
+        if (x >= MAP_LEFT && x < MAP_RIGHT) {
+            art_dot(&screen, x, y, colour);
+            if (strong) {
+                art_dot(&screen, x, y + 1, colour);
+            }
+        }
+    }
+}
+
+/* In rounds, so that what counts lies above the rest. */
+enum { WAYS_SHUT, WAYS_OPEN, WAYS_NEXT, WAYS_CHOSEN, WAYS_GONE, WAY_ROUNDS };
+
+static unsigned way_round(const u8 open[RIFT_ROWS], unsigned row, unsigned from, unsigned to)
 {
     unsigned now = rift.run.rows_done;
 
-    *dotted = false;
-    if (row + 1 < now && rift.run.path[row] == from && rift.run.path[row + 1] == to) {
-        return YELLOW;
+    if (row + 1 < now) {
+        return rift.run.path[row] == from && rift.run.path[row + 1] == to ? WAYS_GONE : WAYS_SHUT;
     }
-    if (row + 1 == now && rift.run.path[row] == from) {
-        return to == rift.chosen ? WHITE : CLEAR;
+    if (row + 1 == now) {
+        return rift.run.path[row] != from ? WAYS_SHUT : to == rift.chosen ? WAYS_CHOSEN : WAYS_NEXT;
     }
-    if (row == now && from == rift.chosen) {
-        return CLEAR;
+    return (open[row] & (1u << from)) == 0 ? WAYS_SHUT : row == now && from == rift.chosen ? WAYS_NEXT : WAYS_OPEN;
+}
+
+static void draw_ways(const u8 open[RIFT_ROWS])
+{
+    static const u16 colours[WAY_ROUNDS] = {
+        [WAYS_SHUT] = FAINT, [WAYS_OPEN] = PLAIN, [WAYS_NEXT] = CLEAR, [WAYS_CHOSEN] = WHITE, [WAYS_GONE] = YELLOW
+    };
+
+    for (unsigned round = 0; round < WAY_ROUNDS; round++) {
+        for (unsigned at = 0; at < BOSS_ROW * RIFT_COLUMNS * RIFT_COLUMNS; at++) {
+            unsigned row = at / (RIFT_COLUMNS * RIFT_COLUMNS), from = at / RIFT_COLUMNS % RIFT_COLUMNS;
+            unsigned to = at % RIFT_COLUMNS;
+
+            if (rift_can_reach(&rift.map, row, from, to) && way_round(open, row, from, to) == round) {
+                draw_way(row, from, to, colours[round], round >= WAYS_NEXT);
+            }
+        }
     }
-    *dotted = true;
-    return FAINT;
 }
 
 static const char *node_name(NodeKind kind)
@@ -312,19 +352,21 @@ static void draw_node_told(int x, int y)
     }
 }
 
-static void draw_nodes(bool hand)
+static void draw_nodes(const u8 open[RIFT_ROWS], bool hand)
 {
-    for (unsigned row = 0; row < RIFT_ROWS; row++) {
+    unsigned now = rift.run.rows_done, first = rift_first_seen();
+
+    for (unsigned row = first; row < first + MAP_SEEN; row++) {
         for (unsigned column = 0; column < RIFT_COLUMNS; column++) {
-            bool was = row < rift.run.rows_done, next = row == rift.run.rows_done && rift_line_there(column);
+            bool gone = row < now && rift.run.path[row] == column, next = row == now && rift_line_there(column);
             NodeKind kind = (NodeKind)rift.map.kinds[row][column];
             int x = node_x(row, column), y = node_y(row, column);
 
             if (kind == NODE_NONE) {
                 continue;
             }
-            icon_at(x, y, kind, was && rift.run.path[row] != column);
-            if (was && rift.run.path[row] == column) {
+            icon_at(x, y, kind, !gone && !next && !(open[row] & (1u << column)));
+            if (gone) {
                 frame_at(x, y, YELLOW);
             } else if (next && hand) {
                 frame_at(x, y, column == rift.chosen ? WHITE : CLEAR);
@@ -336,22 +378,46 @@ static void draw_nodes(bool hand)
     }
 }
 
-static void draw_ways(unsigned round)
+/* Dark behind the ways, so that they stand out whatever window the player has chosen. */
+static void draw_ground(void)
 {
-    for (unsigned row = 0; row + 1 < RIFT_ROWS; row++) {
-        for (unsigned from = 0; from < RIFT_COLUMNS; from++) {
-            for (unsigned to = 0; to < RIFT_COLUMNS; to++) {
-                bool dotted;
+    enum { TOP = 7, FOOT = 137 };
 
-                if (rift_can_reach(&rift.map, row, from, to)) {
-                    u16 colour = way_colour(row, from, to, &dotted);
-
-                    if (dotted == (round == 0)) {       /* the others first, so that these lie above */
-                        draw_way(row, from, to, colour, dotted);
-                    }
-                }
-            }
+    for (int y = TOP; y < FOOT; y++) {
+        for (int x = MAP_LEFT; x < MAP_RIGHT; x++) {
+            art_dot(&screen, x, y, GROUND);
         }
+    }
+}
+
+/* The letters have no arrows. `on`: to the right. */
+static void arrow_at(int x, int y, bool on)
+{
+    enum { HALF = 4 };
+
+    for (int across = 0; across <= HALF; across++) {
+        for (int down = -across; down <= across; down++) {
+            art_dot(&screen, on ? x + HALF - across : x + across, y + HALF + down, WHITE);
+        }
+    }
+}
+
+/* Which step this is, and that there is more to see on either side. */
+static void draw_where(void)
+{
+    enum { LEFT = 16, RIGHT_END = 240, Y = MAP_LOW + 4, ARROW = 12 };
+    char text[TEXT];
+
+    snprintf(text, sizeof text, "Step %u/%u", rift.run.rows_done + 1u, (unsigned)RIFT_ROWS);
+    text_at(LEFT, Y, text, COLOUR_DIM);
+    if (rift_first_seen() < RIFT_ROWS - MAP_SEEN) {
+        text_right(RIGHT_END - ARROW, Y, "Look ahead", COLOUR_WHITE);
+        arrow_at(RIGHT_END - ARROW + 3, Y - 1, true);
+    } else if (rift.ahead > 0) {
+        text_right(RIGHT_END - ARROW, Y, "Look back", COLOUR_WHITE);
+    }
+    if (rift.ahead > 0) {
+        arrow_at(RIGHT_END - ARROW - 10 * LETTER_DOTS - 9, Y - 1, false);
     }
 }
 
@@ -359,11 +425,14 @@ static void draw_map(bool hand)
 {
     enum { X = 20, RIGHT = 236, Y = 150, BUTTONS_Y = 208 };
     char text[TEXT];
+    u8 open[RIFT_ROWS];
 
+    find_open(open);
     window(4, 0, 31, 18);
-    draw_ways(0);
-    draw_ways(1);
-    draw_nodes(hand);
+    draw_ground();
+    draw_ways(open);
+    draw_nodes(open, hand);
+    draw_where();
     window(4, 144, 31, 10);
     if (hand && rift.chosen < RIFT_COLUMNS) {
         draw_node_told(X, Y + 2);

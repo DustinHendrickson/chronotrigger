@@ -7,7 +7,7 @@
 #include "rift/rift_file.h"
 #include "system/language.h"
 
-enum { FILE_VERSION = 2 };              /* goes up when anything in it changes, Game too */
+enum { FILE_VERSION = 3 };              /* goes up when anything in it changes, Game too */
 typedef struct RiftFile {
     u32 version, size;
     u32 check;                          /* of all the bytes behind it */
