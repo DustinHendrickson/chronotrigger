@@ -16,6 +16,7 @@ typedef enum PauseItem {
     ITEM_SAVE, ITEM_LOAD,               /* the quick save (system/quick_save.h) */
     ITEM_WINDOW,                        /* full screen, or a window */
     ITEM_LANGUAGE,                      /* the restored script, English or Japanese */
+    ITEM_FILTER,                        /* none, or the picture as on a television with a tube */
     ITEM_CINEMATIC,
     ITEM_TITLE, ITEM_QUIT,
     ITEM_YES, ITEM_NO,                  /* the answers on the quick save's page */

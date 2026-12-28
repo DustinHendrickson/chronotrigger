@@ -1,6 +1,7 @@
 /*
  * settings.h: what the player has chosen for the program itself, apart from any saved game: the language, full screen
- * or a window, and the player's controls (input/controls.h). They are a file of their own beside the saved games.
+ * or a window, the picture as a television with a tube shows it, and the player's controls (input/controls.h). They are
+ * a file of their own beside the saved games.
  */
 #ifndef CT_SETTINGS_H
 #define CT_SETTINGS_H
@@ -14,6 +15,10 @@ void settings_save(void);
 bool settings_has_window(void);         /* a computer's: it can be full screen or not, and be closed */
 bool settings_full_screen(void);
 void settings_switch_full_screen(void);
+
+bool settings_has_filter(void);         /* whether the engine has one (CMakeLists.txt) */
+bool settings_cathode_ray(void);        /* the engine's CRT filter; off until the player chooses it */
+void settings_switch_cathode_ray(void);
 
 Language settings_language(void);       /* the one asked for, there or not: the game follows when it can (system/language.h) */
 void settings_choose_language(Language of);

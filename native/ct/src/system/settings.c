@@ -13,11 +13,14 @@ typedef struct SavedSettings {
     u8 full_screen;
     u8 language;                        /* Language */
     Bindings bindings;
+    u8 cathode_ray;                     /* 0 in the files from before there was one: they had no use for this byte */
 } SavedSettings;
+_Static_assert(sizeof(SavedSettings) == 48, "a record of another size is not read, and the player's choices are lost");
 
 static const char settings_file[] = "settings.sav";
 static bool wants_full_screen = true;   /* until the player chooses a window */
 static Language wants_language = LANGUAGE_RESTORED;     /* until the player chooses another */
+static bool wants_cathode_ray;
 
 /* A file that is not whole, or whose controls could not be played with, is left alone, and everything is as usual. */
 static void settings_load(void)
@@ -30,6 +33,7 @@ static void settings_load(void)
     }
     wants_full_screen = file.full_screen != 0;
     wants_language = file.language < LANGUAGES ? (Language)file.language : LANGUAGE_RESTORED;
+    wants_cathode_ray = file.cathode_ray != 0;
     bindings = file.bindings;
 }
 
@@ -42,14 +46,35 @@ void settings_save(void)
     file.size = sizeof file;
     file.full_screen = wants_full_screen;
     file.language = (u8)wants_language;
+    file.cathode_ray = wants_cathode_ray;
     file.bindings = bindings;
     nshvc_save_write(settings_file, &file, sizeof file);
 }
+
+#ifdef CT_FILTER
+bool settings_has_filter(void)
+{
+    return true;
+}
+
+static void show_cathode_ray(void)
+{
+    nshvc_display_filter(wants_cathode_ray ? NSHVC_FILTER_CRT : NSHVC_FILTER_NONE);
+}
+#else
+bool settings_has_filter(void)
+{
+    return false;
+}
+
+static void show_cathode_ray(void) {}
+#endif
 
 void settings_start(void)
 {
     controls_defaults();
     settings_load();
+    show_cathode_ray();
     if (settings_has_window() && settings_full_screen() != wants_full_screen) {
         nshvc_full_screen(wants_full_screen);
     }
@@ -80,6 +105,18 @@ void settings_switch_full_screen(void)
         nshvc_full_screen(wants_full_screen);
         settings_save();
     }
+}
+
+bool settings_cathode_ray(void)
+{
+    return wants_cathode_ray;
+}
+
+void settings_switch_cathode_ray(void)
+{
+    wants_cathode_ray = !wants_cathode_ray;
+    show_cathode_ray();
+    settings_save();
 }
 
 Language settings_language(void)

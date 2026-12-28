@@ -76,6 +76,13 @@ endif()
 nshvc_game(ct SOURCES ${ordered_sources} ${game_assets} SHADERS shaders ICON ${game_icon} TITLE "Chrono Trigger")
 target_include_directories(ct PRIVATE src)
 target_compile_definitions(ct PRIVATE ${state_definitions})
+# The pause screen offers the filter where the engine has it.
+set(engine_header ${NSHVC_ROOT}/include/nshvc/nshvc.h)
+file(STRINGS ${engine_header} engine_filter REGEX "nshvc_display_filter")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${engine_header})
+if(engine_filter)
+  target_compile_definitions(ct PRIVATE CT_FILTER)
+endif()
 target_compile_options(ct PRIVATE -std=gnu11 -Wall -Wextra -fno-common)
 
 # Phones and tablets are held on their side: no upright picture. The engine leaves that to the game (builder/ has packages of
