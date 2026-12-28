@@ -38,5 +38,5 @@
 
 - **A battle** ($D8) no longer asks for the last copy of a piece of the map once more along with it.
 - **Who is put on a tile** ($8B to $8E) takes the depths of the two halves from the tile as walkers do. In both versions 39 spots of the places show the difference: always the tile of the feet is covered (a chair's back, the head of a bed, a railing, a bush), never the head. Where a script wants somebody over such a thing it says so with $8E 33. The glint (person 112) keeps the original's order for the one on the counter of place 34.
-- **A copied piece of the map** ($E4) is drawn at once in every layer whose tiles it changes, those too of which it changes the ninth bits alone.
+- **A copied piece of the map** ($E4) is drawn at once only where it is off the game's own screen, in every layer whose tiles it changes, those too of which it changes the ninth bits alone. What is on the screen waits until it has been off it, as in the original, where only the edges that scroll in were drawn. The scripts rely on it: a place's own script runs again after a battle, and that of the Dragon Tank's bridge (01C) has broken the bridge in the map's numbers by then, while the script shows it with $E5 only when the tank bursts.
 - **A member who is not there** counts as out of play for the commands that walk to one: the walk is over.
