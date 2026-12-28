@@ -86,7 +86,9 @@ WORDS = {
     0x00E5: 'LAYER_2_COLUMN', 0x00E7: 'LAYER_1_ROW', 0x00E9: 'LAYER_2_ROW', 0x0920: ('COLOUR', 0), 0x0922: ('COLOUR', 1),
     0x0924: ('COLOUR', 2), 0x0926: ('COLOUR', 3),
 }
-RUNS = ((0x1B9B, 11, 'REGION_SONG'), (0x1BA3, 3, 'PARTY_MEMBER'), (0x1BA7, 16, 'EVENT_FLAGS'))
+# The first that has a place counts: the last three of the regions' songs are the bytes where the party is noted, and the
+# scripts only ever use them for that.
+RUNS = ((0x1BA3, 3, 'PARTY_MEMBER'), (0x1B9B, 11, 'REGION_SONG'), (0x1BA7, 16, 'EVENT_FLAGS'))
 # written for the original's machine alone: the flag to send the colours, the sprites' own register,
 # the windows' left edge, which is always the picture's, and what the small world and the rim are read from
 NOTHING_LEFT = {0x003B, 0x004C, 0x2101} | set(range(0x0010, 0x001B)) | {0x0020, 0x0021, 0x0026, 0x0027, 0x0034, 0x0036}

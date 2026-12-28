@@ -120,7 +120,7 @@ static const Named words[] = {
     { 0x0924, VALUE_COLOUR + 2 }, { 0x0926, VALUE_COLOUR + 3 }
 };
 static const struct { int first, count, number; } runs[] = {
-    { 0x1B9B, 11, VALUE_REGION_SONG }, { 0x1BA3, 3, VALUE_PARTY_MEMBER }, { 0x1BA7, 16, VALUE_EVENT_FLAGS }
+    { 0x1BA3, 3, VALUE_PARTY_MEMBER }, { 0x1B9B, 11, VALUE_REGION_SONG }, { 0x1BA7, 16, VALUE_EVENT_FLAGS }
 };
 
 /* The slot's bytes */
