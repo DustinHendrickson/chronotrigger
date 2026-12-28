@@ -1,4 +1,5 @@
 /* script_numbers.c: the animation scripts' command that lets the numbers of hits and cures bounce over the fighters. */
+#include "input/rumble.h"
 #include "btlgfx/btlgfx_scripts.h"
 
 enum { DIGITS = 4 };
@@ -93,7 +94,12 @@ u8 BattleGfxScriptNumbers(unsigned part, const u8 *command)
         action_show.number_step = 0;
         action_show.number_page = command[0] & PAGE;
         for (unsigned fighter = 0; fighter < FIGHTERS; fighter++) {
-            make_number(fighter, &shown_points[action_show.number_page][fighter]);
+            const ShownPoints *shown = &shown_points[action_show.number_page][fighter];
+
+            make_number(fighter, shown);
+            if (shown->kind == POINTS_HP_LOSS) {
+                rumble_blow(is_member((u8)fighter), shown->points, fighters[fighter].hp_most, battle_action.critical);
+            }
         }
         action_show.numbers_bounce = true;
         return 0;

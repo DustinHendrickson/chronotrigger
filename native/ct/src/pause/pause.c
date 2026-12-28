@@ -1,8 +1,11 @@
 /* pause.c: the pause screen: when it opens and closes, moving about on it, and what choosing does (pause.h). */
+#include "battle/bestiary.h"
 #include "input/controls.h"
+#include "input/rumble.h"
 #include "input/touch.h"
 #include "movie/movie.h"
 #include "pause/pause.h"
+#include "pause/pause_bestiary.h"
 #include "pause/pause_panel.h"
 #include "sound/sound.h"
 #include "system/display.h"
@@ -92,6 +95,9 @@ static bool change_option(int way, bool chosen)
 
         SoundSendDirect(SOUND_EFFECT, HAND_EFFECT, SOUND_MIDDLE, 0);    /* so that it is heard how loud they are */
     }
+    if (option == PLAY_RUMBLE) {
+        rumble_try();
+    }
     return true;
 }
 
@@ -178,6 +184,16 @@ static void show_autosaves(void)
     }
 }
 
+static void show_beasts(void)
+{
+    if (bestiary_list() != 0) {
+        shows.beast = 0;
+        go_to(PAGE_BESTIARY, ITEM_NONE);
+    } else {
+        shows.says = SAYS_NO_BEASTS;
+    }
+}
+
 /* Back to where the file was chosen that was asked about. */
 static void leave_question(void)
 {
@@ -193,7 +209,8 @@ static void leave_page(void)
 {
     static const PauseItem from[] = {
         [PAGE_FIRST] = ITEM_RESUME, [PAGE_SAVE] = ITEM_SAVE, [PAGE_SAVED] = ITEM_RESUME, [PAGE_DISPLAY] = ITEM_DISPLAY,
-        [PAGE_PLAY] = ITEM_PLAY, [PAGE_SOUND] = ITEM_SOUND, [PAGE_AUTOS] = ITEM_LOAD_AUTO
+        [PAGE_PLAY] = ITEM_PLAY, [PAGE_SOUND] = ITEM_SOUND, [PAGE_AUTOS] = ITEM_LOAD_AUTO,
+        [PAGE_BESTIARY] = ITEM_BESTIARY
     };
 
     if (shows.page == PAGE_LOAD) {
@@ -242,6 +259,9 @@ static void choose(PauseItem item)
         break;
     case ITEM_LOAD_AUTO:
         show_autosaves();
+        break;
+    case ITEM_BESTIARY:
+        show_beasts();
         break;
     case ITEM_PLAY:
         go_to(PAGE_PLAY, ITEM_AUTOSAVE);
@@ -330,6 +350,23 @@ static void wait_for_key(bool clicked)
     }
 }
 
+/* On the enemies' page a name is chosen by touching it, and anything else that is touched leads back. */
+static void run_beasts(u8 moves, bool clicked, float x, float y)
+{
+    int across, down, touched = -1;
+
+    if (clicked && panel_dot_at(x, y, &across, &down)) {
+        touched = beasts_at(shows.beast, across, down);
+    }
+    if (touched >= 0) {
+        shows.beast = (unsigned)touched;
+    } else if (clicked) {
+        leave_page();
+    } else {
+        shows.beast = beasts_next(shows.beast, moves);
+    }
+}
+
 /* ---- each update ---- */
 
 static void run_screen(const nshvc_input *input)
@@ -352,6 +389,10 @@ static void run_screen(const nshvc_input *input)
         if (clicked || (pressed & (PAUSE_CHOOSE | PAUSE_BACK))) {
             leave_page();
         }
+        return;
+    }
+    if (shows.page == PAGE_BESTIARY && !(pressed & PAUSE_BACK)) {
+        run_beasts(moves_of(held, pressed), clicked, x, y);
         return;
     }
     if (clicked) {

@@ -53,6 +53,12 @@ void MenuWorkOutValues(void);           /* of the copy: new_abilities and the th
 void MenuDoubleEvasion(void);           /* behind it, where new_abilities.evasion is shown: an accessory doubles it */
 void MenuUpdateMemberValues(void);      /* the same, and into the record too */
 bool MenuCanWear(u8 item);              /* the one in the copy */
+/* What an item would be to the one in the copy, in place of what his record has there. Not the original's. */
+typedef enum GearWorth { GEAR_NOT_HIS, GEAR_WORSE, GEAR_SAME, GEAR_BETTER } GearWorth;
+GearWorth MenuGearWorth(u8 item);
+/* The list's layer has only the first 32 colours. The last eight of them are free on this screen, and get those of what is
+   better and of what is worse: palettes 6 and 7. */
+enum { WORTH_COLOURS = 24, WORTH_BETTER = 6, WORTH_WORSE = 7 };
 void MenuHideBag(void);                 /* while bag_hidden: game.bag_items is empty until MenuShowBagAgain */
 void MenuShowBagAgain(void);            /* does nothing where the bag is there */
 

@@ -1,4 +1,5 @@
 /* main.c: the game's entry on the engine, and the frame (system.h). */
+#include "battle/bestiary.h"
 #include "field/field.h"
 #include "input/controls.h"
 #include "input/pads.h"
@@ -53,6 +54,7 @@ static void init(void)
     display_start();
     settings_start();
     play_options_start();
+    bestiary_start();
     language_start();
     sound_state_start();
     movie_quality_start();
@@ -114,6 +116,7 @@ static void update(const nshvc_input *input)
     controls_read(input);
     settings_update();
     loudness_follow();
+    bestiary_follow();
     if (!pause_update(input)) {
         turned = false;
         run_frames();

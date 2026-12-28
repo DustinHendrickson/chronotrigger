@@ -212,14 +212,23 @@ void MenuEquipDrawList(void)
     }
 }
 
+static void colour_by_worth(MenuPlace at, unsigned letters, GearWorth worth)
+{
+    for (unsigned n = 0; n < letters && (worth == GEAR_BETTER || worth == GEAR_WORSE); n++) {
+        menu_cells[at + n].palette = worth == GEAR_BETTER ? WORTH_BETTER : WORTH_WORSE;
+    }
+}
+
 /*
  * @routine C2:A59A MenuEquipDrawRow
  * WHAT IT DOES: Writes one row of the list: the item's name without the picture of its kind, which is the same for all;
- * in Japanese the count behind it. For no item blanks are written.
+ * in Japanese the count behind it. For no item blanks are written. What is better than the thing that is worn has the colour of
+ * what is more, and what is worse that of what is less, which is not the original's.
  */
 void MenuEquipDrawRow(MenuPlace at, u8 item, u8 count)
 {
     enum { ROW_LETTERS = 10 };
+    const MenuPlace first = at;
 
     letter_look = LOOK_IN_FRONT;
     if (item == 0) {
@@ -232,6 +241,7 @@ void MenuEquipDrawRow(MenuPlace at, u8 item, u8 count)
             letter_look = LOOK_IN_FRONT;
             (void)MenuNumberWrite(at, count, NUMBER_DIGITS(2));
         }
+        colour_by_worth(first, VER(ROW_LETTERS, 8), MenuGearWorth(item));
     }
     letter_look = 0;
 }

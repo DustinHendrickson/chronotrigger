@@ -213,3 +213,35 @@ bool MenuCanWear(u8 item)
 
     return item < ITEMS && (item_facts[item].wearers & FIRST_CHARACTER >> member_copy.number) != 0;
 }
+
+static unsigned sum_of(const Abilities *of)
+{
+    return (unsigned)of->power + of->stamina + of->speed + of->magic + of->accuracy + of->evasion + of->magic_defence;
+}
+
+/* By the attack for a weapon and the defence for armour and helmets; where that is the same, by all the abilities together,
+   as they are for an accessory, which says nothing of what else that does: then neither is better. */
+GearWorth MenuGearWorth(u8 item)
+{
+    const Character kept = member_copy;
+    ItemClass class = MenuItemClass(item);
+    unsigned now, then;
+
+    if (class >= WORN_PLACES || !MenuCanWear(item)) {
+        return GEAR_NOT_HIS;
+    }
+    if (class == CLASS_ACCESSORY) {
+        return GEAR_SAME;
+    }
+    *worn_item(&member_copy, class) = item;
+    MenuWorkOutValues();
+    now = class == CLASS_WEAPON ? kept.attack : kept.defence;
+    then = class == CLASS_WEAPON ? new_attack : new_defence;
+    if (now == then) {
+        MenuDoubleEvasion();
+        now = sum_of(&kept.with_gear);
+        then = sum_of(&new_abilities);
+    }
+    member_copy = kept;
+    return then == now ? GEAR_SAME : then > now ? GEAR_BETTER : GEAR_WORSE;
+}

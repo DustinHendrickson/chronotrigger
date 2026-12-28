@@ -20,6 +20,7 @@ typedef enum PlayOption {
     PLAY_EXPERIENCE, PLAY_MONEY,        /* what a battle brings: by play_reward_percent */
     PLAY_MUSIC, PLAY_EFFECTS, PLAY_MOVIES,      /* 0 to PLAY_LOUDEST */
     PLAY_MUTE_AWAY,                     /* nothing is heard while another window is in front */
+    PLAY_RUMBLE,                        /* the controller shakes at heavy blows (input/rumble.h) */
     PLAY_OPTIONS
 } PlayOption;
 typedef enum FastWay { FAST_OFF, FAST_HOLD, FAST_TAP } FastWay;

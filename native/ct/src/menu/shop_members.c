@@ -20,6 +20,9 @@ static MenuPlace member_at(u8 member)
     return menu_at(LAYER_1, MEMBER_COLUMN + member * MEMBER_COLUMNS, MEMBER_ROW);
 }
 
+/* The look of the numbers of those who are not chosen: palettes 4 to 7, which are half as bright. */
+enum { LOOK_DARK = 4 * LOOK_FIRST_PALETTE };
+
 /* ---- what a ware would be to them ---- */
 
 /*
@@ -28,6 +31,7 @@ static MenuPlace member_at(u8 member)
  * one or the same.
  * HOW: There are tiles with whole numbers from 0 to 99. Those of 0 to 9 come a second time from 100 on, without the
  * zero before them.
+ * Behind it an arrow says the same as the colour, which the original has not.
  */
 static void ShopWriteValue(MenuPlace at, u8 value, u8 now)
 {
@@ -38,6 +42,7 @@ static void ShopWriteValue(MenuPlace at, u8 value, u8 now)
 
     menu_cells[at] = menu_cell((u16)(TILES_SHOP_NUMBERS + SHOP_HUNDREDS + value / TEN), look);
     menu_cells[at + 1] = menu_cell(TILES_SHOP_NUMBERS + right, look);
+    menu_cells[at + 2] = value == now ? menu_cell(0, LOOK_IN_FRONT) : menu_cell(TILES_CHANGE + (value < now), look);
 }
 
 /*
@@ -62,6 +67,7 @@ static void ShopShowValues(u8 member)
  * @routine C2:DD7C ShopShowMembers
  * WHAT IT DOES: Shows for the ware under the hand who can wear it, who does, and what it would change; above that how
  * many are in the bag and how many are worn. Those who can wear it have their figures move.
+ * Those who cannot are dark, which is not the original's.
  */
 void ShopShowMembers(void)
 {
@@ -79,24 +85,28 @@ void ShopShowMembers(void)
     }
     for (u8 member = 0; member < shop_member_count; member++) {
         MenuFigure *figure = &menu_figures[shop_members[member]];
+        bool cannot = shop_ware != 0 && class < WORN_PLACES;
 
         MenuCopyMember(shop_members[member]);
         new_attack = member_copy.attack;
         new_defence = member_copy.defence;
         figure->movement = STANDS;
         if (shop_ware != 0 && class < WORN_PLACES && MenuCanWear(shop_ware)) {
+            cannot = false;
             figure->movement = MOVES;
             *worn_item(&member_copy, class) = shop_ware;
             MenuWorkOutValues();
         }
+        ShopMemberLines(member, 1, 0);
         ShopShowValues(member);
+        if (cannot) {
+            ShopMemberLines(member, MEMBER_COLUMNS, LOOK_DARK);
+        }
+        MenuFigureLight(shop_members[member], cannot);
     }
 }
 
 /* ---- the hand among them ---- */
-
-/* The look of the numbers of those who are not chosen: palettes 4 to 7, which are half as bright. */
-enum { LOOK_DARK = 4 * LOOK_FIRST_PALETTE };
 
 /*
  * @routine C2:E058 ShopMemberLines

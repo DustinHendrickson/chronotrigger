@@ -98,7 +98,8 @@ enum {                                  /* where in it what is */
     TILES_MODE = TILES_SHOP_NUMBERS + SHOP_NUMBER_TILES,
     TILES_QUESTION = TILES_MODE + MODE_TILES,           /* a line or two of letters that a screen writes with
                                                            MenuTextDraw */
-    MENU_TILES = TILES_QUESTION + 128
+    TILES_CHANGE = TILES_QUESTION + 128,                /* an arrow up, and one down */
+    MENU_TILES = TILES_CHANGE + 2
 };
 extern TileSet menu_front_tiles;        /* 4 colours: layer 3 */
 enum {

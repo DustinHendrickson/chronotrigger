@@ -74,6 +74,7 @@ void MenuEquipReturnToPanel(void)
     enum { COLOURS = 8 };
 
     MenuColours(HELP_COLOURS, menu_first_colours + HELP_COLOURS, COLOURS);
+    MenuColours(WORTH_COLOURS, menu_first_colours + WORTH_COLOURS, COLOURS);
     MenuShowBagAgain();
     menu_lines_on = ALL_BUT_SHADING;
 }
@@ -105,6 +106,8 @@ void MenuEquipOpen(void)
     MenuFill(menu_at(LAYER_1, 0, LOWER_ROW), LOWER_ROW * MENU_ROW, (Cell){ 0 });
     MenuColours(HELP_COLOURS, menu_low_colours, COLOURS);
     MenuColours(HELP_COLOURS + COLOURS, menu_low_colours, COLOURS);
+    MenuColours(WORTH_COLOURS, menu_letter_colours, COLOURS);
+    MenuColours(WORTH_COLOURS + COLOURS, menu_low_colours, COLOURS);
     MenuCommandsRun(LIST_EQUIP_SCREEN);
     hand_on_members();
     help_text_anew = true;

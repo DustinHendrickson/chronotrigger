@@ -37,7 +37,7 @@ picture. Nothing is blurred and the picture is not darkened.
 
 | Window | What is in it |
 |---|---|
-| Left | Resume, Default Controls, Quick Save, Quick Load, Autosave, Gameplay, Sound, Display, English or Japanese, Cinematics, Quit to Title, Quit Game |
+| Left | Resume, Default Controls, Quick Save, Quick Load, Autosave, Bestiary, Gameplay, Sound, Display, English or Japanese, Cinematics, Quit to Title, Quit Game |
 | Right | the thirteen actions of `input/controls.h`, each with its key, or with its button on the controller that was used last |
 | Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, the screen, the language |
 
@@ -49,7 +49,7 @@ picture. Nothing is blurred and the picture is not darkened.
 - **The two that quit** ask "Really?" and are done when they are chosen a second time. Whatever else is done in
   between takes the question back.
 - **Of two choices** the one in force is white and the other dim, as in the game's settings. Quick Load and Autosave are dim while
-  there is nothing to load.
+  there is nothing to load, and Bestiary while nobody has been beaten.
 - **Quick Save and Quit to Title** are not there at the title: there is no game to save or to leave.
 
 Up and down go round a window, left and right go over to the other. The mouse and a finger choose what they touch.
@@ -83,6 +83,7 @@ and choosing it goes on to the next. All of it is kept in `play.sav` (`system/pl
 | Fast Speed | Two, three or four frames of the game in an update. The time played counts one, and movies keep their speed |
 | Always Run | The party runs, and walks while Cancel is held; otherwise it is the other way round, as in the original |
 | Enemy HP | In battle the hit points that each enemy has left stand below it, and in the line at the foot when it is aimed at. Those that the game keeps secret stay so |
+| Rumble | The controller shakes at heavy blows (`input/rumble.c`): when a member loses 8 percent of all hit points or more, the harder the more it was, and at the party's critical or very strong ones. Xbox controllers on Windows; needs the engine's patch |
 | Difficulty | To the next page |
 
 | Difficulty | |
@@ -102,6 +103,23 @@ The five latest autosaves are kept, `auto.sav` the newest, then `auto2.sav` to `
 on the first page lists them with the time played and the chapter. An autosave holds only what the game's own save
 holds and the place the party stands in, so that any later version can go on from it. The first place after the title or
 after loading is not saved: the player has just come from there.
+
+## The bestiary
+
+Bestiary leads to a page of the enemies that were beaten (`battle/bestiary.c`, `pause/pause_bestiary.c`), by name. Up and
+down go from one to the next, left and right by a page.
+
+| Shown | |
+|---|---|
+| HP, Level, Exp., Tech pts., Money | As the game's tables have them, before the chosen difficulty changes what a battle gives |
+| The four elements | Weak: more damage than usual. Less: less of it. None: next to nothing. Heal: it does the enemy good. Dim: as usual |
+| Beaten | How often |
+| Charm | What can be charmed from the enemy, the rarer thing first |
+| Drops | What the enemy leaves |
+
+Kinds of one name are one line if all of that is the same for them. What was beaten is kept in `bestiary.sav`, for all saved
+games together: neither a quick load nor a new game takes anything out of it. The hit points that the game keeps secret in battle
+are shown here, as the enemy has been beaten.
 
 ## The quick save's page
 

@@ -2,6 +2,7 @@
 #include "battle/battle_attacks.h"
 #include "battle/battle_enemies.h"
 #include "battle/battle_party.h"
+#include "battle/bestiary.h"
 #include "btlgfx/btlgfx.h"
 #include "system/play_options.h"
 
@@ -32,6 +33,7 @@ void BattleCollectSpoils(u8 fighter)
     if (who_takes_part[fighter] == WHO_NONE) {
         return;
     }
+    bestiary_beaten(who_takes_part[fighter]);
     loot = &enemy_loot[who_takes_part[fighter]];
     spoils.experience += loot->experience;
     spoils.money += loot->money;

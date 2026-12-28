@@ -12,7 +12,7 @@ index e06aa50..facaf4b 100644
    endif()
  endfunction()
 diff --git a/include/nshvc/nshvc.h b/include/nshvc/nshvc.h
-index 2d50047..73de1a3 100644
+index 2d50047..c707c7f 100644
 --- a/include/nshvc/nshvc.h
 +++ b/include/nshvc/nshvc.h
 @@ -579,6 +579,9 @@ typedef struct nshvc_display {
@@ -25,13 +25,17 @@ index 2d50047..73de1a3 100644
  } nshvc_display;
  nshvc_display nshvc_display_info(void);
  /* (6.5) the window full screen (on) or a window (off), as the player's own
-@@ -588,10 +591,22 @@ nshvc_display nshvc_display_info(void);
+@@ -588,10 +591,26 @@ nshvc_display nshvc_display_info(void);
     init returns: called in init, the game opens full screen (macOS shows the
     window, then moves it to full screen, its own way). */
  void nshvc_full_screen(int on);
 +/* This engine has the calls that native/ct's display options need, which are not in nativeshvc as it is published:
-+   nshvc_window_size, nshvc_picture_per_update and nshvc_overlay_shade, and nshvc_display's room; from 2 on its in_front too */
-+#define NSHVC_DISPLAY_OPTIONS 2
++   nshvc_window_size, nshvc_picture_per_update and nshvc_overlay_shade, and nshvc_display's room; from 2 on its in_front too; from 3 on
++   nshvc_rumble */
++#define NSHVC_DISPLAY_OPTIONS 3
++/* controller c's motors for so many milliseconds, 2000 at the most: the heavy one and the light one, 0 to 1. A weaker call
++   does not end a stronger one. They stand still while another window is in front. Xbox controllers on Windows, so far */
++void nshvc_rumble(uint32_t c, float heavy, float light, uint32_t ms);
 +/* the window's picture so many pixels wide and high, no more than there is room for, in the middle of its display. Full
 +   screen, it is the size that the window will have after it. The system may take a moment. Windows alone, so far */
 +void nshvc_window_size(int32_t width, int32_t height);
@@ -62,19 +66,20 @@ index fbe0611..79c3cda 100644
      }
  }
 diff --git a/src/engine/engine.h b/src/engine/engine.h
-index 93313a1..6526be4 100644
+index 93313a1..3fd3682 100644
 --- a/src/engine/engine.h
 +++ b/src/engine/engine.h
-@@ -35,6 +35,7 @@ struct host_event;
+@@ -35,6 +35,8 @@ struct host_event;
  void eng_input_start(const char *replay_path);
  void eng_input_event(const struct host_event *e);
  void eng_input_look(void);
 +int  eng_input_in_front(void);
++void eng_input_stop(void);               /* the motors stand still; no thread of the game runs any more */
  void eng_input_sample(nshvc_input *in, uint64_t n, int headless);
  
  /* the screen last drawn (picture.c) */
 diff --git a/src/engine/input.c b/src/engine/input.c
-index 31f6c37..ccabb41 100644
+index 31f6c37..fdfb83a 100644
 --- a/src/engine/input.c
 +++ b/src/engine/input.c
 @@ -2,6 +2,7 @@
@@ -93,10 +98,52 @@ index 31f6c37..ccabb41 100644
  static char typed[64];
  static uint32_t ntyped;
  static char characters[64];               /* typed on the on-screen keyboard, as they were typed */
-@@ -49,6 +51,11 @@ static nshvc_input replay_line, replay_held;
+@@ -42,6 +44,10 @@ static host_pad pads[CONTROLLERS];
+ static int pad_on[CONTROLLERS];
+ static uint32_t pad_seq[CONTROLLERS];     /* counts connections and changes of device, per index */
+ 
++/* nshvc_rumble's: until when each controller's motors run, 0: they stand; the game thread's */
++static uint64_t rumble_ends[CONTROLLERS];
++static float rumble_force[CONTROLLERS];
++
+ /* --input: the devices held from each listed update on */
+ static FILE *replay;
+ static uint64_t replay_next = UINT64_MAX;
+@@ -49,6 +55,42 @@ static nshvc_input replay_line, replay_held;
  static uint32_t replay_keys[8];
  static uint16_t replay_buttons[CONTROLLERS];
  
++void nshvc_rumble(uint32_t c, float heavy, float light, uint32_t ms)
++{
++    float force = heavy + light;
++    if (!eng_on("nshvc_rumble", ENG_GAME) || c >= CONTROLLERS || replay || !pad_on[c] || !atomic_load(&in_front))
++        return;
++    if (rumble_ends[c] && force < rumble_force[c])
++        return;                         /* a weaker one does not end a stronger one */
++    heavy = heavy < 0 ? 0 : heavy > 1 ? 1 : heavy;
++    light = light < 0 ? 0 : light > 1 ? 1 : light;
++    host_pad_rumble((int)c, heavy, light);
++    rumble_force[c] = force;
++    rumble_ends[c] = host_ticks_ns() + (uint64_t)(ms < 2000 ? ms : 2000) * 1000000u;
++}
++
++/* those whose time is over stand still, and all of them while another window is in front */
++static void rumble_follow(int all)
++{
++    uint64_t now = host_ticks_ns();
++    int c;
++    for (c = 0; c < CONTROLLERS; c++)
++        if (rumble_ends[c] && (all || now >= rumble_ends[c] || !atomic_load(&in_front))) {
++            rumble_ends[c] = 0;
++            host_pad_rumble(c, 0, 0);
++        }
++}
++
++void eng_input_stop(void)
++{
++    rumble_follow(1);
++}
++
 +int eng_input_in_front(void)
 +{
 +    return atomic_load(&in_front);
@@ -105,7 +152,7 @@ index 31f6c37..ccabb41 100644
  void eng_input_start(const char *replay_path)
  {
      lock = host_mutex_new();
-@@ -80,6 +87,7 @@ void eng_input_event(const host_event *e)
+@@ -80,6 +122,7 @@ void eng_input_event(const host_event *e)
              characters[ncharacters++] = (char)e->vk;
          break;
      case HOST_EV_FOCUS:
@@ -113,8 +160,16 @@ index 31f6c37..ccabb41 100644
          if (!e->down) {
              int k;
              for (k = 0; k < 256; k++)
+@@ -271,6 +314,7 @@ void eng_input_sample(nshvc_input *in, uint64_t n, int headless)
+     }
+     if (headless)
+         return;
++    rumble_follow(0);
+     host_mutex_lock(pad_lock);
+     for (p = 0; p < CONTROLLERS; p++) {
+         host_pad now;
 diff --git a/src/engine/loop.c b/src/engine/loop.c
-index 63b9b34..0e69775 100644
+index 63b9b34..8324fa3 100644
 --- a/src/engine/loop.c
 +++ b/src/engine/loop.c
 @@ -49,6 +49,8 @@ static uint64_t updates;
@@ -222,6 +277,14 @@ index 63b9b34..0e69775 100644
              if (show) {
                  /* after the switch above: a game that asked in init opens full screen */
                  host_window_show();
+@@ -729,6 +760,7 @@ int nshvc_run(const nshvc_game *g, int argc, char **argv)
+ 
+     host_thread_join(game_t);
+     host_thread_join(render_t);
++    eng_input_stop();
+     eng_jobs_stop();
+     eng_net_stop();
+     eng_files_stop();
 diff --git a/src/engine/picture.c b/src/engine/picture.c
 index 5162242..2dedb0a 100644
 --- a/src/engine/picture.c
@@ -269,10 +332,19 @@ index 59adaa5..508cb46 100644
  
  /* the picture as draw left it */
 diff --git a/src/host/android/host_android.c b/src/host/android/host_android.c
-index 10c0fa8..c8fc574 100644
+index 10c0fa8..d3394d6 100644
 --- a/src/host/android/host_android.c
 +++ b/src/host/android/host_android.c
-@@ -882,6 +882,8 @@ int host_keyboard_attached(void) { return (AConfiguration_getKeyboard(app->confi
+@@ -202,6 +202,8 @@ static int pad_bit(int key)
+     return -1;
+ }
+ 
++void host_pad_rumble(int index, float heavy, float light) { (void)index; (void)heavy; (void)light; }
++
+ int host_pad_read(int i, host_pad *p)
+ {
+     memset(p, 0, sizeof *p);
+@@ -882,6 +884,8 @@ int host_keyboard_attached(void) { return (AConfiguration_getKeyboard(app->confi
  int host_full_screen_switch(void) { return 0; }
  int host_window_full_screen(void) { return 1; }
  void host_window_set_full_screen(int on) { (void)on; }
@@ -282,7 +354,7 @@ index 10c0fa8..c8fc574 100644
  
  /* ---- sound ---- */
 diff --git a/src/host/host.h b/src/host/host.h
-index db29ea9..03862b8 100644
+index db29ea9..cf0d6ae 100644
 --- a/src/host/host.h
 +++ b/src/host/host.h
 @@ -155,6 +155,11 @@ float host_display_scale(void);
@@ -297,8 +369,18 @@ index db29ea9..03862b8 100644
  /* the next event, waiting up to wait_ms for one; 1 if *ev was filled */
  int  host_poll_event(host_event *ev, uint32_t wait_ms);
  void host_message_box(const char *text, const char *caption);
+@@ -193,6 +198,9 @@ typedef struct host_pad {
+     char     label[16][24];
+ } host_pad;
+ int host_pad_read(int index, host_pad *p);
++/* its two motors from now on, 0 to 1 each, 0 off: the heavy one and the light one. Windows and XInput's controllers alone,
++   so far; the others do nothing. Any thread */
++void host_pad_rumble(int index, float heavy, float light);
+ /* the window's edges a notch, rounded corners or the system's bars cover, in
+    points (host/ios, host/android; the others 0) */
+ void host_safe_area(float *left, float *top, float *right, float *bottom);
 diff --git a/src/host/ios/host_ios.m b/src/host/ios/host_ios.m
-index d482dd8..24d3924 100644
+index d482dd8..007b35a 100644
 --- a/src/host/ios/host_ios.m
 +++ b/src/host/ios/host_ios.m
 @@ -289,6 +289,8 @@ int host_keyboard_attached(void) { return atomic_load(&s_hwkb); }
@@ -310,6 +392,15 @@ index d482dd8..24d3924 100644
  void host_window_show(void) {}
  
  /* ---- touch: every touch to the game (HOST_EV_TOUCH), in points ------------------- */
+@@ -981,6 +983,8 @@ static GCController *host_pad_slot(int index)
+     }
+ }
+ 
++void host_pad_rumble(int index, float heavy, float light) { (void)index; (void)heavy; (void)light; }
++
+ /* any controller iOS knows (Xbox, PlayStation, MFi, Switch Pro), with a full gamepad
+  * profile, each at the index it first appeared at */
+ int host_pad_read(int index, host_pad *o)
 diff --git a/src/host/linux/host_linux.c b/src/host/linux/host_linux.c
 index 9d65745..d2f21d3 100644
 --- a/src/host/linux/host_linux.c
@@ -323,8 +414,21 @@ index 9d65745..d2f21d3 100644
  int host_window_full_screen(void) { return atomic_load(&full_now); }
  void host_window_set_full_screen(int on)
  {
+diff --git a/src/host/linux/pad_evdev.c b/src/host/linux/pad_evdev.c
+index 00814ec..12f4cec 100644
+--- a/src/host/linux/pad_evdev.c
++++ b/src/host/linux/pad_evdev.c
+@@ -342,6 +342,8 @@ static void state_mapped(const struct slot *s, host_pad *p)
+     pad_map_apply(&s->map, &r, p);
+ }
+ 
++void host_pad_rumble(int index, float heavy, float light) { (void)index; (void)heavy; (void)light; }
++
+ int host_pad_read(int i, host_pad *p)
+ {
+     struct slot *s;
 diff --git a/src/host/macos/host_macos.m b/src/host/macos/host_macos.m
-index 3e8c3eb..db4576c 100644
+index 3e8c3eb..d109a79 100644
 --- a/src/host/macos/host_macos.m
 +++ b/src/host/macos/host_macos.m
 @@ -362,6 +362,8 @@ static _Atomic int s_full, s_open;
@@ -336,11 +440,29 @@ index 3e8c3eb..db4576c 100644
  int host_window_full_screen(void) { return atomic_load(&s_full); }
  
  void host_window_set_full_screen(int on)
+@@ -706,6 +708,8 @@ static GCController *host_pad_slot(int index)
+     }
+ }
+ 
++void host_pad_rumble(int index, float heavy, float light) { (void)index; (void)heavy; (void)light; }
++
+ /* any controller macOS knows (Xbox, PlayStation, MFi, Switch Pro) through
+  * GameController.framework, with a full gamepad profile, each at the
+  * index it first appeared at. One plugged in while the game runs is picked up at the
 diff --git a/src/host/null/host_null.c b/src/host/null/host_null.c
-index 959c39d..d120ff2 100644
+index 959c39d..75bcdab 100644
 --- a/src/host/null/host_null.c
 +++ b/src/host/null/host_null.c
-@@ -150,4 +150,6 @@ int host_keyboard_attached(void) { return 0; }
+@@ -134,6 +134,8 @@ int host_audio_open(int rate, host_audio_fn fn, void *user)
+ void host_audio_close(void) {}
+ void host_audio_hold(int on) { (void)on; }
+ 
++void host_pad_rumble(int index, float heavy, float light) { (void)index; (void)heavy; (void)light; }
++
+ int host_pad_read(int index, host_pad *p)
+ {
+     (void)index;
+@@ -150,4 +152,6 @@ int host_keyboard_attached(void) { return 0; }
  int host_full_screen_switch(void) { return 0; }
  int host_window_full_screen(void) { return 0; }
  void host_window_set_full_screen(int on) { (void)on; }
@@ -348,7 +470,7 @@ index 959c39d..d120ff2 100644
 +void host_window_set_size(int w, int h) { (void)w; (void)h; }
  void host_window_show(void) {}
 diff --git a/src/host/windows/host_windows.c b/src/host/windows/host_windows.c
-index 553caaa..175d56e 100644
+index 553caaa..30a8c02 100644
 --- a/src/host/windows/host_windows.c
 +++ b/src/host/windows/host_windows.c
 @@ -236,6 +236,66 @@ void host_window_set_full_screen(int on)
@@ -418,6 +540,23 @@ index 553caaa..175d56e 100644
  /* the mouse: where the pointer is (points, from the client area's top
     left), how far it moved since the last, the buttons held */
  static void pointer_event(HWND h, WPARAM wp, LPARAM lp)
+@@ -760,6 +820,16 @@ int host_pad_read(int index, host_pad *o)
+     return 1;
+ }
+ 
++void host_pad_rumble(int index, float heavy, float light)
++{
++    XINPUT_VIBRATION v;
++    if (index < 0 || index >= XUSER_MAX_COUNT)
++        return;
++    v.wLeftMotorSpeed = (WORD)(heavy * 65535.0f);
++    v.wRightMotorSpeed = (WORD)(light * 65535.0f);
++    XInputSetState((DWORD)index, &v);
++}
++
+ void host_safe_area(float *l, float *t, float *r, float *b) { *l = *t = *r = *b = 0; }
+ 
+ void host_text_input(int on) { (void)on; }
 diff --git a/src/render/d3d11/rr_d3d11.c b/src/render/d3d11/rr_d3d11.c
 index 3e49aa6..3afad4d 100644
 --- a/src/render/d3d11/rr_d3d11.c

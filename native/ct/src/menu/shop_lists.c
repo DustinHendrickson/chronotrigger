@@ -88,6 +88,8 @@ static void load_colours(void)
         MenuColours(LETTERS + half, menu_letter_colours, COLOURS);
         MenuColours(LOW + half, menu_low_colours, COLOURS);
     }
+    MenuColours(WORTH_COLOURS, menu_letter_colours, COLOURS);
+    MenuColours(WORTH_COLOURS + COLOURS, menu_low_colours, COLOURS);
     MenuHalveColours(HALF_AS_BRIGHT);
 }
 
@@ -223,6 +225,26 @@ void ShopBuyWrite(void)
     }
 }
 
+/* Gear that is better than what somebody who is with the party wears has the colour of what is more, and what nobody can wear
+   that of what is less. Not the original's. */
+static u8 look_of_ware(u8 item)
+{
+    enum { NOBODYS = 7 * LOOK_FIRST_PALETTE, BETTER = 2 * LOOK_FIRST_PALETTE };
+    GearWorth best = GEAR_NOT_HIS;
+
+    if (item == 0 || MenuItemClass(item) >= WORN_PLACES) {
+        return 0;
+    }
+    for (unsigned n = 0; n < shop_member_count; n++) {
+        GearWorth worth;
+
+        MenuCopyMember(shop_members[n]);
+        worth = MenuGearWorth(item);
+        best = worth > best ? worth : best;
+    }
+    return best == GEAR_NOT_HIS ? NOBODYS : best == GEAR_BETTER ? BETTER : 0;
+}
+
 /*
  * @routine C2:DD20 ShopBuyWriteRow
  * WHAT IT DOES: Writes one row of the list of wares to buy, counted from the first in sight.
@@ -232,7 +254,9 @@ void ShopBuyWriteRow(MenuPlace at, u8 row)
     unsigned n = (unsigned)buy_scroll + row;
     u8 item = n < ware_count ? shop_wares[n] : 0;
 
+    letter_look = look_of_ware(item);
     ShopWriteWare(at, item, shop_prices[item]);
+    letter_look = 0;
 }
 
 /* ---- what can be sold ---- */

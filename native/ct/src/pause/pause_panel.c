@@ -9,8 +9,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "battle/bestiary.h"
 #include "movie/movie.h"
 #include "pause/pause_art.h"
+#include "pause/pause_bestiary.h"
 #include "pause/pause_panel.h"
 #include "pause/pause_saved.h"
 #include "scene/scene.h"
@@ -61,6 +63,7 @@ static const ItemWords item_words[ITEMS] = {
         { { "Autosave", "オートセーブ" } }, { "The last few areas", "さいきんのオートセーブ" }
     },
     [ITEM_PLAY] = { { { "Gameplay", "プレイ" } }, { "Speed, help, difficulty", "プレイのせってい" } },
+    [ITEM_BESTIARY] = { { { "Bestiary", "モンスター" } }, { "Enemies you have beaten", "たおしたモンスター" } },
     [ITEM_SOUND] = { { { "Sound", "サウンド" } }, { "How loud everything is", "おとのおおきさ" } },
     [ITEM_DISPLAY] = { { { "Display", "がめん" } }, { "How the picture is shown", "がめんのせってい" } },
     [ITEM_LANGUAGE] = { { { "English", "English" }, { "にほんご", "にほんご" } }, { "Language", "ことば" } },
@@ -82,6 +85,7 @@ static const ItemWords item_words[ITEMS] = {
     [ITEM_FAST_SPEED] = { { { "Fast Speed", "はやさ" } }, { "How fast that is", "はやおくりのはやさ" } },
     [ITEM_RUN] = { { { "Always Run", "いつもはしる" } }, { "Hold Cancel to walk", "キャンセルであるきます" } },
     [ITEM_LIFE] = { { { "Enemy HP", "てきのHP" } }, { "Shown in battle", "せんとうちゅうにみえます" } },
+    [ITEM_RUMBLE] = { { { "Rumble", "しんどう" } }, { "Controller shakes at hits", "コントローラーがふるえます" } },
     [ITEM_DIFFICULTY] = { { { "Difficulty", "なんいど" } }, { "Enemies and rewards", "てきとほうしゅう" } },
     [ITEM_PLAY_BACK] = { { { "Back", "もどる" } }, { "To the pause screen", "ポーズにもどります" } },
     [ITEM_ENEMIES] = { { { "Enemies", "てき" } }, { "Damage dealt and taken", "ダメージのおおきさ" } },
@@ -99,6 +103,7 @@ static const ItemWords item_words[ITEMS] = {
 static const Words words[PAUSE_WORDS] = {
     [SAYS_NO_QUICK_SAVE] = { "No quick save yet", "クイックセーブがありません" },
     [SAYS_NO_AUTOSAVE] = { "No autosave yet", "オートセーブがありません" },
+    [SAYS_NO_BEASTS] = { "No enemies beaten yet", "まだいません" },
     [SAYS_OTHER_VERSION] = { "Saved by another version", "べつのバージョンのセーブです" },
     [SAYS_NOT_WRITTEN] = { "Could not be saved", "セーブできませんでした" },
     [SAYS_NOT_LOADED] = { "Could not be loaded", "ロードできませんでした" },
@@ -143,7 +148,7 @@ static bool is_of_display(PauseItem item)
 /* The other pages of lines: their items, and the lines' first and how far apart they are, in dots. */
 typedef struct ChoicePage { PausePage page; PauseItem first, last; u8 y, down; } ChoicePage;
 static const ChoicePage choice_pages[] = {
-    { PAGE_PLAY, ITEM_AUTOSAVE, ITEM_PLAY_BACK, 34, 20 }, { PAGE_DIFFICULTY, ITEM_ENEMIES, ITEM_DIFFICULTY_BACK, 40, 24 },
+    { PAGE_PLAY, ITEM_AUTOSAVE, ITEM_PLAY_BACK, 32, 18 }, { PAGE_DIFFICULTY, ITEM_ENEMIES, ITEM_DIFFICULTY_BACK, 40, 24 },
     { PAGE_SOUND, ITEM_MUSIC, ITEM_SOUND_BACK, 40, 24 }, { PAGE_AUTOS, ITEM_FIRST_AUTO, ITEM_AUTOS_BACK, 36, 22 }
 };
 
@@ -171,7 +176,7 @@ bool panel_option(PauseItem item, PlayOption *option)
 {
     static const struct { PauseItem item; PlayOption option; } options[] = {
         { ITEM_AUTOSAVE, PLAY_AUTOSAVE }, { ITEM_FAST, PLAY_FAST }, { ITEM_FAST_SPEED, PLAY_FAST_SPEED },
-        { ITEM_RUN, PLAY_ALWAYS_RUN }, { ITEM_LIFE, PLAY_ENEMY_LIFE }, { ITEM_ENEMIES, PLAY_ENEMIES },
+        { ITEM_RUN, PLAY_ALWAYS_RUN }, { ITEM_LIFE, PLAY_ENEMY_LIFE }, { ITEM_RUMBLE, PLAY_RUMBLE }, { ITEM_ENEMIES, PLAY_ENEMIES },
         { ITEM_EXPERIENCE, PLAY_EXPERIENCE }, { ITEM_MONEY, PLAY_MONEY }, { ITEM_MUSIC, PLAY_MUSIC },
         { ITEM_EFFECTS, PLAY_EFFECTS }, { ITEM_MOVIES, PLAY_MOVIES }, { ITEM_AWAY, PLAY_MUTE_AWAY }
     };
@@ -238,7 +243,7 @@ bool panel_offers(PausePage page, PauseItem item)
     if (item == ITEM_CINEMATIC) {
         return movie_quality() != MOVIE_CPU;
     }
-    if (item == ITEM_LOAD_AUTO || item == ITEM_PLAY || item == ITEM_SOUND || item == ITEM_DISPLAY || item == ITEM_QUIT) {
+    if (item == ITEM_LOAD_AUTO || item == ITEM_BESTIARY || item == ITEM_PLAY || item == ITEM_SOUND || item == ITEM_DISPLAY || item == ITEM_QUIT) {
         return settings_has_window();
     }
     /* at the title there is no game to save or to leave */
@@ -416,16 +421,25 @@ static Screen find_screen(void)
     return screen;
 }
 
-PauseItem panel_item_at(PausePage page, float x, float y)
+bool panel_dot_at(float x, float y, int *across, int *down)
 {
     Screen screen = find_screen();
-    int across, down;
 
     if (screen.dot_wide <= 0 || screen.dot_high <= 0) {
+        return false;
+    }
+    *across = (int)floorf((x - screen.left) / screen.dot_wide);
+    *down = (int)floorf((y - screen.top) / screen.dot_high);
+    return true;
+}
+
+PauseItem panel_item_at(PausePage page, float x, float y)
+{
+    int across, down;
+
+    if (!panel_dot_at(x, y, &across, &down)) {
         return ITEM_NONE;
     }
-    across = (int)floorf((x - screen.left) / screen.dot_wide);
-    down = (int)floorf((y - screen.top) / screen.dot_high);
     for (unsigned item = 0; item < ITEMS; item++) {
         Place place;
 
@@ -524,7 +538,7 @@ static PauseColour label_colour(PauseItem item, unsigned line)
         return line == in_force(item) ? COLOUR_WHITE : COLOUR_DIM;
     }
     return (item == ITEM_LOAD && !quick_save_can_load(FILE_QUICK))
-         || (item == ITEM_LOAD_AUTO && !quick_save_can_load(FILE_AUTO)) || (item == ITEM_SIZE && !display_has_sizes())
+         || (item == ITEM_BESTIARY && bestiary_list() == 0) || (item == ITEM_LOAD_AUTO && !quick_save_can_load(FILE_AUTO)) || (item == ITEM_SIZE && !display_has_sizes())
          ? COLOUR_DIM : COLOUR_WHITE;
 }
 
@@ -699,6 +713,8 @@ static void draw_screen(ArtScreen *screen, const PauseShows *shows)
     art_clear(screen);
     if (shows->page == PAGE_FIRST) {
         draw_first_page(screen, shows);
+    } else if (shows->page == PAGE_BESTIARY) {
+        beasts_draw(screen, shows->beast);
     } else if (shows->page != PAGE_SAVE && shows->page != PAGE_LOAD && shows->page != PAGE_SAVED) {
         draw_choices(screen, shows);
     } else {
