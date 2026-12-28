@@ -1,6 +1,6 @@
-"""field_side_leaves.py: leaves that the original's screen cuts off, beside two places (field_side_rooms.py): the clearing
+"""field_side_leaves.py: leaves that the original's screen cuts off, beside some places (field_side_rooms.py): the clearing
 with the camp fire (1B4) and the hedge round the inventors' stand at the fair (008, 055). And the meadows beside the
-way up the mountain (125, 126).
+way up the mountain (125, 126), and the forest of Guardia (02A, 02B, 08C).
 """
 from .field_side_growth import DOTS, crowns, edges, put, runs, seen
 from .field_side_noise import dot_number, rough
@@ -87,6 +87,26 @@ def hedge(side):
                         new[edge + out, y + row] = dot
             y, arc = y + high, arc + 1
     put(side, 1, new, type(side.look(0, side.first, side.top)), 1)
+
+
+# The one crown of the Guardia forest that is whole: layout, first column and row of dots, wide, high; and where it is laid
+# over leaves or trunks that the edge cuts.
+CROWN = 81, 192, 544, 112, 74
+CUTS = {0x02A: ((-92, 190),), 0x02B: ((205, 570), (176, 614), (-95, 338), (-235, 268))}
+
+
+def boughs(side):
+    """Where the edge of the forest's paths cuts a tree straight down, a whole crown hides the cut from outside."""
+    layout, left, top, wide, high = CROWN
+    new = {}
+    for to_x, to_y in CUTS[side.place]:
+        for y in range(high):
+            for x in range(wide):
+                look = side.look_of(0, (layout, (left + x) // DOTS, (top + y) // DOTS))
+                dot = look.dots[(top + y) % DOTS][(left + x) % DOTS]
+                if dot and y < high - 6 + 5 * rough(141, x / 5, 0, 2):         # a lower tree begins there
+                    new[to_x + x, to_y + y] = dot
+    put(side, 0, new, type(side.look(0, side.first, side.top)), 1)
 
 
 GRASS = {(0, 0): 12, (1, 0): 13, (0, 1): 28, (1, 1): 29}    # the tiles of plain grass, by column and row in twos

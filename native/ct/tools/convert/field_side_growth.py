@@ -385,7 +385,7 @@ def shade(side, look_class):
 ALONE = ((0x093, 9),)                # rows with a thing of its own at the edge, a chest, that is not gone on with
 STRAIGHT = {0x0DF: ((52, -1),)}      # rock that begins upright further out: the column, and which way it goes on
 RUBBLE = (0x0DF,)                    # here the palette of the leaves is the floor's
-RAGGED = {0x093: (0, False), 0x0DF: (3, True)}
+RAGGED = {0x090: (0, False), 0x093: (0, False), 0x0DF: (3, True)}
 BARE, GRASSES = 106, (103, 104, 103, 104, 103, 102, 103, 104, 103, 104)
 BANKS = 259, 275, 290, 291, 306             # the tiles with such corners
 # Places, a layer that the sides have to have, and what is done to them.

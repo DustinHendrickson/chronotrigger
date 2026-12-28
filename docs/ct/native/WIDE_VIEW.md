@@ -72,7 +72,11 @@ single things such as the pyramid's pool, a camp fire or the organ are not taken
 
 **Many rooms on one map** (`field/map_rooms.c`, `tools/convert/field_side_rooms.py`). Some maps have several rooms with dark between them that the original's screen was too narrow to see across. A wide picture
 shows the room that the party is in, whole, and any other that the original's screen would show something of. The rest is as dark as what lies between them, and nobody is seen there. So it is in 00E, 015, 026,
-044, 047, 048, 04F, 078, 0B4, 0EC, 0F9, 10C, 114, 196, 197 and 1E2 to 1E5. At 4:3 nothing is hidden.
+044, 047, 048, 04F, 054, 06D, 06E, 078, 082, 0B4, 0EC, 0F9, 10C, 114, 12A, 12E, 12F, 185, 196, 197 and 1E2 to 1E5. Out of doors there is no dark: in 12A and 185 more of the lava or the grass of the same map lies
+beside a room (`BESIDE`), and the picture stops at the map's edge. At 4:3 nothing is hidden.
+
+**What a script puts at the edge** goes on beside it (`MapSidesFollow`). The bars of the Blackbird's grille (16F to 171, 174, 176, 177, 1BC, 1BD) run to the window's edges when they come down. Flea's stars (0AD), and the water, the
+arms and the spikes of Lavos (1A7, 1D3, 1DB), are there or gone at the sides as they are in the place: `goes` in `PlaceSide`, `GOES` in `field_sides.py`.
 
 To change a place, change its line in `tools/convert/field_side_patches.py`; 063 to 065, 09F, 16A, 16D, 16F, 19B and 1A0 to 1A2 are in
 `tools/convert/field_side_more.py`, and the huts under the thatch (156, 17C to 180, 184), whose rims are laid dot by dot, in
@@ -84,8 +88,10 @@ Some sides are not laid of map tiles but drawn for the place, dot by dot, from i
 |---|---|
 | `field_side_halls.py` | The court (01B, 1B6), the hall of the machine (14B to 14E) and 1DB |
 | `field_side_bridge.py` | The bridges (020, 059, 087, 15D, and 085, the broken one) |
-| `field_side_growth.py` | What a map's edge cuts off comes to its own end: crowns, cliffs, holes, rubble (0DF), and the trees' shade on layer 3 (093, 125, 126). The grass on a stream's bank (070, 092, 0A3, 150, 160, 161, 1B3) has no black corners |
-| `field_side_leaves.py` | The lit bushes round the camp fire (1B4), and the round end of the hedge at the fair (008, 055), and the meadows beside the way up the mountain (125, 126): whole cliffs and groves, no scraps |
+| `field_side_growth.py` | What a map's edge cuts off comes to its own end: crowns, cliffs, holes, rubble (0DF), and the leaves of 090, and the trees' shade on layer 3 (093, 125, 126). The grass on a stream's bank (070, 092, 0A3, 150, 160, 161, 1B3) has no black corners |
+| `field_side_leaves.py` | The lit bushes round the camp fire (1B4), and the round end of the hedge at the fair (008, 055), and the meadows beside the way up the mountain (125, 126): whole cliffs and groves, no scraps. Whole crowns over the cut ones in the forest of Guardia (02A, 02B, 08C) |
+| `field_side_moonlight.py` | The haze round the moon over Magus' castle (0A5), which goes on up past the original's last row |
+| `field_side_gate.py` | The dead trees before the gate of Magus' castle (0A5), each of a size and a lean of its own |
 | `field_side_earth.py` | The Earth under the Black Omen (06B) |
 | `field_side_valley.py` | The valley of the North Cape (18D, 1CB) |
 
