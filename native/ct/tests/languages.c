@@ -32,7 +32,7 @@ static FILE *data_file;
 
 nshvc_asset nshvc_asset_open(const char *name)
 {
-    nshvc_asset asset = { 0 };
+    nshvc_asset asset = { .id = 1 };    /* 0 would be: not found */
 
     data_file = fopen(name, "rb");
     if (data_file == NULL) {

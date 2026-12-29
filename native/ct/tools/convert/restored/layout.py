@@ -10,6 +10,8 @@ from .letters import RESTORED_NUMBERS
 
 LINES = 4
 EDGE, INDENT, RIGHT = 8, 20, 240        # where a line begins, one that is set in begins, and the last dot
+ANSWER_LINE, ANSWER_PAGE = '\n', '{page}'        # what an answer stands behind: always set in, to be clear of the hand
+HAND_ENDS = 32                          # the first dot behind the hand (field/choice_pointer.c)
 NAME_DOTS = 55                          # room for a name the player gives: five of the widest letters
 NAMES = {'Crono', 'crono', 'Marle', 'marle', 'Lucca', 'Robo', 'Frog', 'Ayla', 'Magus', 'Epoch', 'first', 'second',
          'third', 'who'}
@@ -111,7 +113,13 @@ class Layout:
             out = [lines if '{wait ' in lines[-1] else lines[:-1] + [lines[-1] + '{wait %d}' % (waits or 12)] for lines in out]
         breaks = [found.replace('}', ' line}') if ' line' not in found and SPEAKER.match(out[n + 1][0]) else found
                   for n, found in enumerate(breaks[:len(out) - 1])]     # who begins to speak is not set in
-        return ''.join(line.join(lines) + (breaks[n] if n + 1 < len(out) else '') for n, lines in enumerate(out)) \
+        pages = [line.join(lines) for lines in out]
+        if choice:
+            question, chosen = out[-1][:choice[0]], out[-1][choice[0]:]
+            pages[-1] = ANSWER_LINE.join([line.join(question), *chosen] if question else chosen)
+            if not question and len(out) > 1:
+                breaks[len(out) - 2] = ANSWER_PAGE
+        return ''.join(page + (breaks[n] if n + 1 < len(out) else '') for n, page in enumerate(pages)) \
             + (CLOSES if closes else '')
 
     @staticmethod

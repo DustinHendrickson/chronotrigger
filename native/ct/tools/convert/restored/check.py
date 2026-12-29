@@ -5,7 +5,7 @@ from .. import text
 from . import decisions, markup, touch
 from .lists import Lists, TABLES
 from .dialogue import Dialogue
-from .layout import EDGE, INDENT, LINES, DASH_DOTS, WAVE_DOTS
+from .layout import EDGE, HAND_ENDS, INDENT, LINES, DASH_DOTS, WAVE_DOTS
 from .letters import DASH, WAVE
 from .sources import CLOSES, Scripts
 
@@ -57,6 +57,11 @@ def wrong_with(shown, one, layout):
         lines = ENDS.split(pages[-1])
         if len(lines) != last + 1 or not all(line.strip() for line in lines[first:]):
             yield 'its answers are not on the lines %d to %d' % one.choice
+        breaks = [begins[-1]] + [found[0] for found in ENDS.finditer(pages[-1])]
+        for line, begin in list(zip(lines, breaks))[first:]:
+            blanks = line[:len(line) - len(line.lstrip())]
+            if (EDGE if not begin or 'line' in begin else INDENT) + layout.dots(blanks) < HAND_ENDS:
+                yield 'the hand stands on the answer: ' + line.strip()
 
 
 class Decided(dict):
