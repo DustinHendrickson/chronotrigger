@@ -692,9 +692,10 @@ static void draw_screen(ArtScreen *screen, const PauseShows *shows)
 /* ---- over the picture ---- */
 
 enum { OVERLAY = 1 };                   /* the one before is the picture's (video/picture_lines.h) */
+static nshvc_image small;               /* the drawing, a texel to each of its dots */
 static nshvc_image image;               /* a pixel to each of the window's; what is not used is see-through */
+static nshvc_draw_list larger;          /* makes the second of the first */
 static u32 image_wide, image_high;
-static u32 *pixels;
 static ArtScreen shown;                 /* what the image holds, */
 static Screen shown_at;                 /* and how large */
 
@@ -703,44 +704,44 @@ static bool image_fits(u32 wide, u32 high)
 {
     enum { STEP = 512 };
 
+    if (small.id == 0) {
+        small = nshvc_image_create(SCREEN_WIDTH, SCREEN_LINES, NSHVC_IMAGE_RGBA);
+        larger = nshvc_draw_list_create();
+        nshvc_draw_samples(larger, 1);
+    }
+    if (small.id == 0 || larger.id == 0) {
+        return false;
+    }
     if (wide > image_wide || high > image_high) {
         u32 new_wide = (wide > image_wide ? wide : image_wide) + STEP - 1;
         u32 new_high = (high > image_high ? high : image_high) + STEP - 1;
-        nshvc_image larger;
+        nshvc_image made;
 
         new_wide -= new_wide % STEP;
         new_high -= new_high % STEP;
-        larger = nshvc_image_create(new_wide, new_high, NSHVC_IMAGE_RGBA);
-        if (larger.id == 0) {
+        made = nshvc_image_create(new_wide, new_high, NSHVC_IMAGE_RGBA);
+        if (made.id == 0) {
             return false;
         }
-        free(pixels);
-        pixels = calloc((size_t)new_wide * new_high, sizeof *pixels);
-        image = larger;
-        image_wide = pixels != NULL ? new_wide : 0;
-        image_high = pixels != NULL ? new_high : 0;
+        image = made;
+        image_wide = new_wide;
+        image_high = new_high;
         shown_at = (Screen){ 0 };       /* it holds nothing yet */
     }
-    return pixels != NULL;
+    return true;
 }
 
-/* Every pixel is the dot it lies in, with nothing mixed in between. */
-static void enlarge(const ArtScreen *screen, const Screen *at, u32 wide, u32 high)
+/* The GPU does it: the pages of the arena and the rift change with every picture, and a phone's window has millions of
+   pixels, too many for the processor in a sixtieth of a second. A pixel is the dot it lies in; only where the edge of a
+   dot crosses it, it has something of both. */
+static void enlarge(const ArtScreen *screen, const Screen *at)
 {
-    memset(pixels, 0, (size_t)image_wide * image_high * sizeof *pixels);
-    for (u32 y = 0; y < high; y++) {
-        u32 *line = &pixels[(size_t)y * image_wide];
-        unsigned row = (unsigned)(((float)y + 0.5f) / at->dot_high);
+    const nshvc_rect place = { 0.0f, 0.0f, at->dot_wide * SCREEN_WIDTH, at->dot_high * SCREEN_LINES };
 
-        for (u32 x = 0; x < wide; x++) {
-            unsigned column = (unsigned)(((float)x + 0.5f) / at->dot_wide);
-
-            if (row < SCREEN_LINES && column < SCREEN_WIDTH) {
-                line[x] = screen->dots[row][column];
-            }
-        }
-    }
-    nshvc_image_write(image, pixels);
+    nshvc_image_write(small, screen->dots);
+    nshvc_draw_list_clear(larger, image_wide, image_high);
+    nshvc_draw_image(larger, small, &place, NULL);
+    nshvc_draw_list_to_image(larger, image);
 }
 
 void panel_put(const ArtScreen *drawn)
@@ -752,7 +753,7 @@ void panel_put(const ArtScreen *drawn)
         return;
     }
     if (memcmp(drawn, &shown, sizeof shown) != 0 || memcmp(&at, &shown_at, sizeof at) != 0) {
-        enlarge(drawn, &at, wide, high);
+        enlarge(drawn, &at);
         shown = *drawn;
         shown_at = at;
     }

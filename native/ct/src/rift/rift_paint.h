@@ -15,10 +15,11 @@ static const u16 white = RGB(31, 31, 31), soft = RGB(22, 26, 31), faint = RGB(20
                  gold = RGB(31, 27, 10), violet = RGB(27, 17, 31), sky_blue = RGB(12, 26, 31);
 
 extern ArtScreen *paint_to;
-extern unsigned paint_clock;            /* updates since this page came up */
+extern unsigned paint_clock;            /* the game's frames since this page came up */
 extern int stage_foot, stage_horizon, stage_floor;      /* lines of the stage that was painted last */
 /* `page`: any number that is another for another page; `turns`: that it has been up. */
 void paint_time(ArtScreen *screen, u32 page, unsigned turns);
+void paint_frame(void);                 /* a frame of the game has gone by, drawn or not */
 
 u16 paint_mixed(u16 one, u16 other, unsigned part);     /* `part` of 16 of the other */
 void paint_over(int x, int y, u16 colour, unsigned part);

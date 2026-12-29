@@ -660,18 +660,27 @@ void paint_title(const char *title)
     paint_text(X, Y, title, gold);
 }
 
+/* The page's time goes by the frames of the game, not by the pictures: a computer or a phone that draws fewer shows less of
+   a movement, but it ends when it should, and a battle does not begin before its name was there to read. */
+static unsigned frames_gone;
+
+void paint_frame(void)
+{
+    frames_gone++;
+}
+
 /* The page's own time: from the start when another page comes up, or the same one anew. */
 void paint_time(ArtScreen *screen, u32 page, unsigned turns)
 {
     static u32 page_was;
-    static unsigned turns_were;
+    static unsigned turns_were, began;
 
     paint_to = screen;
-    paint_clock++;
-    if (page != page_was || (turns == 0 && turns_were != 0)) {
+    if (page != page_was || turns < turns_were) {
         page_was = page;
-        paint_clock = 0;
+        began = frames_gone;
     }
+    paint_clock = frames_gone - began;
     turns_were = turns;
 }
 
@@ -874,25 +883,28 @@ void paint_lineup(u8 picked, u8 there, u8 chosen)
     }
 }
 
-/* A ribbon over the picture, that opens from the middle. */
+/* A ribbon over the picture, that opens from the middle. Its words are there from the first and come to light with it, so
+   there is something to read in every picture of it. It is alone in its rows. */
 void paint_ribbon(const char *title, const char *below, u16 ink, u16 line)
 {
-    enum { TOP = 8, HIGH = 46 };
-    int half = paint_clock * 10u < SCREEN_WIDTH / 2 ? (int)paint_clock * 10 : SCREEN_WIDTH / 2;
+    enum { TOP = 8, HIGH = 46, MIDDLE = SCREEN_WIDTH / 2, FIRST = 48, OPENS = 16 };
+    unsigned open = FIRST + paint_clock * OPENS;
+    int half = open < MIDDLE ? (int)open : MIDDLE;
 
     for (int y = 0; y < HIGH; y++) {
         u16 colour = y == 0 || y == HIGH - 1 ? line : y == 1 || y == HIGH - 2 ? RGB(1, 1, 3)
                    : paint_mixed(ink, RGB(1, 1, 3), (unsigned)(y * 14 / HIGH));
 
-        for (int x = SCREEN_WIDTH / 2 - half; x < SCREEN_WIDTH / 2 + half; x++) {
+        for (int x = 0; x < SCREEN_WIDTH; x++) {
             art_dot(paint_to, x, TOP + y, colour);
         }
     }
-    if (half < SCREEN_WIDTH / 2) {
-        return;
+    paint_logo(MIDDLE, TOP + 3, title, white, line);
+    paint_middle(MIDDLE, TOP + 29, below, gold);
+    for (int y = TOP; y < TOP + HIGH; y++) {
+        memset(paint_to->dots[y], 0, (size_t)(MIDDLE - half) * sizeof paint_to->dots[y][0]);
+        memset(&paint_to->dots[y][MIDDLE + half], 0, (size_t)(MIDDLE - half) * sizeof paint_to->dots[y][0]);
     }
-    paint_logo(SCREEN_WIDTH / 2, TOP + 3, title, white, line);
-    paint_middle(SCREEN_WIDTH / 2, TOP + 29, below, gold);
 }
 
 /* Counts up to what it is, from `later` on. */

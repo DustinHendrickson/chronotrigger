@@ -1,6 +1,7 @@
 /* main.c: the game's entry on the engine, and the frame (system.h). */
 #include "arena/arena_file.h"
 #include "rift/rift_file.h"
+#include "rift/rift_paint.h"
 #include "battle/bestiary.h"
 #include "field/field.h"
 #include "input/controls.h"
@@ -99,6 +100,7 @@ static void run_frames(void)
         run_frame();
         language_update_ends();
         movie_follow();
+        paint_frame();
     }
     extra_frame = false;
     autosave_follow();
