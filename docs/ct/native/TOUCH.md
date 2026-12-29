@@ -180,6 +180,21 @@ arrow of Reset and the like. The stick and its ball are no picture but a shape, 
 
 A control lets a little of the game through until it is held; then it is whole, lighter, and a dot lower.
 
+## On the pages of the arena and the rift
+
+Every line, card, place of the map and fighter is touched itself (`arena/arena_touch.c` finds which one it is; the pages
+say where theirs are in `arena/arena_screen.c` and `rift/rift_touch.c`).
+
+| What | How |
+|---|---|
+| A line that says what it does | one tap does it |
+| A place of the map, a card, an answer, a thing to buy | the first tap shows what it is; a second one, or the button under the right thumb (Go, Take, Choose, Buy), takes it |
+| Look ahead, and the pointers at a member's sides | a tap turns the page |
+| The long list of what crystals buy | the two buttons at the right turn it by a page |
+| Back | the button under the left thumb |
+
+A tap beside all of them does nothing. In a battle it is the game's own battle.
+
 ## Who does what
 
 | File | |

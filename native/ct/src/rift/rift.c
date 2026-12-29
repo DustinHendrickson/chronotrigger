@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "arena/arena_touch.h"
 #include "battle/battle_party.h"
 #include "data/battle_enemies_tables.h"
 #include "data/battle_party_tables.h"
@@ -443,13 +444,32 @@ unsigned rift_first_seen(void)
     return first < RIFT_ROWS - MAP_SEEN ? first : RIFT_ROWS - MAP_SEEN;
 }
 
-static void look_ahead(void)
+static void look_ahead(bool back)
 {
-    if ((buttons.pressed & BUTTON_RIGHT) && rift_first_seen() < RIFT_ROWS - MAP_SEEN) {
+    if (!back && rift_first_seen() < RIFT_ROWS - MAP_SEEN) {
         rift.ahead++;
         arena_sound();
-    } else if ((buttons.pressed & BUTTON_LEFT) && rift.ahead > 0) {
+    } else if (back && rift.ahead > 0) {
         rift.ahead--;
+        arena_sound();
+    }
+}
+
+/* A long list by as much as is seen of it. */
+static void turn_list(void)
+{
+    unsigned last = rift_lines() - 1, chosen = rift.chosen;
+
+    if (buttons.pressed & BUTTON_R) {
+        chosen = chosen > UNLOCKS_SEEN ? chosen - UNLOCKS_SEEN : 0;
+        rift.top = (u8)(rift.top > UNLOCKS_SEEN ? rift.top - UNLOCKS_SEEN : 0);
+    } else if (buttons.pressed & BUTTON_L) {
+        chosen = chosen + UNLOCKS_SEEN < last ? chosen + UNLOCKS_SEEN : last;
+        rift.top = (u8)(rift.top + 2u * UNLOCKS_SEEN <= last ? rift.top + (unsigned)UNLOCKS_SEEN : last + 1 - UNLOCKS_SEEN);
+    }
+    if (chosen != rift.chosen) {
+        rift.chosen = (u8)chosen;
+        rift.says = NULL;
         arena_sound();
     }
 }
@@ -486,8 +506,11 @@ static void move_hand(void)
         move_on_cards();
         return;
     }
-    if (rift.page == PAGE_MAP && !both) {
-        look_ahead();
+    if (rift.page == PAGE_MAP && !both && (buttons.pressed & (BUTTON_LEFT | BUTTON_RIGHT))) {
+        look_ahead((buttons.pressed & BUTTON_LEFT) != 0);
+    }
+    if (rift.page == PAGE_UNLOCKS) {
+        turn_list();
     }
     if ((buttons.pressed & (back | on)) == 0 || lines == 0) {
         return;
@@ -1029,15 +1052,51 @@ static void cancelled(void)
 }
 
 /* From one member's page to the next; the last one is that of the powers. */
-static void turn_member_page(void)
+static void turn_member_page(bool back)
 {
     unsigned pages = rift_members() + 1;
 
-    if (buttons.pressed & (BUTTON_LEFT | BUTTON_RIGHT)) {
-        rift.member = (u8)((rift.member + (buttons.pressed & BUTTON_LEFT ? pages - 1 : 1)) % pages);
-        rift.chosen = 0;
+    rift.member = (u8)((rift.member + (back ? pages - 1 : 1)) % pages);
+    rift.chosen = 0;
+    arena_sound();
+}
+
+/* A finger moves the hand to the line that it is on. True when it has been lifted there and that one is chosen. */
+static bool touch_chooses(void)
+{
+    PageTouch touch = { .count = 0 };
+    TouchGame say = { 0 };
+    Touched touched;
+    bool lifted;
+    u8 line;
+
+    rift_page_touch(&touch, &say);
+    touched = page_touched(&touch, rift.chosen, &line);
+    lifted = touched == TOUCHED_ONCE || touched == TOUCHED_AGAIN;
+    if (touched == TOUCHED_NOTHING) {
+        return false;
+    }
+    if (line == TOUCH_BEFORE || line == TOUCH_AFTER) {
+        if (lifted && rift.page == PAGE_MAP) {
+            look_ahead(line == TOUCH_BEFORE);
+        } else if (lifted) {
+            turn_member_page(line == TOUCH_BEFORE);
+        }
+        return false;
+    }
+    if (line != rift.chosen) {
+        rift.chosen = line;
+        rift.says = NULL;
+        rift.sure = false;
+        if (rift.page == PAGE_CARDS && line < rift.card_count) {
+            rift.top = line;
+        }
         arena_sound();
     }
+    if (rift.page == PAGE_MEMBERS) {
+        return false;                   /* there it is only read */
+    }
+    return touched == TOUCHED_AGAIN || (touched == TOUCHED_ONCE && !rift_shows_first());
 }
 
 /* ---- each turn ---- */
@@ -1078,10 +1137,10 @@ void rift_turn(void)
         return;
     }
     move_hand();
-    if (rift.page == PAGE_MEMBERS) {
-        turn_member_page();
+    if (rift.page == PAGE_MEMBERS && (buttons.pressed & (BUTTON_LEFT | BUTTON_RIGHT))) {
+        turn_member_page((buttons.pressed & BUTTON_LEFT) != 0);
     }
-    if (buttons.pressed & WORK_CONFIRM) {
+    if (touch_chooses() || (buttons.pressed & WORK_CONFIRM)) {
         arena_sound();
         confirmed();
     } else if (buttons.pressed & WORK_CANCEL) {

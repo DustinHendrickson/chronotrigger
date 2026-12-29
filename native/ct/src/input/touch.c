@@ -96,7 +96,8 @@ static Word deed_word(void)
         [DEED_SAVE] = { "Save", "セーブ" }, [DEED_ENTER] = { "Enter", "はいる" },
         [DEED_BOARD_EPOCH] = { "Board", "のる" },
         [DEED_BOARD_DACTYLS] = { "Fly", "とぶ" }, [DEED_LAND] = { "Land", "おりる" },
-        [DEED_GO] = { "Go", "いく" }
+        [DEED_GO] = { "Go", "いく" }, [DEED_TAKE] = { "Take", "とる" }, [DEED_BUY] = { "Buy", "かう" },
+        [DEED_CHOOSE] = { "Choose", "えらぶ" }
     };
 
     return words[doing.deed];
@@ -324,6 +325,15 @@ static void place_battle_spots(const Room *room, TouchPlace places[TOUCH_SPOTS])
     }
 }
 
+/* A page of the arena or the rift: what the chosen line does is under the right thumb, and a list's pages over that. */
+static void place_page_spots(const Room *room, TouchPlace places[TOUCH_SPOTS])
+{
+    if (doing.spots & SPOT_BIT(SPOT_HAND)) {
+        places[SPOT_PAGE_DOWN] = place_over(room, SPOT_PAGE_DOWN, places, SPOT_HAND);
+        places[SPOT_PAGE_UP] = place_over(room, SPOT_PAGE_UP, places, SPOT_PAGE_DOWN);
+    }
+}
+
 /* The boost is under the right thumb, and the view over it. */
 static void place_race_spots(const Room *room, TouchPlace places[TOUCH_SPOTS])
 {
@@ -415,6 +425,9 @@ static void place_spots(const Room *room, TouchPlace places[TOUCH_SPOTS])
         places[SPOT_MOVE] = doing.layout == TOUCH_MENU
             ? place_by_left(room, SPOT_MOVE, room->left + EDGE * dot, places[SPOT_BACK].y - GAP * dot)
             : place_over(room, SPOT_MOVE, places, SPOT_NEXT);
+    }
+    if (doing.layout == TOUCH_PAGE) {
+        place_page_spots(room, places);
     }
     place_asked_spots(room, places);
     if (there & (SPOT_BIT(SPOT_STOP) | SPOT_BIT(SPOT_DRINK))) {
@@ -786,7 +799,7 @@ static Finger came_down(const Room *room, int32_t id, float x, float y)
             finger.on = ON_STICK;
             stick = (TouchStick){ .held = true, .x = x, .y = y, .knob_x = x, .knob_y = y };
         }
-    } else if (!script_asks() && doing.layout != TOUCH_DIAL) {
+    } else if (!script_asks() && doing.layout != TOUCH_DIAL && doing.layout != TOUCH_PAGE) {
         finger.on = ON_PICTURE;         /* SPOT_NEXT too: it says what a touch anywhere does */
         finger.spot = doing.layout == TOUCH_TALK ? SPOT_NEXT : TOUCH_SPOTS;
         if (doing.layout == TOUCH_TALK) {

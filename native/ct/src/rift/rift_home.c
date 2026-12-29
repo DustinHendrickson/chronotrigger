@@ -132,7 +132,7 @@ static void draw_steps(int right, int y, unsigned have, unsigned most)
 
 void rift_draw_unlocks(void)
 {
-    enum { IN_VIEW = 5, FIRST_Y = 74, DOWN = 16, TAGS_END = 218, STEPS_END = 182, RULE_Y = 156, ABOUT_Y = 161 };
+    enum { IN_VIEW = UNLOCKS_SEEN, FIRST_Y = 74, DOWN = 16, TAGS_END = 218, STEPS_END = 182, RULE_Y = 156, ABOUT_Y = 161 };
     unsigned chosen = rift_unlock_line(rift.chosen);
     u32 price = rift_unlock_price(chosen);
     char text[TEXT];

@@ -15,6 +15,8 @@
  *   TOUCH_MENU, TOUCH_BATTLE, spots, `free_from`            buttons beside the windows; the windows' own lines and the
  *                                                           fighters the area looks after itself with touch_point().
  *                                                           In a battle `leader` too, who is seen running on SPOT_RUN
+ *   TOUCH_PAGE, a target for each line, `deed`, spots       a line is touched (touch_choice); SPOT_HAND for what the
+ *                                                           chosen one does, and buttons as in a menu
  *   TOUCH_RACE, spots                                       the stick and the race's buttons
  *   TOUCH_LOOK, TOUCH_WATCH                                 a touch anywhere leaves, or goes on
  */
@@ -35,6 +37,8 @@ typedef enum TouchLayout {
                                            buttons as in a menu */
     TOUCH_DIAL,                         /* the Epoch's dial of time: the eras on it are touched */
     TOUCH_RACE,                         /* the race on the jet bikes: the stick, and what the bike can do */
+    TOUCH_PAGE,                         /* a page of the arena or the rift: its lines are touched (touch_choice), and beside
+                                           it are buttons as in a menu */
     TOUCH_LOOK                          /* a picture to look at, as an era's map: a touch anywhere is ACTION_CANCEL */
 } TouchLayout;
 
@@ -91,7 +95,8 @@ typedef enum TouchDeed {
     DEED_ENTER,                         /* a place on the world, underfoot or below the Epoch */
     DEED_BOARD_EPOCH, DEED_BOARD_DACTYLS,
     DEED_LAND,
-    DEED_GO,                            /* to the era the dial's needle is on */
+    DEED_GO,                            /* to the era the dial's needle is on; on the rift's map to the next node */
+    DEED_TAKE, DEED_BUY, DEED_CHOOSE,   /* on a page of the rift */
     TOUCH_DEEDS
 } TouchDeed;
 
@@ -101,7 +106,7 @@ typedef struct TouchPrompt { s16 x, y; bool hangs; } TouchPrompt;
 /* Something on the picture that is touched itself. What a finger comes down on is the target it is nearest to, up to
    a few dots outside, so each is no larger than it looks. */
 typedef struct TouchTarget { s16 x, y, wide, high; } TouchTarget;
-enum { TOUCH_TARGETS = 8 };
+enum { TOUCH_TARGETS = 16 };
 /* On line `n` of a list whose first line is there: a dialogue's answers are 16 lines apart. */
 static inline TouchTarget touch_line_target(int x, int y, int wide, int high, int n)
 {

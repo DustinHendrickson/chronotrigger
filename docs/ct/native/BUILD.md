@@ -53,6 +53,15 @@ The engine's own tool configures and builds each platform (`headless`, `macos`, 
 
 On Linux the compiler has to be Clang, so there it is `CC=clang ../nativeshvc/tools/nshvc-build linux native/ct`.
 
+For an Android phone from any computer, Windows too, with the Android SDK, an NDK and Java:
+
+```bash
+python3 native/ct/tools/build_android.py --sdk <Android SDK> --java <Java> --key <where the signing key is kept>
+```
+
+It makes a signed package with the game's data and movies in it, for one's own phone only: it has the cartridge's data in it. Keep the
+key, since a later package goes over an older one, and leaves its saves, only when both have the same.
+
 The result is in `native/ct/build/<platform>`. The game has no code of its own for any platform but what keeps its state together in memory
 (`src/system/state.h`, `CMakeLists.txt`); hosts and renderers are the engine's.
 

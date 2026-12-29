@@ -213,6 +213,11 @@ static void draw_deed(ArtScreen *screen, int x, int y, const TouchLook *look)
     case DEED_GO:
         touch_sign(screen, x, y - 1, SIGN_CLOCK, SIGN_AS_IT_IS);
         break;
+    case DEED_TAKE:
+    case DEED_BUY:
+    case DEED_CHOOSE:
+        touch_sign(screen, x, y - 1, SIGN_DONE, SIGN_AS_IT_IS);
+        break;
     case DEED_LOOK:
     case DEED_NONE:
     case TOUCH_DEEDS:

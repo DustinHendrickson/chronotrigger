@@ -59,6 +59,12 @@ static int node_y(unsigned row, unsigned column)
                                  + aside(row, column, 2, 2);
 }
 
+void rift_node_at(unsigned row, unsigned column, int *x, int *y)
+{
+    *x = node_x(row, column);
+    *y = node_y(row, column);
+}
+
 /* Which nodes can still be come to: from the one under the hand, or from any that can be chosen now. */
 static void find_open(u8 open[RIFT_ROWS])
 {

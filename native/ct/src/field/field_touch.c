@@ -1,4 +1,6 @@
 /* field_touch.c: what a place says of itself to the controls on a touch screen (input/touch_game.h). */
+#include "arena/arena.h"
+#include "arena/arena_touch.h"
 #include "field/field.h"
 #include "field/field_events.h"
 #include "field/field_frame.h"
@@ -97,6 +99,9 @@ TouchGame FieldTouchGame(void)
     enum { PARTY_CAN_BE_CHANGED = 0x49 };       /* from this point of the story on */
     TouchGame say = { .layout = TOUCH_WATCH, .leader = game.march[0] & 7, .spots = touch_asked_spots() };
 
+    if (arena_on()) {
+        return ArenaTouchGame();
+    }
     if (dialogue.step != DIALOGUE_NONE) {
         say_dialogue(&say);
         return say;

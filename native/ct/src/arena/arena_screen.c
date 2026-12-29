@@ -3,6 +3,7 @@
 
 #include "arena/arena_file.h"
 #include "arena/arena_parts.h"
+#include "arena/arena_touch.h"
 #include "rift/rift.h"
 #include "rift/rift_pages.h"
 #include "rift/rift_paint.h"
@@ -295,6 +296,44 @@ static void draw_over(void)
     paint_text(TEXT_X, 176, best ? "A new best! It stays on record." : "This run is over. Try another team?",
                best ? gold : soft);
     paint_choice(TEXT_X, TEXT_RIGHT, 197, true, true, "Continue");
+}
+
+/* ---- by touch ---- */
+
+/* What draw_lobby, draw_team and draw_hub have drawn there. */
+void arena_page_touch(PageTouch *touch, TouchGame *say)
+{
+    static const struct { u8 x, end, y, down; } rows[] = {
+        [ARENA_LOBBY] = { TEXT_X, 136, 120, 18 }, [ARENA_HUB] = { TEXT_X, 126, 96, 18 }
+    };
+    enum { FIGHTERS_X = 23, APART = 30, FIGHTERS_Y = 34, HIGH = 70, BEGIN_Y = 166, BEGIN_HIGH = 18, SEEN_FOR = 40 };
+
+    switch ((ArenaPage)arena.page) {
+    case ARENA_TEAM:
+        for (unsigned number = 0; number < CHARACTERS; number++) {
+            page_touch_add(touch, FIGHTERS_X + (int)number * APART, FIGHTERS_Y, APART, HIGH, number);
+        }
+        page_touch_add(touch, TEXT_X, BEGIN_Y, TEXT_RIGHT - TEXT_X, BEGIN_HIGH, TEAM_BEGIN);
+        say->spots |= SPOT_BIT(SPOT_BACK);
+        break;
+    case ARENA_LOBBY:
+    case ARENA_HUB:
+        for (unsigned line = 0; line < HUB_LINES; line++) {
+            if (arena_line_there(line)) {
+                page_touch_add(touch, rows[arena.page].x, rows[arena.page].y + (int)line * rows[arena.page].down,
+                               rows[arena.page].end - rows[arena.page].x, rows[arena.page].down, line);
+            }
+        }
+        break;
+    case ARENA_OVER:
+        if (arena.turns >= SEEN_FOR) {
+            say->layout = TOUCH_TALK;   /* a touch anywhere goes on */
+            say->spots |= SPOT_BIT(SPOT_NEXT);
+        }
+        break;
+    default:
+        break;
+    }
 }
 
 void arena_draw(void)

@@ -18,6 +18,8 @@ typedef struct RiftMap {
 unsigned rift_step_count(const RiftMap *map, unsigned row);      /* nodes; of the boss's step not to be asked */
 enum { MAP_SEEN = 6 };                  /* steps in view */
 unsigned rift_first_seen(void);
+enum { NODE_WIDE = 11 };
+void rift_node_at(unsigned row, unsigned column, int *x, int *y);      /* its picture on the page (rift_screen.c) */
 void rift_make_map(RiftMap *map, u32 seed);
 bool rift_can_reach(const RiftMap *map, unsigned row, unsigned from, unsigned to);      /* from that row to the next */
 
@@ -35,7 +37,8 @@ typedef enum RiftFigure {
     FIGURE_MIND, RIFT_FIGURES
 } RiftFigure;
 typedef struct RiftCard { u8 kind, value, amount, who; bool rare; } RiftCard;  /* `value` a RiftFigure, technique, Power, item */
-enum { MOST_CARDS = 4 };
+enum { MOST_CARDS = 4, CARD_TOP = 34, CARD_HIGH = 92 };
+void rift_card_places(int x[MOST_CARDS], int wide[MOST_CARDS]);        /* on the page (rift_finds.c) */
 typedef enum CardSort { CARDS_ANY, CARDS_FINE, CARDS_SKILLS, CARDS_ITEMS } CardSort;
 void rift_deal(CardSort sort);          /* rift.cards */
 void rift_take(const RiftCard *card);
@@ -74,6 +77,7 @@ typedef enum Gift {
     GIFT_INSIGHT, GIFT_PROSPECTOR, GIFT_PHOENIX, GIFTS
 } Gift;
 enum { UNLOCK_SLOT = CHARACTERS - 1, UNLOCK_GIFTS = CHARACTERS, UNLOCKS = UNLOCK_GIFTS + GIFTS };      /* the lines */
+enum { UNLOCKS_SEEN = 5 };             /* rows in view */
 unsigned rift_unlock_line(unsigned row);         /* which line stands in a row of the page */
 bool rift_unlock_open(unsigned line);           /* false: a place in the party is to be bought before */
 const char *rift_unlock_name(unsigned line);
@@ -157,6 +161,7 @@ void rift_put_on(Character *who, u8 item);
 void rift_peek(unsigned column, ArenaWave *wave);       /* who waits at a node of the next step */
 unsigned rift_lines(void);              /* of the page */
 bool rift_line_there(unsigned line);
+bool rift_shows_first(void);            /* by touch: the first one shows what the line is, the second chooses it */
 enum { TEAM_GO = CHARACTERS };          /* the line behind the characters */
 unsigned rift_line_redraw(void);        /* the lines behind the cards */
 unsigned rift_line_nothing(void);

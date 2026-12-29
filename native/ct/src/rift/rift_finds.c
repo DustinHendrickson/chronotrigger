@@ -115,7 +115,7 @@ static const char *card_does(char text[TEXT], const RiftCard *card)
 
 /* ---- cards ---- */
 
-enum { CARD_TOP = 34, CARD_HIGH = 92, CARDS_ROWS = 17 };
+enum { CARDS_ROWS = 17 };
 
 typedef struct CardInk { const char *kind; u16 light, dark; } CardInk;
 
@@ -216,6 +216,22 @@ static void share_out(int widths[MOST_CARDS], int count, int across)
     }
 }
 
+/* Side by side in the middle. */
+void rift_card_places(int x[MOST_CARDS], int wide[MOST_CARDS])
+{
+    enum { ACROSS = 222, GAP = 2 };
+    int count = rift.card_count != 0 ? rift.card_count : 1, from = SCREEN_WIDTH / 2;
+
+    share_out(wide, count, ACROSS - GAP * (count - 1));
+    for (int n = 0; n < count; n++) {
+        from -= (wide[n] + (n != 0 ? GAP : 0)) / 2;
+    }
+    for (int n = 0; n < count; n++) {
+        x[n] = from;
+        from += wide[n] + GAP;
+    }
+}
+
 /* Whoever puts it on is seen on the card of a piece of gear. */
 static u8 seen_on(const RiftCard *card)
 {
@@ -279,23 +295,19 @@ static const Scene cards_scene = {
 
 void rift_draw_cards(void)
 {
-    enum { ACROSS = 222, GAP = 2, RISES = 20, NEXT = 7 };
-    int count = rift.card_count != 0 ? rift.card_count : 1, widths[MOST_CARDS], x = SCREEN_WIDTH / 2;
+    enum { RISES = 20, NEXT = 7 };
+    int count = rift.card_count != 0 ? rift.card_count : 1, widths[MOST_CARDS], x[MOST_CARDS];
     bool on_card = rift.chosen < rift.card_count;
     const RiftCard *card = &rift.cards[on_card ? rift.chosen : 0];
     char text[TEXT];
 
-    share_out(widths, count, ACROSS - GAP * (count - 1));
-    for (int n = 0; n < count; n++) {
-        x -= (widths[n] + (n != 0 ? GAP : 0)) / 2;
-    }
+    rift_card_places(x, widths);
     paint_scene(&cards_scene, CARDS_ROWS, 23, false);
     paint_title(rift.sort == CARDS_ITEMS ? "Take one of these" : rift.sort == CARDS_SKILLS ? "Learn a skill" : "Choose an upgrade");
     for (int n = 0; n < count; n++) {
         int late = n * NEXT + RISES - (int)paint_clock, y = CARD_TOP - (n == rift.chosen ? 3 : 0);
 
-        draw_card(x, y + (late > 0 ? late * late / 4 : 0), widths[n], &rift.cards[n], n == rift.chosen);
-        x += widths[n] + GAP;
+        draw_card(x[n], y + (late > 0 ? late * late / 4 : 0), widths[n], &rift.cards[n], n == rift.chosen);
     }
     paint_window(CARDS_ROWS * 8, 11);
     if (on_card) {

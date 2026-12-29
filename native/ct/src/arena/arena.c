@@ -3,11 +3,13 @@
 
 #include "arena/arena_file.h"
 #include "arena/arena_parts.h"
+#include "arena/arena_touch.h"
 #include "field/field.h"
 #include "field/field_events.h"
 #include "field/field_frame.h"
 #include "input/pads.h"
 #include "menu/menu.h"
+#include "menu/menu_core.h"
 #include "rift/rift.h"
 #include "sound/sound.h"
 #include "system/system.h"
@@ -127,6 +129,25 @@ void arena_sound(void)
     enum { HAND_EFFECT = 0 };
 
     SoundRequest(SOUND_EFFECT, HAND_EFFECT, SOUND_MIDDLE, 0);
+}
+
+/* A finger moves the hand to the line that it is on. True when it has been lifted there: that one is chosen. */
+static bool touch_chooses(void)
+{
+    PageTouch touch = { .count = 0 };
+    TouchGame say = { 0 };
+    Touched touched;
+    u8 line;
+
+    arena_page_touch(&touch, &say);
+    touched = page_touched(&touch, arena.chosen, &line);
+    if (touched != TOUCHED_NOTHING && line != arena.chosen) {
+        arena.chosen = line;
+        arena.says = ARENA_SAYS_NOTHING;
+        arena.sure = false;
+        arena_sound();
+    }
+    return touched == TOUCHED_ONCE || touched == TOUCHED_AGAIN;
 }
 
 static void move_hand(void)
@@ -342,7 +363,11 @@ ArenaResult arena_battle_result(void)
         return ARENA_FIGHTS_ON;
     }
     field_requests.battle_done = false;
-    return game.story[STORY_BATTLE_RESULT] == BATTLE_LOST ? ARENA_LOST : ARENA_WON;
+    if (game.story[STORY_BATTLE_RESULT] == BATTLE_LOST) {
+        return ARENA_LOST;
+    }
+    MenuUpdateAllValues();              /* a level that was gained counts at once, not after the next battle */
+    return ARENA_WON;
 }
 
 static void run_fought(void)
@@ -382,7 +407,7 @@ static void run_lines(void)
     arena.turns++;
     arena.seed += arena.page != ARENA_HUB;
     move_hand();
-    if (buttons.pressed & WORK_CONFIRM) {
+    if (touch_chooses() || (buttons.pressed & WORK_CONFIRM)) {
         arena_sound();
         if (arena.page == ARENA_LOBBY) {
             choose_in_lobby();

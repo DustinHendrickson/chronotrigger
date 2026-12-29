@@ -7,11 +7,12 @@ enum { OBJECTS = 1 + CHARACTERS + ARENA_ENEMIES, FUNCTIONS = 16, WORDS = 2 * FUN
 static u8 script[1 + OBJECTS * (WORDS + MOST_CODE)];
 static u32 script_bytes;
 
+/* With room for everybody around the leader: nobody stands behind a wall or a tree, or beyond the map. */
 static const ArenaPlace places[] = {
-    { 0x013, 37, 40 }, { 0x117, 13, 14 }, { 0x11E, 24, 19 }, { 0x100, 10, 20 },
+    { 0x013, 38, 38 }, { 0x117, 13, 14 }, { 0x11E, 24, 19 }, { 0x100, 10, 20 },
     { 0x111, 12, 9 }, { 0x0B4, 40, 15 }, { 0x137, 8, 39 }, { 0x16F, 8, 8 },
     { 0x188, 19, 23 }, { 0x064, 8, 12 }, { 0x199, 8, 14 }, { 0x19F, 8, 19 },
-    { 0x0F6, 36, 26 }, { 0x170, 15, 8 }, { 0x142, 16, 24 }, { 0x139, 15, 40 }     /* the rift's alone */
+    { 0x0F6, 42, 18 }, { 0x170, 15, 13 }, { 0x142, 16, 24 }, { 0x139, 15, 40 }     /* the rift's alone */
 };
 
 enum { ARENA_PLACES = 12 };
