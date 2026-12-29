@@ -53,7 +53,7 @@ index ef56810..7c55f78 100644
     keyboard; what is typed reads with nshvc_text_read, and as it was typed with
     nshvc_text_typed */
 diff --git a/src/engine/compose.c b/src/engine/compose.c
-index 1513a86..6d0615d 100644
+index 1513a86..e41eb9a 100644
 --- a/src/engine/compose.c
 +++ b/src/engine/compose.c
 @@ -2080,7 +2080,7 @@ static void overlay_draws(void)
@@ -65,6 +65,20 @@ index 1513a86..6d0615d 100644
          d->space = RR_SPACE_TARGET;
      }
  }
+@@ -2875,8 +2875,11 @@ static void lists_picture(void)
+     box[0] = box[1] = 0.0f;
+     box[2] = (float)P->w;
+     box[3] = (float)P->h;
+-    rows_at = 0;
+-    words(1);                           /* the frame's words are never empty */
++    /* no rows, no fades and no colour window, but the places of all three are the frame's own words: a GPU may read
++       ahead what a draw's uniforms alone say where to find, whether or not its pixels come to it (Mali's does), and
++       a place before the first word is a GPU lost */
++    rows_at = words(4) + 2;
++    memset(&F->data[rows_at - 2], 0, 4 * sizeof *F->data);
+     memset(list_put, 0, sizeof list_put);
+     image_passes();
+     pass_begin(RR_TARGET_WINDOW, 0);
 diff --git a/src/engine/engine.h b/src/engine/engine.h
 index 0d46726..db09f30 100644
 --- a/src/engine/engine.h
@@ -688,7 +702,7 @@ index 9b82c83..ed7ab70 100644
  };
  /* depth: off; tested "nearer or equal" and written; or tested the same and not written (RR_DEPTH_KEEP); or written
 diff --git a/src/render/vulkan/rr_vulkan.c b/src/render/vulkan/rr_vulkan.c
-index 9c21d7e..d2572da 100644
+index 9c21d7e..03e1127 100644
 --- a/src/render/vulkan/rr_vulkan.c
 +++ b/src/render/vulkan/rr_vulkan.c
 @@ -617,10 +617,16 @@ static void blend_of(VkPipelineColorBlendAttachmentState *a, int blend, int kind
@@ -709,3 +723,14 @@ index 9c21d7e..d2572da 100644
  }
  
  /* the render pass of a side target of `samples`, made when first asked for */
+@@ -1395,6 +1401,10 @@ int rr_open(void)
+         memset(&want_features, 0, sizeof want_features);
+         want_features.samplerAnisotropy = have.samplerAnisotropy;
+         want_features.shaderClipDistance = have.shaderClipDistance;
++#if defined(__ANDROID__)
++        /* a read outside a buffer gives anything, not a lost GPU: a phone's reads ahead of the program (Mali-G710) */
++        want_features.robustBufferAccess = have.robustBufferAccess;
++#endif
+         have_clip_distance = have.shaderClipDistance != 0;
+         di.pEnabledFeatures = &want_features;
+     }

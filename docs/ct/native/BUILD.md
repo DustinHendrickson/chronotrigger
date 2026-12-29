@@ -48,6 +48,10 @@ full screen, and the game is always heard:
 git -C ../nativeshvc apply "$PWD/native/ct/engine/display_options.patch"
 ```
 
+On Android it is needed: it also has the fix without which the game closes a second after it starts on a phone with
+a Mali GPU (a Pixel 7 Pro's Mali-G710). There the GPU reads ahead at a place in the frame's words that was before the
+first of them in a picture of draw lists alone, such as a movie, and is lost.
+
 The engine's own tool configures and builds each platform (`headless`, `macos`, `ios`, `android`, `windows`, `windows-vulkan`, `linux`):
 
 ```bash
