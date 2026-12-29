@@ -13,7 +13,7 @@
 11 s
 12 s
 13 s
-14 s
+14 x T {middle} Got Ether!  # one to six of them, by the verdict: the Japanese gives no number
 15 s
 16 s
 17 s

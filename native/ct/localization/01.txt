@@ -194,7 +194,7 @@
 192 s
 193 s
 194 s
-195 s
+195 x T {middle} You got some Tonics.  # four of them: the Japanese gives no number
 196 s
 197 s
 198 s

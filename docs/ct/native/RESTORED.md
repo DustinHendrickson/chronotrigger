@@ -86,11 +86,11 @@ Every text has a decision of its own, made with the three versions side by side.
 | | Texts |
 |---|---|
 | Examined | 5895, of them 4475 dialogue |
-| American text kept | 4747 |
+| American text kept | 4745 |
 | DS text taken | 82 |
 | American or DS text changed in places | 399 |
-| Written anew from the Japanese | 667 |
-| **Other than the American version in all** | **1148** |
+| Written anew from the Japanese | 669 |
+| **Other than the American version in all** | **1150** |
 
 What had been wrong with those; a text can be in more than one row:
 
@@ -103,7 +103,7 @@ What had been wrong with those; a text can be in more than one row:
 | harsh language and threats | 39 |
 | violence and death | 68 |
 | Meaning that was missing | 383 |
-| Wrong translation | 343 |
+| Wrong translation | 345 |
 | Voice and nuance | 130 |
 | Form only | 44 |
 
