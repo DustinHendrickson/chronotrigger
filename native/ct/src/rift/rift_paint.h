@@ -52,6 +52,8 @@ u16 paint_life_colour(const Character *who);
 /* ---- the stage ---- */
 
 enum { ON_GROUND, HOVERS };
+enum { GATE_ABOVE = 87, GATE_BELOW = 88 };              /* the people whose figures are the halves of a time gate: an actor
+                                                           with the first number is the whole of it, over the ground */
 typedef enum Motes { MOTES_NONE, MOTES_LIGHTS, MOTES_EMBERS, MOTES_SNOW, MOTES_DUST } Motes;
 typedef struct Actor { bool enemy; u8 number, x, up, facing, animation, hovers, half_shadow; } Actor;
 typedef struct Scene {

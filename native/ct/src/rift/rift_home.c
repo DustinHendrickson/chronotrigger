@@ -26,7 +26,7 @@ static void draw_crystals(int right, int y)
 
 static const Scene gate_scene = {
     RGB(2, 2, 9), RGB(12, 6, 20), RGB(5, 4, 12), RGB(8, 7, 15), true, MOTES_LIGHTS, RGB(10, 18, 31),
-    { { false, 87, 128, 0, FACES_DOWN, STANDS, HOVERS, 26 } }
+    { { false, GATE_ABOVE, 128, 0, FACES_DOWN, STANDS, HOVERS, 26 } }
 };
 
 void rift_draw_lobby(void)
@@ -37,7 +37,7 @@ void rift_draw_lobby(void)
         [RIFT_CRYSTALS] = { "Spend crystals", "Friends and gifts for every run" },
         [RIFT_LEAVE] = { "Leave", "Back to the title screen" }
     };
-    enum { ROWS = 14, FIRST_Y = 122, DOWN = 16, CHOICES_END = 136, SIDE = 156 };
+    enum { ROWS = 14, FIRST_Y = 122, DOWN = 16, CHOICES_END = 136, SIDE = 156, NO_ROOM = 1000 };
     const RiftStays *stays = rift_stays();
     const struct { const char *name; unsigned count; } counts[] = { { "Runs", stays->runs }, { "Won", stays->wins } };
     unsigned stands = 0;
@@ -46,7 +46,7 @@ void rift_draw_lobby(void)
     paint_scene(&gate_scene, ROWS, 5, false);
     for (unsigned number = 0; number < CHARACTERS; number++) {          /* all who can come, on both sides of the gate */
         if (rift_owned((u8)number)) {
-            int away = 42 + (int)(stands / 2) * 22, x = MIDDLE + (stands % 2 ? away : -away);
+            int away = 43 + (int)(stands / 2) * 20, x = MIDDLE + (stands % 2 ? away : -away);
 
             paint_shadow(x, stage_floor, 8);
             paint_figure(&character_looks[number], x, stage_floor, STANDS, stands % 2 ? FACES_LEFT : FACES_RIGHT, 0, 0);
@@ -58,7 +58,9 @@ void rift_draw_lobby(void)
     for (unsigned n = 0; n < RIFT_LOBBY_LINES; n++) {
         paint_choice(TEXT_X, CHOICES_END, FIRST_Y + (int)n * DOWN, n == rift.chosen, rift_line_there(n), lines[n].label);
     }
-    paint_text(SIDE, FIRST_Y, "Crystals", soft);
+    if (stays->crystals < NO_ROOM) {
+        paint_text(SIDE, FIRST_Y, "Crystals", soft);         /* else their sign says it */
+    }
     draw_crystals(TEXT_RIGHT, FIRST_Y);
     paint_text(SIDE, FIRST_Y + DOWN, "Best", soft);
     snprintf(text, sizeof text, "%u/%u", stays->best, RIFT_ACTS * RIFT_ROWS);
@@ -79,7 +81,7 @@ static const struct { u8 person, up; u16 light; } gift_looks[GIFTS + 1] = {
     { 172, 8, RGB(12, 31, 14) }, { 172, 8, RGB(31, 14, 10) }, { 172, 8, RGB(24, 14, 31) }, { 172, 8, RGB(12, 20, 31) },
     { 172, 8, RGB(31, 28, 10) }, { 183, 0, RGB(31, 25, 8) }, { 183, 0, RGB(14, 28, 18) }, { 172, 8, RGB(31, 20, 28) },
     { 206, 8, RGB(18, 26, 31) }, { 149, 8, RGB(31, 20, 31) }, { 172, 8, RGB(31, 27, 10) }, { 115, 4, RGB(31, 14, 4) },
-    { 87, 0, RGB(10, 18, 31) }          /* a place in the party */
+    { GATE_ABOVE, 0, RGB(10, 18, 31) }          /* a place in the party */
 };
 
 static void draw_unlock_stage(unsigned line)

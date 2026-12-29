@@ -22,7 +22,7 @@ static const Scene scenes[] = {         /* as rift_events */
     { RGB(3, 1, 8), RGB(16, 4, 14), RGB(7, 2, 9), RGB(9, 4, 10), true, MOTES_EMBERS, RGB(28, 8, 18),
       { { false, 163, 180, 14, FACES_DOWN, STANDS, HOVERS, 16 } } },
     { RGB(1, 2, 8), RGB(5, 6, 20), RGB(3, 3, 12), RGB(6, 7, 14), true, MOTES_LIGHTS, RGB(8, 16, 31),
-      { { false, 87, 180, 0, FACES_DOWN, STANDS, HOVERS, 26 } } },
+      { { false, GATE_ABOVE, 162, 0, FACES_DOWN, STANDS, HOVERS, 26 } } },
     { RGB(20, 13, 16), RGB(31, 21, 12), RGB(10, 11, 8), RGB(9, 14, 6), false, MOTES_DUST, 0,
       { { false, 84, 156, 0, FACES_LEFT, STANDS, ON_GROUND, 6 }, { false, 153, 204, 0, FACES_DOWN, HOLDS, ON_GROUND, 15 } } },
     { RGB(8, 6, 16), RGB(22, 12, 16), RGB(8, 6, 12), RGB(10, 9, 11), true, MOTES_NONE, 0,
@@ -255,7 +255,7 @@ static void draw_go(int y, const char *label)
 
 static const Scene back_scene = {
     RGB(4, 3, 12), RGB(22, 15, 10), RGB(8, 5, 12), RGB(13, 10, 12), true, MOTES_LIGHTS, RGB(31, 25, 12),
-    { { false, 87, 184, 0, FACES_DOWN, STANDS, HOVERS, 26 } }
+    { { false, GATE_ABOVE, 184, 0, FACES_DOWN, STANDS, HOVERS, 26 } }
 };
 
 void rift_draw_return(void)
@@ -294,7 +294,7 @@ static const Scene won_scene = {
 };
 static const Scene lost_scene = {
     RGB(4, 2, 5), RGB(16, 4, 6), RGB(5, 3, 5), RGB(9, 7, 8), false, MOTES_DUST, RGB(18, 5, 10),
-    { { false, 87, 128, 0, FACES_DOWN, STANDS, HOVERS, 26 } }
+    { { false, GATE_ABOVE, 128, 0, FACES_DOWN, STANDS, HOVERS, 26 } }
 };
 
 void rift_draw_end(void)

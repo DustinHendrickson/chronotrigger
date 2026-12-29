@@ -244,6 +244,90 @@ void paint_figure(const FigureLook *look, int x, int y, unsigned animation, unsi
     }
 }
 
+/* ---- the time gate ---- */
+
+enum { GATE_DOTS = 64, GATE_HIGH = 60, GATE_FEET = 24 };        /* the row of its picture that its feet are in */
+
+/* One of the two people that a gate is made of, by the numbers of its colours. */
+static void read_gate(u8 dots[GATE_DOTS][GATE_DOTS], const FigureLook *look)
+{
+    unsigned count = look_sprites(look->size);
+    Bytes figure = block(&figure_tiles, look->figure);
+    const Tile *tiles = (const Tile *)(const void *)figure.at;
+    const PoseSprite *sprites = figure_pose(look, pose_now(look, STANDS, FACES_DOWN));
+
+    for (unsigned n = count; n-- > 0;) {
+        for (unsigned at = 0; at < 4 * 64; at++) {
+            u16 wanted = sprites[n].tiles[at / 64];
+            unsigned number = wanted & POSE_TILE, row = at / 8 % 8, column = at % 8;
+            u8 dot = number < figure.size / sizeof *tiles ? tiles[number].dots[row][column] : 0;
+            int x = GATE_DOTS / 2 + sprites[n].dx + (int)(at / 64 % 2 * 8 + (wanted & POSE_TILE_FLIPPED ? 7 - column : column));
+            int y = GATE_FEET + sprites[n].dy + (int)(at / 128 * 8 + row);
+
+            if (dot != 0 && x >= 0 && x < GATE_DOTS && y >= 0 && y < GATE_DOTS) {
+                dots[y][x] = dot;
+            }
+        }
+    }
+}
+
+/* So high as the stage has room for. Its shades lie in a ring, and going round in it is what makes a gate turn; the last two
+   are not among a figure's own colours. */
+static void draw_gate(int middle, u16 light, unsigned flash)
+{
+    enum { SHADES = FIGURE_COLOURS + 2, A_SHADE = 5, FREE = 8, HALO = 14, FINE = 3, BOB = 4 };
+    static u8 dots[GATE_DOTS][GATE_DOTS];
+    static bool there;
+    const int room = stage_foot - STAGE_TOP - FREE, high = room < GATE_HIGH ? room : GATE_HIGH, reach = high / 2 + HALO;
+    const unsigned bob = paint_clock / 8 % (2 * BOB);
+    const int centre = stage_foot - FREE / 2 - high / 2 + (bob < BOB ? 0 : 1);
+    u16 shades[SHADES];
+
+    if (!there) {
+        read_gate(dots, &person_looks[GATE_ABOVE]);
+        read_gate(dots, &person_looks[GATE_BELOW]);
+        there = true;
+    }
+    memcpy(shades, figure_colours[person_looks[GATE_ABOVE].colours], FIGURE_COLOURS * sizeof *shades);
+    shades[FIGURE_COLOURS] = shades[3];         /* down again as it went up */
+    shades[FIGURE_COLOURS + 1] = shades[2];
+    for (int down = -reach; down <= reach; down++) {
+        for (int across = -reach; across <= reach; across++) {
+            int left = reach * reach - across * across - down * down, x = middle + across, y = centre + down;
+
+            if (left > 0 && x >= STAGE_LEFT && x < STAGE_RIGHT && y >= STAGE_TOP && y < stage_foot) {
+                unsigned part = (unsigned)(left * 20 * 16 / (reach * reach));
+
+                paint_over(x, y, light, part / 16 + spread(x, y, part % 16));
+            }
+        }
+    }
+    for (int at = 0; at < high * (high + 2); at++) {
+        int row = at / (high + 2), column = at % (high + 2);
+        unsigned sum[3] = { 0 }, hits = 0;
+
+        for (int fine = 0; fine < FINE * FINE; fine++) {        /* a smaller one has the middle of the shades it covers */
+            int from_x = GATE_DOTS / 2 + ((column * 2 - high - 2) * FINE + fine % FINE * 2 + 1) * GATE_HIGH / (2 * FINE * high);
+            int from_y = 2 + (row * FINE + fine / FINE) * GATE_HIGH / (FINE * high);
+            u8 dot = from_x >= 0 && from_x < GATE_DOTS && from_y < GATE_DOTS ? dots[from_y][from_x] : 0;
+
+            if (dot != 0) {
+                u16 colour = shades[(dot - 1u + paint_clock / A_SHADE) % SHADES];
+
+                sum[0] += colour & 31;
+                sum[1] += colour >> 5 & 31;
+                sum[2] += colour >> 10 & 31;
+                hits++;
+            }
+        }
+        if (hits * 2 > FINE * FINE) {
+            u16 colour = RGB(sum[0] / hits, sum[1] / hits, sum[2] / hits);
+
+            stage_dot(middle - high / 2 - 1 + column, centre - high / 2 + row, paint_mixed(colour, white, flash));
+        }
+    }
+}
+
 /* ---- small pictures ---- */
 
 typedef struct IconInk { char letter; u16 colour; } IconInk;
@@ -382,6 +466,11 @@ static void draw_motes(Motes kind)
     }
 }
 
+static bool is_gate(const Actor *actor)
+{
+    return !actor->enemy && actor->number == GATE_ABOVE;
+}
+
 static void draw_actors(const Scene *scene, bool attacks)
 {
     enum { FLASH = 48, EVERY = 8 };
@@ -397,6 +486,10 @@ static void draw_actors(const Scene *scene, bool attacks)
         }
         if (actor->half_shadow != 0) {
             paint_shadow(actor->x, stage_floor, actor->half_shadow);
+        }
+        if (is_gate(actor)) {
+            draw_gate(actor->x, scene->glow, attacks && paint_clock < FLASH && paint_clock / EVERY % 2 == 0 ? 10 : 0);
+            continue;
         }
         if (actor->hovers) {
             y -= (int)(bob < 4 ? bob : 8 - bob);
@@ -580,7 +673,7 @@ void paint_scene(const Scene *scene, unsigned rows, unsigned seed, bool attacks)
     if (scene->stars) {
         draw_stars();
     }
-    if (scene->glow != 0) {
+    if (scene->glow != 0 && !is_gate(&scene->actors[0])) {
         paint_glow(scene->actors[0].x, stage_floor - 16 - scene->actors[0].up, scene->glow);
     }
     draw_actors(scene, attacks);
