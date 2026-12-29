@@ -293,6 +293,17 @@ static const Scene cards_scene = {
     RGB(3, 2, 10), RGB(16, 8, 24), RGB(6, 4, 14), RGB(9, 7, 16), true, MOTES_LIGHTS, 0, { { 0 } }
 };
 
+/* When there is too little left to learn, something else lies beside it. */
+static bool only_skills(void)
+{
+    for (unsigned n = 0; n < rift.card_count; n++) {
+        if (rift.cards[n].kind != CARD_SKILL) {
+            return false;
+        }
+    }
+    return rift.sort == CARDS_SKILLS;
+}
+
 void rift_draw_cards(void)
 {
     enum { RISES = 20, NEXT = 7 };
@@ -304,7 +315,7 @@ void rift_draw_cards(void)
 
     rift_card_places(x, widths);
     paint_scene(&cards_scene, CARDS_ROWS, 23, false);
-    paint_title(rift.sort == CARDS_ITEMS ? "Take one of these" : rift.sort == CARDS_SKILLS ? "Learn a skill" : "Choose an upgrade");
+    paint_title(rift.sort == CARDS_ITEMS ? "Take one of these" : only_skills() ? "Learn a skill" : "Choose an upgrade");
     for (int n = 0; n < count; n++) {
         int late = n * NEXT + RISES - (int)paint_clock, y = CARD_TOP - (n == rift.chosen ? 3 : 0);
 

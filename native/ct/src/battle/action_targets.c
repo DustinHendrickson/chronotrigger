@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "battle/battle_attacks.h"
+#include "battle/battle_party.h"
 #include "battle/battle_enemies.h"
 
 /* What the search came to. */
@@ -81,8 +82,7 @@ static bool partner_cannot_act(void)
         return battle_action.partners[0] != FIGHTER_NONE && cannot_act(battle_action.partners[0]);
     }
     for (i = 0; i < COUNT(battle_action.partners); i++) {
-        u8 character = technique_records[turn_action].characters[i + 1];
-        u8 partner = character == CHARACTER_NONE ? FIGHTER_NONE : member_place_of[character];
+        u8 partner = technique_doer(turn_action, i + 1, turn_actor);
 
         if (partner != FIGHTER_NONE && cannot_act(partner)) {
             return true;

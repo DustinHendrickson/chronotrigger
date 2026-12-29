@@ -7,6 +7,7 @@
 #include "btlgfx/btlgfx_figures.h"
 #include "btlgfx/btlgfx_menus.h"
 #include "input/pads.h"
+#include "rift/rift.h"
 
 /* ---- lists ---- */
 
@@ -153,6 +154,17 @@ static void BattleGfxTargetEveryone(void)
 
 /* ---- certain members ---- */
 
+/* Whether a member counts as the character that a reach is about. In the rift that is who does his part of the technique. */
+static bool stands_for(u8 member, CharacterNumber character)
+{
+    const TechniqueEntry *technique = technique_at_hand();
+
+    if (rift_on() && battle_targets.order == ORDER_TECHNIQUE && technique != NULL && technique->number != TECHNIQUE_NONE) {
+        return rift_doer_for(technique->number, character, battle_targets.member) == member;
+    }
+    return member_figures[member].character == character;
+}
+
 /*
  * @routine C1:20D6 BattleGfxTargetSelf
  * WHAT IT DOES: Reach: the member who chooses.
@@ -190,7 +202,7 @@ static void BattleGfxTargetCharacter(CharacterNumber character)
 {
     battle_targets.one_only = true;
     for (unsigned member = MEMBERS; member-- > 0;) {
-        if (figures[member].present && !member_sits_out[member] && member_figures[member].character == character) {
+        if (figures[member].present && !member_sits_out[member] && stands_for((u8)member, character)) {
             battle_targets.found[0] = battle_targets.shown[0] = (u8)member;
             return;
         }
@@ -205,7 +217,7 @@ enum { HALF_WIDTH_OF_LINE = 2, NEAR_ENEMY = 9, NEAR_MEMBER = 16, FAR_ROUND = 25 
 static u8 place_of_character(CharacterNumber character)
 {
     for (u8 member = 0; member < MEMBERS; member++) {
-        if (figures[member].present && member_figures[member].character == character) {
+        if (figures[member].present && stands_for(member, character)) {
             return member;
         }
     }

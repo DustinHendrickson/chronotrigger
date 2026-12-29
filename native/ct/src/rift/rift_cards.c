@@ -158,6 +158,37 @@ static bool has_skill(u8 character, u8 technique)
     return memchr(rift.run.skills[character], technique, OWN_SKILLS) != NULL;
 }
 
+/* Two characters have a Lightning 2 of their own, and so with Ice 2, Fire 2 and Cure 2. For the player that is one skill. */
+static bool same_skill(u8 one, u8 other)
+{
+    return strcmp(skill_texts[one].name, skill_texts[other].name) == 0;
+}
+
+bool rift_knows(u8 character, u8 technique)
+{
+    for (unsigned place = 0; place < OWN_SKILLS; place++) {
+        u8 skill = rift.run.skills[character][place];
+
+        if (skill != 0 && same_skill(skill, technique)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* Of two that are the same he gets his own, which the techniques of two and three ask for. */
+static u8 as_his_own(u8 character, u8 technique)
+{
+    for (unsigned n = 0; n < OWN_SKILLS; n++) {
+        u8 own = (u8)(1 + OWN_SKILLS * character + n);
+
+        if (same_skill(own, technique)) {
+            return own;
+        }
+    }
+    return technique;
+}
+
 /* What two or three have together needs one certain technique of each one's own. */
 static void groups_learn(void)
 {
@@ -182,12 +213,14 @@ static void groups_learn(void)
 bool rift_learn(u8 character, u8 technique)
 {
     u8 *skills = rift.run.skills[character];
-    unsigned place = 0, own = (technique - 1u) % OWN_SKILLS;
+    unsigned place = 0, own;
 
-    while (place < OWN_SKILLS && skills[place] != 0 && skills[place] != technique) {
+    technique = as_his_own(character, technique);
+    own = (technique - 1u) % OWN_SKILLS;
+    while (place < OWN_SKILLS && skills[place] != 0) {
         place++;
     }
-    if (place == OWN_SKILLS || skills[place] == technique) {
+    if (place == OWN_SKILLS || rift_knows(character, technique)) {
         return false;
     }
     skills[place] = technique;
@@ -202,6 +235,22 @@ bool rift_learn(u8 character, u8 technique)
         groups_learn();
     }
     return true;
+}
+
+/* A run that was saved when the same skill could be learned twice: it is there once, and the place is free again. */
+void rift_drop_twins(void)
+{
+    for (u8 character = 0; character < CHARACTERS; character++) {
+        u8 had[OWN_SKILLS];
+
+        memcpy(had, rift.run.skills[character], sizeof had);
+        memset(rift.run.skills[character], 0, sizeof had);
+        for (unsigned place = 0; place < OWN_SKILLS; place++) {
+            if (had[place] != 0) {
+                (void)rift_learn(character, had[place]);
+            }
+        }
+    }
 }
 
 /* ---- the cards ---- */
@@ -226,21 +275,66 @@ static RiftCard figure_card(bool rare)
     };
 }
 
-/* A technique that the one does not have. The strongest are rare in the third age, and usual in the last. */
-static RiftCard skill_card(bool rare)
+static bool alike(const RiftCard *one, const RiftCard *other)
 {
-    enum { TRIES = 40 };
-    static const u8 grades[2][RIFT_ACTS] = { { 1, 2, 2, 3 }, { 2, 2, 3, 3 } };
-    unsigned latest = grades[rare][rift.run.act];
+    return one->kind == other->kind && one->who == other->who
+        && (one->kind == CARD_SKILL ? same_skill(one->value, other->value) : one->value == other->value);
+}
 
-    for (unsigned tries = 0; tries < TRIES; tries++) {
-        u8 who = any_member(), technique = (u8)(1 + rift_draw_below(COUNT(skill_texts) - 1));
-        const SkillText *text = &skill_texts[technique];
+static bool lies_there(const RiftCard *card, unsigned cards)
+{
+    for (unsigned n = 0; n < cards; n++) {
+        if (alike(&rift.cards[n], card)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* What somebody can still learn: the techniques of the characters who were opened with crystals, up to a grade. */
+static unsigned to_learn(u8 who, unsigned first, unsigned last, unsigned cards, u8 found[])
+{
+    unsigned count = 0;
+
+    for (u8 technique = 1; technique < COUNT(skill_texts) && rift.run.skills[who][OWN_SKILLS - 1] == 0; technique++) {
+        const RiftCard card = { .kind = CARD_SKILL, .value = technique, .who = who };
         bool raises = technique == 6 || technique == 16;        /* Life and Life 2 */
+        bool twice = false;
 
-        if (text->grade <= latest && !has_skill(who, technique) && rift.run.skills[who][OWN_SKILLS - 1] == 0
-            && !(raises && rift_members() == 1) && !(rare && text->grade < latest && tries < TRIES / 2)) {
-            return (RiftCard){ .kind = CARD_SKILL, .value = technique, .who = who, .rare = rare };
+        for (unsigned n = 0; n < count; n++) {
+            twice = twice || same_skill(found[n], technique);
+        }
+        if (rift_owned((u8)((technique - 1u) / OWN_SKILLS)) && skill_texts[technique].grade >= first
+            && skill_texts[technique].grade <= last && !twice && !rift_knows(who, technique) && !(raises && rift_members() == 1)
+            && !lies_there(&card, cards)) {
+            found[count++] = as_his_own(who, technique);
+        }
+    }
+    return count;
+}
+
+/* A technique for one of them, not one of the `cards` that lie there already. The strongest are rare in the third age, and
+   usual in the last. Who came to learn sees stronger ones too before there is nothing left. */
+static RiftCard skill_card(bool rare, bool only_skills, unsigned cards)
+{
+    enum { STRONGEST = 3 };
+    static const u8 grades[2][RIFT_ACTS] = { { 1, 2, 2, 3 }, { 2, 2, 3, 3 } };
+    unsigned latest = grades[rare][rift.run.act], members = rift_members(), from = rift_draw_below(members);
+    u8 found[COUNT(skill_texts)];
+
+    for (unsigned last = latest; last <= (only_skills ? STRONGEST : latest); last++) {
+        for (unsigned first = rare && last == latest ? latest : 1;; first = 1) {
+            for (unsigned n = 0; n < members; n++) {
+                u8 who = member_of((from + n) % members)->number;
+                unsigned count = to_learn(who, first, last, cards, found);
+
+                if (count != 0) {
+                    return (RiftCard){ .kind = CARD_SKILL, .value = found[rift_draw_below(count)], .who = who, .rare = rare };
+                }
+            }
+            if (first == 1) {
+                break;
+            }
         }
     }
     return figure_card(rare);
@@ -276,7 +370,7 @@ static RiftCard item_card(void)
     return (RiftCard){ .kind = CARD_ITEM, .value = item, .amount = MenuItemClass(item) == CLASS_OTHER ? SEVERAL : 1 };
 }
 
-static RiftCard draw_card(CardSort sort)
+static RiftCard draw_card(CardSort sort, unsigned cards)
 {
     bool rare = rift_draw_below(100) < (sort == CARDS_FINE ? 60u : 15u);
     unsigned drawn = rift_draw_below(100);
@@ -285,32 +379,23 @@ static RiftCard draw_card(CardSort sort)
         return item_card();
     }
     if (sort == CARDS_SKILLS || drawn < 45) {
-        return skill_card(rare);
+        return skill_card(rare, sort == CARDS_SKILLS, cards);
     }
     return drawn < (sort == CARDS_FINE ? 75u : 60u) ? power_card() : figure_card(rare);
 }
 
-static bool alike(const RiftCard *one, const RiftCard *other)
-{
-    return one->kind == other->kind && one->value == other->value && one->who == other->who;
-}
-
 void rift_deal(CardSort sort)
 {
-    enum { TRIES = 12, USUAL = 3 };
+    enum { TRIES = 40, USUAL = 3 };
 
     rift.sort = sort;
     rift.card_count = (u8)(USUAL + (rift_gift(GIFT_INSIGHT) != 0));
     for (unsigned n = 0; n < rift.card_count; n++) {
-        bool there = true;
+        unsigned tries = 0;
 
-        for (unsigned tries = 0; tries < TRIES && there; tries++) {
-            rift.cards[n] = draw_card(sort);
-            there = false;
-            for (unsigned before = 0; before < n; before++) {
-                there = there || alike(&rift.cards[before], &rift.cards[n]);
-            }
-        }
+        do {
+            rift.cards[n] = draw_card(sort, n);
+        } while (lies_there(&rift.cards[n], n) && ++tries < TRIES);
     }
 }
 

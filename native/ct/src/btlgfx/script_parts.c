@@ -2,8 +2,10 @@
  * script_parts.c: the animation scripts of a battle: how their sixteen parts are run, and the commands that end a part,
  * wait, and call one piece of a script from another.
  */
+#include "btlgfx/btlgfx_screen.h"
 #include "btlgfx/btlgfx_scripts.h"
 #include "data/btlgfx_actions_tables.h"
+#include "rift/rift.h"
 
 /* From here on a number ends the part's frame and nothing else. */
 enum { FIRST_FRAME_END = 0xDB };
@@ -106,6 +108,67 @@ static bool others_are_hit(void)
     return false;
 }
 
+/* Whether a part stands at a command that waits for a number, how long the command is, and by how much the number is past
+   what it waits for: less than 0 if it is still to come. */
+static bool waits_for_number(const ScriptPart *part, u8 *length, int *past)
+{
+    enum { WAIT_VARIABLE = 0x22, WAIT_FIRST = 0x23, WAIT_SECOND = 0x24 };
+    const u8 *command = &action_scripts[part->place];
+
+    if (part->wait != 0 || command[0] < WAIT_VARIABLE || command[0] > WAIT_SECOND) {
+        return false;
+    }
+    *length = command[0] == WAIT_VARIABLE ? 3 : 2;
+    *past = command[0] == WAIT_VARIABLE ? (u8)script_number(command[1]) - command[2]
+          : (command[0] == WAIT_FIRST ? script.first : script.second) - command[1];
+    return true;
+}
+
+/*
+ * The parts of a script count for each other, and one waits until the count is just the one it goes on at. That was made
+ * with the characters whose technique it is. In the rift another one may do it, whose leap takes longer: the count has gone
+ * past when he looks, and all would wait for ever. When all wait and nothing else goes on, those whose count is past go on;
+ * if there are none, the action is over. So is one that has no end for another reason.
+ */
+static void free_who_missed(void)
+{
+    enum { PATIENCE = 6, FAR_TOO_LONG = 1800 };
+    static u8 frames;
+    bool freed = false;
+
+    if (action_show.frames > FAR_TOO_LONG) {
+        action_show.ended = true;
+    }
+    for (unsigned number = 0; number < SCRIPT_PARTS; number++) {
+        u8 length;
+        int past;
+
+        if (script.parts[number].active && (number != PART_TARGETS || others_are_hit())
+            && (!waits_for_number(&script.parts[number], &length, &past) || past == 0)) {
+            frames = 0;
+            return;
+        }
+    }
+    if (action_show.ended || action_show.numbers_shown || screen_effect.running) {
+        frames = 0;
+        return;
+    }
+    if (++frames < PATIENCE) {
+        return;
+    }
+    frames = 0;
+    for (unsigned number = 0; number < SCRIPT_PARTS; number++) {
+        u8 length;
+        int past;
+
+        if (script.parts[number].active && waits_for_number(&script.parts[number], &length, &past) && past > 0) {
+            script.parts[number].place += length;
+            freed = true;
+        }
+    }
+    action_show.ended = !freed;
+}
+
 /*
  * @routine C1:4BBE BattleGfxRunScriptParts
  * WHAT IT DOES: Gives every part of the action's script that is under way its turn in this frame.
@@ -118,6 +181,9 @@ void BattleGfxRunScriptParts(void)
         if (script.parts[part].active && (part != PART_TARGETS || others_are_hit())) {
             BattleGfxRunScriptPart(part);
         }
+    }
+    if (rift_on()) {
+        free_who_missed();
     }
     if (action_show.numbers_shown) {
         return;

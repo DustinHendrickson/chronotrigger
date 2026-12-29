@@ -44,7 +44,9 @@ typedef enum CardSort { CARDS_ANY, CARDS_FINE, CARDS_SKILLS, CARDS_ITEMS } CardS
 void rift_deal(CardSort sort);          /* rift.cards */
 void rift_take(const RiftCard *card);
 void rift_raise(Character *who, RiftFigure figure, int amount);
-bool rift_learn(u8 character, u8 technique);    /* false: he has it, or no place for it */
+bool rift_learn(u8 character, u8 technique);    /* false: he has it or one of the same name, or no place for it */
+void rift_drop_twins(void);
+bool rift_knows(u8 character, u8 technique);   /* it or one of the same name */
 typedef struct SkillText { const char *name, *does; u8 grade; } SkillText;     /* 1 to 3: how late it comes */
 extern const SkillText skill_texts[1 + CHARACTERS * 8];
 typedef struct PowerText { const char *name, *does; } PowerText;

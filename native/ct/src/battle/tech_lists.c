@@ -14,16 +14,16 @@ static u8 member_for(const TechniqueRecord *record, unsigned part)
 
 u8 technique_doer(u8 technique, unsigned part, u8 member)
 {
-    return part == 0 && technique < FIRST_PAIR_TECHNIQUE && rift_on() ? member
-                                                                      : member_for(&technique_records[technique], part);
+    return rift_on() && technique < PLAIN_TECHNIQUES ? rift_doer(technique, part, member)
+                                                    : member_for(&technique_records[technique], part);
 }
 
 /* The one who has a part, or the one with the first part when that is the member himself. */
-static u8 partner_for(const TechniqueRecord *record, unsigned part, u8 member)
+static u8 partner_for(u8 technique, unsigned part, u8 member)
 {
-    u8 partner = member_for(record, part);
+    u8 partner = technique_doer(technique, part, member);
 
-    return partner == member ? member_for(record, 0) : partner;
+    return partner == member ? technique_doer(technique, 0, member) : partner;
 }
 
 /*
@@ -55,6 +55,24 @@ static TechniqueEntry entry_of(u8 number, u8 of)
         }
     }
     return entry;
+}
+
+/* The rift's lists of those for two and for three: all that the party knows the parts of. */
+static void list_combos(u8 member, unsigned first_group, unsigned end_group, unsigned entry, unsigned most)
+{
+    for (unsigned group = first_group, listed = 0; group < end_group; group++) {
+        for (unsigned n = 0; n < technique_groups[group].count && listed < most; n++) {
+            u8 number = (u8)(technique_groups[group].first + n), doers[STEPS];
+
+            if (rift_combo(number, member, doers)) {
+                TechniqueEntry *made = &technique_menu[member][entry + listed++];
+
+                *made = entry_of(number, member);
+                made->partners[0] = partner_for(number, 1, member);
+                made->partners[1] = doers[2] == FIGHTER_NONE ? FIGHTER_NONE : partner_for(number, 2, member);
+            }
+        }
+    }
 }
 
 /*
@@ -95,6 +113,10 @@ void BattleListDoubleTechs(u8 member)
     if (who_stands[member] == WHO_NONE) {
         return;
     }
+    if (rift_on()) {
+        list_combos(member, 0, TECHNIQUE_PAIRS, FIRST_PAIR_ENTRY, PAIR_ENTRIES);
+        return;
+    }
     for (pair = 0; pair < TECHNIQUE_PAIRS; pair++) {
         const TechniqueGroup *group = &technique_groups[pair];
 
@@ -110,7 +132,7 @@ void BattleListDoubleTechs(u8 member)
             }
             entry = &technique_menu[member][FIRST_PAIR_ENTRY + listed];
             *entry = entry_of(number, member);
-            entry->partners[0] = partner_for(record, 1, member);
+            entry->partners[0] = partner_for(number, 1, member);
             if (++listed == PAIR_ENTRIES) {
                 return;
             }
@@ -129,6 +151,10 @@ void BattleListTripleTechs(u8 member)
     if (who_stands[member] == WHO_NONE) {
         return;
     }
+    if (rift_on()) {
+        list_combos(member, TECHNIQUE_PAIRS, GROUPS_THAT_LEARN, TRIPLE_ENTRY, TRIPLE_ENTRIES);
+        return;
+    }
     for (group = TECHNIQUE_PAIRS; group < TECHNIQUE_GROUPS; group++) {
         u8 number = technique_groups[group].first;
         const TechniqueRecord *record = &technique_records[number];
@@ -138,8 +164,8 @@ void BattleListTripleTechs(u8 member)
             TechniqueEntry *entry = &technique_menu[member][TRIPLE_ENTRY];
 
             *entry = entry_of(number, member);
-            entry->partners[0] = partner_for(record, 1, member);
-            entry->partners[1] = partner_for(record, 2, member);
+            entry->partners[0] = partner_for(number, 1, member);
+            entry->partners[1] = partner_for(number, 2, member);
             return;
         }
     }

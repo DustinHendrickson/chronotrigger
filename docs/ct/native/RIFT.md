@@ -43,8 +43,14 @@ original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that o
 They last for the run (`rift_cards.c`):
 
 - **Figures**: Power, Magic, Speed, Stamina, Hit, Evade, Magic defense, most HP or MP of one character.
-- **Skills**: any of the 56 techniques that one character has alone, for anybody, up to eight each. The third age has the
-  strongest (Luminaire, Dark Matter) as something rare, the last as something usual. Double and triple techniques are there when those who do them have found the techniques they need.
+- **Skills**: any of the 56 techniques that one character has alone, for anybody, up to eight each and none twice:
+  Lightning 2, Ice 2, Fire 2 and Cure 2, which two characters have, count as one. A character's techniques are offered
+  once that character has been unlocked with crystals: a first run finds only Crono's. The third age has the strongest
+  (Luminaire, Dark Matter) as something rare, the last as something usual.
+- **Double and triple techniques** go by the skills, not by the characters (`rift_combos.c`): two who know Cyclone and
+  Flame Toss can do Fire Whirl, whoever they are. The five that take a stone are not in the rift. The animations were made
+  for certain characters and count for each other; with others one can miss the count, and then goes on by itself
+  (`free_who_missed` in `script_parts.c`).
 - **Powers** for everybody: healing after battles, more damage, more money, and so on.
 
 Technique points teach nothing here.

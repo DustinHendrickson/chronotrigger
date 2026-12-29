@@ -224,7 +224,7 @@ void BattleGfxListTechniques(void)
         list_sort(&list, member, FIRST_PAIR_ENTRY, PAIR_ENTRIES);
         if (has_triple_technique[member]) {
             list_heading(&list, LINE_TRIPLE_HEADING);
-            list_sort(&list, member, TRIPLE_ENTRY, 1);
+            list_sort(&list, member, TRIPLE_ENTRY, TRIPLE_ENTRIES);
         }
         technique_list_length[member] = (u8)list.count;
     }

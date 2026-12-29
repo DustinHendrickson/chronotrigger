@@ -9,16 +9,13 @@
  */
 static void note_partners(void)
 {
-    const u8 *characters = technique_records[turn_action].characters;
     unsigned i;
 
     if (is_enemy(turn_actor)) {
         return;
     }
     for (i = 0; i < COUNT(battle_action.partners); i++) {
-        u8 character = characters[i + 1];
-
-        battle_action.partners[i] = character == CHARACTER_NONE ? FIGHTER_NONE : member_place_of[character];
+        battle_action.partners[i] = technique_doer(turn_action, i + 1, turn_actor);
     }
 }
 

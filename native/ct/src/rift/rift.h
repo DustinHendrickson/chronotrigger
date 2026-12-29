@@ -35,6 +35,9 @@ u32 rift_price(u32 price);
 /* ---- for battles ---- */
 
 u8 rift_skill(u8 character, unsigned place);    /* a technique he has, whosesoever; 0 none */
+bool rift_combo(u8 technique, u8 member, u8 doers[3]);  /* who does the parts of one for two or three (rift_combos.c) */
+u8 rift_doer(u8 technique, unsigned part, u8 member);   /* a member; FIGHTER_NONE */
+u8 rift_doer_for(u8 technique, u8 character, u8 member);        /* of the part that is that character's in the story */
 unsigned rift_skill_percent(u8 number);  /* how much of a technique's strength is there at this step */
 u8 rift_healing(u8 strength);            /* the same for AttackStep.strength of one that heals */
 void rift_member_begins(Fighter *fighter);      /* what the powers do for him through the whole battle */

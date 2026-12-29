@@ -188,8 +188,10 @@ typedef struct TechniqueEntry {
 } TechniqueEntry;
 enum {
     TECHNIQUE_NONE = 0xFF, COST_NONE = 0xFF,
-    SINGLE_ENTRIES = 8, FIRST_PAIR_ENTRY = 10, PAIR_ENTRIES = 6, TRIPLE_ENTRY = 18,    /* the headings lie between */
-    TECHNIQUE_ENTRIES = 20
+    SINGLE_ENTRIES = 8, FIRST_PAIR_ENTRY = 10, PAIR_ENTRIES = 45,       /* the headings lie between; the story has 6 at most,
+                                                                           and 1 of three, the rift any */
+    TRIPLE_ENTRY = FIRST_PAIR_ENTRY + PAIR_ENTRIES + 2, TRIPLE_ENTRIES = 10,
+    TECHNIQUE_ENTRIES = TRIPLE_ENTRY + TRIPLE_ENTRIES + 1
 };
 extern TechniqueEntry technique_menu[MEMBERS][TECHNIQUE_ENTRIES];   /* $7E1A80 */
 

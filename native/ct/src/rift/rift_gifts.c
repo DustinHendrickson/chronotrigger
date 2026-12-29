@@ -9,12 +9,12 @@
 
 typedef struct Unlock { const char *name, *does; u8 first_price, more, steps; } Unlock;        /* the next costs so much more */
 static const Unlock unlocks[UNLOCKS] = {
-    { "Marle", "She heals, freezes enemies and makes friends faster.", 10, 0, 1 },
-    { "Lucca", "She has fire, bombs, sleep and strong magic.", 10, 0, 1 },
-    { "Robo", "He takes the most hits, and heals everyone at once.", 25, 0, 1 },
-    { "Frog", "He has a sword, water magic and healing.", 25, 0, 1 },
-    { "Ayla", "She hits the hardest, needs no weapon and has no magic.", 40, 0, 1 },
-    { "Magus", "He begins with fire, ice and lightning on all enemies.", 60, 0, 1 },
+    { "Marle", "Unlocks Marle, and her skills for everyone: healing, ice, haste.", 10, 0, 1 },
+    { "Lucca", "Unlocks Lucca, and her skills for everyone: fire, bombs, sleep.", 10, 0, 1 },
+    { "Robo", "Unlocks Robo, and his skills for everyone: punches, beams, healing.", 25, 0, 1 },
+    { "Frog", "Unlocks Frog, and his skills for everyone: sword, water, healing.", 25, 0, 1 },
+    { "Ayla", "Unlocks Ayla, and her skills for everyone: kicks, charm, quakes.", 40, 0, 1 },
+    { "Magus", "Unlocks Magus, and his skills for everyone: strong magic on all.", 60, 0, 1 },
     [UNLOCK_SLOT] = { "Party place", "Take one more friend along from the start of each run.", 40, 80, 2 },
     [UNLOCK_GIFTS + GIFT_VITALITY] = { "Vitality", "Each step gives everyone 20 more max HP.", 8, 6, 5 },
     [UNLOCK_GIFTS + GIFT_MIGHT] = { "Might", "Each step gives everyone 2 more Power and 2 more Hit.", 8, 6, 5 },

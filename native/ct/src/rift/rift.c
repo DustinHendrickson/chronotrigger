@@ -589,6 +589,7 @@ static void begin_run(void)
 static void go_on_with_run(void)
 {
     if (rift_run_take()) {
+        rift_drop_twins();
         rift_make_map(&rift.map, chance_of(1000u + rift.run.act));
         rift_fit_path(&rift.map, rift.run.path, rift.run.rows_done);
         SoundRequest(SOUND_MONO, game.settings.mono, 0, 0);
