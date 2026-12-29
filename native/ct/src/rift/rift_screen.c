@@ -4,6 +4,7 @@
 
 #include "menu/menu.h"
 #include "rift/rift_file.h"
+#include "rift/rift_help.h"
 #include "rift/rift_parts.h"
 #include "rift/rift_pages.h"
 #include "rift/rift_paint.h"
@@ -321,6 +322,7 @@ static void draw_more(void)
     enum { LEFT = 32, TOP = 28, X = LEFT + 16, END = LEFT + 176 };
     static const struct { const char *label, *says; } lines[MORE_LINES] = {
         [MORE_BACK] = { "Back to the map", "Choose your way" },
+        [MORE_HELP] = { "How to play", "The Time Rift explained" },
         [MORE_SAVE] = { "Save and quit", "Continue from here later" },
         [MORE_GIVE_UP] = { "End this run", "You keep the crystals it earned" }
     };
@@ -331,18 +333,24 @@ static void draw_more(void)
             paint_over(x, y, 0, 8);
         }
     }
-    window(LEFT, TOP, 24, 15);
+    window(LEFT, TOP, 24, 17);
     paint_text(X, TOP + 10, "Take a break", gold);
     paint_rule(X, END, TOP + 28);
     for (unsigned line = 0; line < MORE_LINES; line++) {
         paint_choice(X, END, TOP + 36 + (int)line * 16, line == rift.chosen, true, lines[line].label);
     }
-    paint_rule(X, END, TOP + 88);
-    paint_text(X, TOP + 94, rift.says != NULL ? rift.says : lines[rift.chosen % MORE_LINES].says, rift.says != NULL ? gold : soft);
+    paint_rule(X, END, TOP + 104);
+    paint_text(X, TOP + 110, rift.says != NULL ? rift.says : lines[rift.chosen % MORE_LINES].says, rift.says != NULL ? gold : soft);
 }
 
 void rift_draw(void)
 {
+    if (rift.page == PAGE_HELP) {
+        art_clear(&screen);
+        help_draw(&screen);
+        panel_put(&screen);
+        return;
+    }
     art_clear(&screen);
     paint_time(&screen, rift.page | (u32)rift.event << 8 | (rift.run.act * 100u + rift.run.rows_done) << 16, rift.turns);
     switch ((RiftPage)rift.page) {

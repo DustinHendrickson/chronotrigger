@@ -25,6 +25,8 @@ original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that o
 - On every way to the boss there are at least two battles, four on most, and never more than three steps in a row without one
   (`fill_ways`, `break_quiet` in `rift/rift_map.c`). A saved run whose map was made by older rules goes on at the nearest
   node (`rift_fit_path`).
+- "How to play", in the lobby and behind More, explains the mode in ten short pages (`rift/rift_help.c`, which has the
+  arena's six too). Who changes a rule or a figure that it names changes it there as well.
 - The run is saved whenever the map comes up. A node that was left in the middle is done again, with the same chances.
 - Beaten, or behind the fourth boss, the run ends and is paid in Time Crystals.
 
@@ -83,9 +85,11 @@ All in `rift/rift_scale.c`, by the step (1 to 40):
   battle and in the menu. A card says "power 60%" while a technique is held back.
 - **Experience** goes by the level of the party's highest: about a level a battle, up to three and a half for who is behind
   three levels for every four steps, a quarter for who is ahead. An elite or a boss brings half as much again.
-- **Usual battles** are to cost something. A party of several is outnumbered by one or two; enemies have 80, 120 or 165% of
+- **Usual battles** are to cost something. A party of several is outnumbered by one or two; enemies have 80, 125 or 178% of
   their hit points for one, two or three members and a little more speed, so that they get to act before they fall. Their
   blows do 100, 125 or 210% in the first age, and less of that extra in each later one, down to none in the last. Elites and bosses have figures of their own (`rift/rift.c`).
+  For two and three members all of these have 4 and 8% counted in for the techniques that they do together, which is
+  about what those save them.
 - **Money** is a part of what the arena pays at that wave: 52, 65 or 78% for one, two or three members, less half a percent for
   each step. An elite or a boss brings half as much again.
 

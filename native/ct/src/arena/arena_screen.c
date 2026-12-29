@@ -5,6 +5,7 @@
 #include "arena/arena_parts.h"
 #include "arena/arena_touch.h"
 #include "rift/rift.h"
+#include "rift/rift_help.h"
 #include "rift/rift_pages.h"
 #include "rift/rift_paint.h"
 
@@ -48,10 +49,10 @@ static bool boss_comes(void)
 
 static void draw_lobby(void)
 {
-    enum { DOWN = 18, CHOICES_END = 136, SIDE = 150, APART = 34 };
+    enum { DOWN = 16, CHOICES_END = 136, SIDE = 150, APART = 34 };
     static const char *const says[LOBBY_LINES] = {
         [LOBBY_GO_ON] = "Go on with your saved run", [LOBBY_NEW] = "Choose a team and begin at wave 1",
-        [LOBBY_LEAVE] = "Back to the title screen"
+        [LOBBY_HELP] = "The Battle Arena explained", [LOBBY_LEAVE] = "Back to the title screen"
     };
     const ArenaRecord *record = arena_record();
     bool sure = arena.says == ARENA_SAYS_SURE;
@@ -71,7 +72,8 @@ static void draw_lobby(void)
     paint_window(LOW_Y, LOW_ROWS);
     paint_choice(TEXT_X, CHOICES_END, FIRST_Y, arena.chosen == LOBBY_GO_ON, arena_line_there(LOBBY_GO_ON), "Continue");
     paint_choice(TEXT_X, CHOICES_END, FIRST_Y + DOWN, arena.chosen == LOBBY_NEW, true, "New run");
-    paint_choice(TEXT_X, CHOICES_END, FIRST_Y + 2 * DOWN, arena.chosen == LOBBY_LEAVE, true, "Leave");
+    paint_choice(TEXT_X, CHOICES_END, FIRST_Y + 2 * DOWN, arena.chosen == LOBBY_HELP, true, "How to play");
+    paint_choice(TEXT_X, CHOICES_END, FIRST_Y + 3 * DOWN, arena.chosen == LOBBY_LEAVE, true, "Leave");
     if (arena_line_there(LOBBY_GO_ON)) {
         snprintf(text, sizeof text, "%u", arena_run_wave());
         paint_text(SIDE, FIRST_Y, "At wave", soft);
@@ -304,7 +306,7 @@ static void draw_over(void)
 void arena_page_touch(PageTouch *touch, TouchGame *say)
 {
     static const struct { u8 x, end, y, down; } rows[] = {
-        [ARENA_LOBBY] = { TEXT_X, 136, 120, 18 }, [ARENA_HUB] = { TEXT_X, 126, 96, 18 }
+        [ARENA_LOBBY] = { TEXT_X, 136, 120, 16 }, [ARENA_HUB] = { TEXT_X, 126, 96, 18 }
     };
     enum { FIGHTERS_X = 23, APART = 30, FIGHTERS_Y = 34, HIGH = 70, BEGIN_Y = 166, BEGIN_HIGH = 18, SEEN_FOR = 40 };
 
@@ -324,6 +326,9 @@ void arena_page_touch(PageTouch *touch, TouchGame *say)
                                rows[arena.page].end - rows[arena.page].x, rows[arena.page].down, line);
             }
         }
+        break;
+    case ARENA_HELP:
+        help_touch(touch, say);
         break;
     case ARENA_OVER:
         if (arena.turns >= SEEN_FOR) {
@@ -351,6 +356,7 @@ void arena_draw(void)
     case ARENA_TEAM: draw_team(); break;
     case ARENA_HUB: draw_hub(); break;
     case ARENA_FIGHT: draw_fight(); break;
+    case ARENA_HELP: help_draw(&screen); break;
     default: draw_over(); break;
     }
     panel_put(&screen);

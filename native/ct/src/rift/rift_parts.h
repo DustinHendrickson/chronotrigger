@@ -120,17 +120,18 @@ typedef struct RiftRun {
 
 typedef enum RiftPage {
     PAGE_LOBBY, PAGE_UNLOCKS, PAGE_TEAM, PAGE_MAP, PAGE_MORE, PAGE_MEMBERS, PAGE_FIGHT, PAGE_FOUGHT, PAGE_CARDS, PAGE_EVENT,
-    PAGE_TOLD, PAGE_CAMP, PAGE_SHOP, PAGE_WEAR, PAGE_RETURN, PAGE_END
+    PAGE_TOLD, PAGE_CAMP, PAGE_SHOP, PAGE_WEAR, PAGE_RETURN, PAGE_END, PAGE_HELP
 } RiftPage;
-typedef enum LobbyChoice { RIFT_GO_ON, RIFT_NEW, RIFT_CRYSTALS, RIFT_LEAVE, RIFT_LOBBY_LINES } LobbyChoice;
+typedef enum LobbyChoice { RIFT_GO_ON, RIFT_NEW, RIFT_CRYSTALS, RIFT_HELP, RIFT_LEAVE, RIFT_LOBBY_LINES } LobbyChoice;
 /* On the map, behind the lanes: what is always there to choose. */
 typedef enum MapChoice { MAP_PARTY = RIFT_COLUMNS, MAP_SKILLS, MAP_MORE, MAP_LINES } MapChoice;
-typedef enum MoreChoice { MORE_BACK, MORE_SAVE, MORE_GIVE_UP, MORE_LINES } MoreChoice;
+typedef enum MoreChoice { MORE_BACK, MORE_HELP, MORE_SAVE, MORE_GIVE_UP, MORE_LINES } MoreChoice;
 typedef enum CampChoice { CAMP_REST, CAMP_TRAIN, CAMP_STUDY, CAMP_PARTY, CAMP_LINES } CampChoice;
 typedef enum ShopChoice { SHOP_GOODS, SHOP_CARDS, SHOP_HEAL, SHOP_PARTY, SHOP_LEAVE, SHOP_LINES } ShopChoice;
 
 typedef struct Rift {
     bool on;
+    u8 help_from;                       /* RiftPage: where the help was asked for */
     u8 page, chosen, top;               /* the first line in view, of a list that is longer than its window */
     bool sure;
     const char *says;                   /* at the foot, until the hand moves */

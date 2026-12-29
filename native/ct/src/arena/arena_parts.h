@@ -10,7 +10,8 @@ typedef enum ArenaPage {
     ARENA_HUB,                          /* between two waves */
     ARENA_FIGHT,                        /* the wave is about to begin */
     ARENA_FOUGHT,                       /* its battle runs or has just ended */
-    ARENA_OVER                          /* the team was beaten */
+    ARENA_OVER,                         /* the team was beaten */
+    ARENA_HELP                          /* how to play */
 } ArenaPage;
 
 enum { ARENA_ENEMIES = 6, BOSS_EVERY = 5 };
@@ -37,7 +38,7 @@ typedef struct Arena {
 } Arena;
 extern Arena arena;
 
-typedef enum LobbyLine { LOBBY_GO_ON, LOBBY_NEW, LOBBY_LEAVE, LOBBY_LINES } LobbyLine;
+typedef enum LobbyLine { LOBBY_GO_ON, LOBBY_NEW, LOBBY_HELP, LOBBY_LEAVE, LOBBY_LINES } LobbyLine;
 typedef enum HubLine { HUB_FIGHT, HUB_SHOP, HUB_MENU, HUB_REST, HUB_LEAVE, HUB_LINES } HubLine;
 enum { TEAM_BEGIN = CHARACTERS, TEAM_LINES };
 typedef enum ArenaWord { ARENA_SAYS_NOTHING, ARENA_SAYS_SURE, ARENA_SAYS_NO_MONEY, ARENA_SAYS_RESTED, ARENA_SAYS_FULL,

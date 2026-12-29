@@ -1,6 +1,7 @@
 /* rift_touch.c: what can be touched on each page of the rift (arena/arena_touch.h), where the page has drawn it. */
 #include "arena/arena_touch.h"
 #include "rift/rift_file.h"
+#include "rift/rift_help.h"
 #include "rift/rift_pages.h"
 
 /* The lines of a page that stand one below the other, as rift_home.c, rift_scene.c, rift_finds.c and rift_screen.c draw
@@ -111,7 +112,7 @@ void rift_page_touch(PageTouch *touch, TouchGame *say)
 
     switch ((RiftPage)rift.page) {
     case PAGE_LOBBY:
-        add_rows(touch, (Rows){ 24, 136, 120, 16 }, 0, RIFT_LOBBY_LINES);
+        add_rows(touch, (Rows){ 24, 136, 112, 15 }, 0, RIFT_LOBBY_LINES);
         break;
     case PAGE_UNLOCKS:
         add_rows(touch, (Rows){ 24, 232, 72, 16 }, rift.top, UNLOCKS_SEEN);
@@ -150,6 +151,9 @@ void rift_page_touch(PageTouch *touch, TouchGame *say)
         break;
     case PAGE_WEAR:
         add_rows(touch, wearers, 0, rift_lines());
+        break;
+    case PAGE_HELP:
+        help_touch(touch, say);
         break;
     case PAGE_TOLD:
     case PAGE_RETURN:

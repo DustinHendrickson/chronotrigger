@@ -28,7 +28,8 @@ Wilbur's work.
 *By Dustin Hendrickson*
 
 Both are on the main menu next to New Game. They have their own saves and never
-touch the story or its saves.
+touch the story or its saves. Choose "How to play" on either start screen for a
+short guide to the rules.
 
 - **Battle Arena.** Pick three of the seven characters and fight wave after
   wave, with a boss every fifth wave. Between waves you can buy gear, rest, or

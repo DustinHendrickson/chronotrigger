@@ -8,6 +8,7 @@ A second way to play, chosen beside "New Game" on the screen with the saved game
 - The page between the waves shows who comes next.
 - Between the waves: the shop (gear only, better with the waves; what heals comes from the enemies; a piece costs so many
   tenths of what the wave it comes with brings in, `arena_shop.c`), the main menu, rest for money, and save and quit.
+- "How to play" in the lobby explains all this in six short pages (`rift/rift_help.c`).
 - A lost battle ends the run. The best wave and its team stay on record.
 
 ## Its save

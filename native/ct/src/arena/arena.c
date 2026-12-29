@@ -11,6 +11,7 @@
 #include "menu/menu.h"
 #include "menu/menu_core.h"
 #include "rift/rift.h"
+#include "rift/rift_help.h"
 #include "sound/sound.h"
 #include "system/system.h"
 
@@ -203,6 +204,10 @@ static void choose_in_lobby(void)
         arena.chosen = 0;
         arena.picked = 0;
         arena.says = ARENA_SAYS_NOTHING;
+        break;
+    case LOBBY_HELP:
+        arena.page = ARENA_HELP;
+        help_open(HELP_ARENA);
         break;
     default:
         arena.shows = false;
@@ -452,6 +457,13 @@ void arena_turn(void)
         break;
     case ARENA_OVER:
         run_over();
+        break;
+    case ARENA_HELP:
+        arena.shows = true;
+        if (!help_turn()) {
+            arena.page = ARENA_LOBBY;
+            arena.chosen = LOBBY_HELP;
+        }
         break;
     default:
         run_lines();

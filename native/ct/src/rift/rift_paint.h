@@ -30,8 +30,8 @@ int paint_width(const char *text);
 void paint_text(int x, int y, const char *text, u16 tint);
 void paint_right(int right, int y, const char *text, u16 tint);
 void paint_middle(int middle, int y, const char *text, u16 tint);
-/* Over lines of about the same length, 15 apart; only the first `letters` are there yet. */
-void paint_lines(int x, int y, int end, const char *text, u16 tint, unsigned letters);
+/* Over lines of about the same length, 15 apart; only the first `letters` are there yet. Hands back the line below. */
+int paint_lines(int x, int y, int end, const char *text, u16 tint, unsigned letters);
 void paint_logo(int middle, int y, const char *text, u16 above, u16 below);
 const char *paint_name(char *name, const u8 *codes, unsigned count);    /* `name` has room for twice as many */
 

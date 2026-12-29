@@ -35,9 +35,10 @@ void rift_draw_lobby(void)
         [RIFT_GO_ON] = { "Continue", "Go on with your saved run" },
         [RIFT_NEW] = { "New run", "Find a way through four ages" },
         [RIFT_CRYSTALS] = { "Spend crystals", "Friends and gifts for every run" },
+        [RIFT_HELP] = { "How to play", "The Time Rift explained" },
         [RIFT_LEAVE] = { "Leave", "Back to the title screen" }
     };
-    enum { ROWS = 14, FIRST_Y = 122, DOWN = 16, CHOICES_END = 136, SIDE = 156, NO_ROOM = 1000 };
+    enum { ROWS = 13, FIRST_Y = 114, DOWN = 15, CHOICES_END = 136, SIDE = 156, NO_ROOM = 1000 };
     const RiftStays *stays = rift_stays();
     const struct { const char *name; unsigned count; } counts[] = { { "Runs", stays->runs }, { "Won", stays->wins } };
     unsigned stands = 0;
@@ -54,7 +55,7 @@ void rift_draw_lobby(void)
         }
     }
     paint_logo(MIDDLE, STAGE_TOP + 6, "Time Rift", white, RGB(10, 20, 31));
-    paint_window(112, 14);
+    paint_window(104, 15);
     for (unsigned n = 0; n < RIFT_LOBBY_LINES; n++) {
         paint_choice(TEXT_X, CHOICES_END, FIRST_Y + (int)n * DOWN, n == rift.chosen, rift_line_there(n), lines[n].label);
     }

@@ -158,7 +158,7 @@ static int even_width(const char *text, int most)
 }
 
 /* Broken between words where the window ends; only the first `letters` are there yet. */
-void paint_lines(int x, int y, int end, const char *text, u16 tint, unsigned letters)
+int paint_lines(int x, int y, int end, const char *text, u16 tint, unsigned letters)
 {
     enum { DOWN = 15 };
 
@@ -175,6 +175,7 @@ void paint_lines(int x, int y, int end, const char *text, u16 tint, unsigned let
         text += strspn(text, " ");
         y += DOWN;
     }
+    return y;
 }
 
 /* ---- figures ---- */

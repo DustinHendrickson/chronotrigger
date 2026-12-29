@@ -12,6 +12,7 @@
 #include "input/pads.h"
 #include "menu/menu.h"
 #include "rift/rift_file.h"
+#include "rift/rift_help.h"
 #include "rift/rift_parts.h"
 #include "sound/sound.h"
 #include "system/system.h"
@@ -218,9 +219,9 @@ void rift_peek(unsigned column, ArenaWave *wave)
 
 unsigned rift_life_percent(void)
 {
-    static const u8 by_members[1 + PARTY] = { 100, 80, 120, 165 };     /* enough to live until their second turn */
-    static const u8 elites_by[1 + PARTY] = { 135, 88, 121, 135 };
-    static const u8 bosses_by[1 + PARTY] = { 100, 40, 82, 100 };       /* the long fights: nearer to what so few can do */
+    static const u8 by_members[1 + PARTY] = { 100, 80, 125, 178 };     /* enough to live until their second turn */
+    static const u8 elites_by[1 + PARTY] = { 135, 88, 126, 146 };
+    static const u8 bosses_by[1 + PARTY] = { 100, 40, 85, 108 };       /* the long fights: nearer to what so few can do */
     unsigned members = rift_members(), percent = by_members[members];
 
     if (rift.node == NODE_BOSS) {
@@ -728,6 +729,21 @@ static void battle_lost(void)
 
 /* ---- what was chosen ---- */
 
+static void show_help(void)
+{
+    u8 from = rift.page;
+
+    show(PAGE_HELP);
+    rift.help_from = from;
+    help_open(HELP_RIFT);
+}
+
+static void help_read(void)
+{
+    show((RiftPage)rift.help_from);
+    rift.chosen = rift.page == PAGE_LOBBY ? (u8)RIFT_HELP : (u8)MORE_HELP;
+}
+
 static void choose_in_lobby(void)
 {
     switch ((LobbyChoice)rift.chosen) {
@@ -747,6 +763,9 @@ static void choose_in_lobby(void)
         break;
     case RIFT_CRYSTALS:
         show(PAGE_UNLOCKS);
+        break;
+    case RIFT_HELP:
+        show_help();
         break;
     default:
         arena.shows = false;
@@ -828,6 +847,9 @@ static void choose_more(void)
     switch ((MoreChoice)rift.chosen) {
     case MORE_BACK:
         show_map();
+        break;
+    case MORE_HELP:
+        show_help();
         break;
     case MORE_SAVE:
         rift_run_keep();
@@ -1152,6 +1174,12 @@ void rift_turn(void)
     rift.chance += rift.page == PAGE_LOBBY || rift.page == PAGE_TEAM;
     if (rift.turns < NOT_AT_ONCE) {
         rift.turns++;
+        return;
+    }
+    if (rift.page == PAGE_HELP) {
+        if (!help_turn()) {
+            help_read();
+        }
         return;
     }
     move_hand();
