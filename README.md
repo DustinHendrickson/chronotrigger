@@ -9,10 +9,9 @@ If you hold the rights to a classic game, I would love to help it live again.
 This repository shows what I do: I take a shipped cartridge back to readable,
 commented source that rebuilds the original ROM byte for byte, check every
 routine's C against the original's own code, and then bring the game to today's
-hardware as a true native port, with no emulation of any processor. Here all of
-that is done for the whole of Chrono Trigger, in both its American and Japanese
-versions, and Chrono Trigger Remastered runs on Mac, Windows, Linux, Android and
-iOS. From there a game can grow: widescreen, native resolution, touch controls,
+hardware as a true native port, with no emulation of any processor. I take the approach of an art curator: preserving, then restoring the art as original to the intent and quality of the artist as possible.
+
+Here all of that is done for the whole of Chrono Trigger, in both its American and Japanese versions, and Chrono Trigger Remastered runs on Mac, Windows, Linux, Android and iOS. From there a game can grow: widescreen, native resolution, touch controls,
 and builds for the platforms your players use, all without losing the game they
 remember.
 
