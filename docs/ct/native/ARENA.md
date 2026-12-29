@@ -5,7 +5,7 @@ A second way to play, chosen beside "New Game" on the screen with the saved game
 - Three of the seven characters begin at level 5 with 600 G, little gear and one technique each.
 - Wave after wave of enemies comes, each a little stronger. Every fifth has a boss; after twelve bosses they come again,
   stronger. The place changes after each boss.
-- Between the waves: the shop (its wares grow with the waves), the main menu, rest for money, and save and quit.
+- Between the waves: the shop (gear only, better with the waves; what heals comes from the enemies), the main menu, rest for money, and save and quit.
 - A lost battle ends the run. The best wave and its team stay on record.
 
 ## Its save
@@ -21,6 +21,7 @@ written: no saved game, quick save, autosave or bestiary page. A quick save of t
 | `arena_script.c` | the places, and a script of its own for them: the party and the wave's enemies |
 | `arena_waves.c` | which enemies come, how strong they are, what they bring |
 | `arena_team.c`, `arena_shop.c` | the new team; the wares and their prices |
+| `data/arena_weapons.c` | weapons of the arena's own, under numbers no item of the original has, for those whom the story gives few |
 | `arena_screen.c`, `arena_file.c` | the pages, painted with the same brushes as the rift's (`rift/rift_paint.h`); the save |
 
 The game asks `arena_on()` where the arena differs. Battles, shop and menus are the game's own.

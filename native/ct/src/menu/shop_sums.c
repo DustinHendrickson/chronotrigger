@@ -18,7 +18,7 @@ u16 ShopPriceOf(u8 item)
 
 u16 ShopPaysFor(u8 item)
 {
-    return (u16)((item_facts[item].value + 1) / 2);
+    return (u16)(arena_on() ? arena_pays(item) : (item_facts[item].value + 1u) / 2);
 }
 
 /* One piece to begin with, and as many at the most as so much money is the price of. */

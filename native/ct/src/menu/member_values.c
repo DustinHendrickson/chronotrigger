@@ -83,9 +83,8 @@ static void MenuAddToAbilities(Worn *worn, u8 item)
  */
 static void MenuAddWeapon(Worn *worn)
 {
-    u8 strength = item_facts[member_copy.weapon].strength;
-
-    worn->attack = arena_on() ? arena_weapon_strength(member_copy.number, member_copy.level, strength) : strength;
+    worn->attack = arena_on() ? arena_weapon_strength(member_copy.number, member_copy.level, member_copy.weapon)
+        : item_facts[member_copy.weapon].strength;
     MenuAddToAbilities(worn, member_copy.weapon);
 }
 
@@ -126,7 +125,8 @@ static void MenuAddAccessory(Worn *worn)
  * @routine C2:9223 MenuAttackByAim
  * @routine C2:923C MenuAttackByLevel
  * WHAT IT DOES: Works out the attack. Most strike with a weapon in the hand, by their power; two shoot, by their
- * accuracy; and one fights with bare hands, by the level.
+ * accuracy; and one fights with bare hands, by the level;
+ * what she can wear on them in the arena is counted as a weapon is.
  */
 static unsigned attack_of(unsigned weapon)
 {
@@ -136,7 +136,7 @@ static unsigned attack_of(unsigned weapon)
     case MARLE: case LUCCA:
         return (weapon + new_abilities.accuracy) * 2 / 3;
     case AYLA:
-        return (new_abilities.power * 16u + menu_bare_hand_attack[level]) / 9;
+        return (weapon * 5 + new_abilities.power * 16u + menu_bare_hand_attack[level]) / 9;
     default:
         return (weapon * 5 + new_abilities.power * 12u) / 9;
     }

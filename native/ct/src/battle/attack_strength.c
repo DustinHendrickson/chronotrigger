@@ -2,12 +2,19 @@
    figures; and the target's defence. */
 #include "battle/battle_attacks.h"
 #include "battle/battle_party.h"
+#include "data/arena_weapons.h"
 #include "rift/rift.h"
 
 /* The range of what chance adds, from the figure that the strength comes from: about three tenths of it, and 1. */
 static u16 spread_from(u8 figure)
 {
     return (u16)((77u * figure >> 8) + 1);
+}
+
+/* What Ayla wears on her hands, which only the arena has. Others who strike as she does have nothing from their weapons. */
+static unsigned worn_on_fists(const Fighter *actor)
+{
+    return actor->number == AYLA && arena_weapon_new(actor->weapon) ? actor->gear.weapon_power : 0;
 }
 
 /* The strength by its kind, and in `range` one more than chance can add. Only magic leaves the target asleep up to the
@@ -32,7 +39,7 @@ static u32 strength_by_kind(const Attack *attack, u16 *range)
         return actor->attack * 2u * power / 18;
     case STRENGTH_FROM_FISTS:
         *range = actor->level / 3 + 1;
-        return (actor->now.power * 16u + actor->level * actor->level / 5u) * power / 20;
+        return (actor->now.power * 16u + actor->level * actor->level / 5u + worn_on_fists(actor) * 5u) * power / 20;
     case STRENGTH_FROM_LOST_LIFE:
         lost = actor->hp < actor->hp_most ? (u32)(actor->hp_most - actor->hp) : 0;
         *range = (u16)(tenth_of(lost) + 1);

@@ -2,6 +2,7 @@
 #include "battle/battle_attacks.h"
 #include "battle/battle_enemies.h"
 #include "battle/battle_party.h"
+#include "data/arena_weapons.h"
 
 enum { MOST_STRENGTH = 0xFF };
 
@@ -105,7 +106,7 @@ void BattleSetUp(void)
     for (member = 0; member < MEMBERS; member++) {
         if (who_stands[member] != WHO_NONE) {
             BattleCopyMemberRecord(member);
-            if (fighters[member].number == AYLA) {
+            if (fighters[member].number == AYLA && !arena_weapon_new(fighters[member].weapon)) {
                 fighters[member].weapon = bare_hands_weapon(fighters[member].level);
             }
         }

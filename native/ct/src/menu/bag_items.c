@@ -2,6 +2,7 @@
    list of what somebody could wear, and the character that the screens work on. */
 #include <string.h>
 
+#include "arena/arena.h"
 #include "menu/menu_gear.h"
 #include "menu/menu_shops.h"
 
@@ -137,6 +138,12 @@ static void swap(u8 *one, u8 *other)
     *other = kept;
 }
 
+static u8 strength_of(u8 item)
+{
+    return arena_on() && item < FIRST_ARMOUR ? arena_weapon_strength(member_copy.number, member_copy.level, item)
+        : item_facts[item].strength;
+}
+
 /*
  * The strongest first. HOW: Each place in turn gets the strongest of what is left; of two alike the one that stands
  * further back. Things without a strength, as all accessories are, stay behind the others as the bag has them.
@@ -145,9 +152,9 @@ static void sort_by_strength(void)
 {
     for (unsigned first = 0; first < wearable_count; first++) {
         for (unsigned n = first + 1; n < wearable_count; n++) {
-            u8 strength = item_facts[wearable_items[n]].strength;
+            u8 strength = strength_of(wearable_items[n]);
 
-            if (strength != 0 && strength >= item_facts[wearable_items[first]].strength) {
+            if (strength != 0 && strength >= strength_of(wearable_items[first])) {
                 swap(&wearable_items[first], &wearable_items[n]);
                 swap(&wearable_counts[first], &wearable_counts[n]);
             }

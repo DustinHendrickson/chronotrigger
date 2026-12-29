@@ -34,7 +34,8 @@ void arena_rewards(u32 *experience, u32 *money, u32 *technique_points);
 
 unsigned arena_wares(u8 *wares, unsigned most);         /* what the shop has; how many */
 u32 arena_price(u8 item);
-u8 arena_weapon_strength(u8 number, u8 level, u8 strength);      /* of a weapon, in this character's hands */
+u32 arena_pays(u8 item);
+u8 arena_weapon_strength(u8 number, u8 level, u8 item);          /* of a weapon, in this character's hands */
 
 /* ---- over the picture ---- */
 

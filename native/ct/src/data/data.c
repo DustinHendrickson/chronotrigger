@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "data/arena_weapons.h"
 #include "data/data.h"
 #include "data/touch_texts.h"
 #include "nshvc/nshvc.h"
@@ -119,6 +120,7 @@ static void bind(void)
 #include "data/parts.h"
 #undef PART
 #undef SOUND_PART
+    data_add_arena_weapons();
     touch_texts_make();
 }
 

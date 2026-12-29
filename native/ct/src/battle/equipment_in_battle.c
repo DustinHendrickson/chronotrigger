@@ -57,7 +57,8 @@ void BattleCopyPieceData(u8 member)
     }
     weapon = &weapon_records[fighter->weapon];
     fighter->gear = (FighterGear){
-        .weapon_power = arena_on() ? arena_weapon_strength(fighter->number, fighter->level, weapon->power) : weapon->power,
+        .weapon_power = arena_on() ? arena_weapon_strength(fighter->number, fighter->level, fighter->weapon)
+            : weapon->power,
         .critical_chance = weapon->critical_chance,
         .weapon_effect = weapon->effect,
         .answer_chance = accessory_records[fighter->accessory - FIRST_ACCESSORY].answer_chance,
