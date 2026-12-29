@@ -52,6 +52,11 @@ On Android it is needed: it also has the fix without which the game closes a sec
 a Mali GPU (a Pixel 7 Pro's Mali-G710). There the GPU reads ahead at a place in the frame's words that was before the
 first of them in a picture of draw lists alone, such as a movie, and is lost.
 
+The patch also gives Android its own programs for the Cathode Ray filter (`src/render/vulkan/rr_spv_phone.h`, compiled by
+`src/render/shaders/phone.sh`): four samples to a dot instead of ten, and dithers looked for once a dot. On a Pixel 7 Pro
+a picture takes 15 ms instead of about 100, so the filter runs at 60 a second. The other platforms' programs are the
+same as without it.
+
 The engine's own tool configures and builds each platform (`headless`, `macos`, `ios`, `android`, `windows`, `windows-vulkan`, `linux`):
 
 ```bash
