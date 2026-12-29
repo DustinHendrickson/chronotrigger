@@ -1,11 +1,11 @@
-/* rift_map.c: the paths of an age. Each step has three to five nodes, and each node leads on to those nearest to it in the
+/* rift_map.c: the paths of an age. Each step has two to four nodes, and each node leads on to those nearest to it in the
    next step. Ways part and meet but never cross, so that they can be followed with the eye all the way to the boss. And
    whichever way is taken, there is something to fight for on it. */
 #include <string.h>
 
 #include "rift/rift_parts.h"
 
-enum { LAST_STEP = BOSS_ROW - 1, HARD_FROM = 2, FEWEST = 3, MOST = 5 };
+enum { LAST_STEP = BOSS_ROW - 1, HARD_FROM = 2, FEWEST = 2, MOST = 4 };
 
 bool rift_can_reach(const RiftMap *map, unsigned row, unsigned from, unsigned to)
 {
@@ -129,8 +129,8 @@ static u8 draw_node(const RiftMap *map, unsigned row, unsigned column, u32 *chan
 {
     enum { TRIES = 16, STRICT = 12, ALL_SHARES = 100 };
     static const struct { u8 kind, share; } shares[] = {
-        { NODE_BATTLE, 32 }, { NODE_EVENT, 19 }, { NODE_ELITE, 13 }, { NODE_SHRINE, 13 }, { NODE_SHOP, 9 },
-        { NODE_CHEST, 8 }, { NODE_CAMP, 6 }
+        { NODE_BATTLE, 26 }, { NODE_EVENT, 24 }, { NODE_ELITE, 10 }, { NODE_SHRINE, 14 }, { NODE_SHOP, 10 },
+        { NODE_CHEST, 10 }, { NODE_CAMP, 6 }
     };
 
     for (unsigned tries = 0; tries < TRIES; tries++) {
@@ -194,16 +194,16 @@ static bool is_fight(u8 kind)
 
 static void make_fight(RiftMap *map, unsigned row, unsigned column, u32 *chance)
 {
-    enum { ONE_IN = 4 };
+    enum { ONE_IN = 6 };
     bool elite = row >= HARD_FROM && !comes_after(map, row, column, NODE_ELITE) && arena_chance(chance, ONE_IN) == 0;
 
     map->kinds[row][column] = elite ? NODE_ELITE : NODE_BATTLE;
 }
 
-/* Never more than two steps without one, and only one before the last step, which has a camp. */
+/* Never more than three steps without one, and two at most before the last step, which has a camp. */
 static void break_quiet(RiftMap *map, u32 *chance)
 {
-    enum { MOST_QUIET = 2 };
+    enum { MOST_QUIET = 3 };
     u8 quiet[BOSS_ROW][RIFT_COLUMNS] = { { 0 } };
 
     for (unsigned row = 0; row < LAST_STEP; row++) {
@@ -224,7 +224,7 @@ static void break_quiet(RiftMap *map, u32 *chance)
 /* The way with the fewest gets one more, until it has enough. */
 static void fill_ways(RiftMap *map, u32 *chance)
 {
-    enum { LEAST = 4 };
+    enum { LEAST = 2 };
 
     for (;;) {
         u8 fewest[BOSS_ROW][RIFT_COLUMNS] = { { 0 } }, from_where[BOSS_ROW][RIFT_COLUMNS] = { { 0 } };
@@ -360,7 +360,7 @@ void rift_fit_path(const RiftMap *map, u8 *path, unsigned rows_done)
 
 void rift_make_map(RiftMap *map, u32 seed)
 {
-    enum { TRIES = 2000 };
+    enum { TRIES = 4000 };
     u32 chance = seed;
 
     for (unsigned tries = 0; tries < TRIES; tries++) {

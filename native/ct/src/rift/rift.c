@@ -218,7 +218,7 @@ void rift_peek(unsigned column, ArenaWave *wave)
 
 unsigned rift_life_percent(void)
 {
-    static const u8 by_members[1 + PARTY] = { 100, 80, 132, 182 };     /* enough to live until their second turn */
+    static const u8 by_members[1 + PARTY] = { 100, 80, 120, 165 };     /* enough to live until their second turn */
     static const u8 elites_by[1 + PARTY] = { 135, 88, 121, 135 };
     static const u8 bosses_by[1 + PARTY] = { 100, 40, 82, 100 };       /* the long fights: nearer to what so few can do */
     unsigned members = rift_members(), percent = by_members[members];

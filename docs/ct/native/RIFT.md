@@ -7,7 +7,7 @@ original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that o
 ## A run
 
 - Crono begins alone at level 1, like everybody who joins, with his first technique, little gear and a few Tonics.
-- Each age is a map of nine steps and a boss, three to five nodes to a step. Most nodes lead to two or three of the next
+- Each age is a map of nine steps and a boss, two to four nodes to a step. Most nodes lead to two or three of the next
   step, of different kinds; ways part and meet but never cross. Six steps are in view, left and right look ahead; what
   the node under the hand can lead to is bright, the rest dim. The window below tells what waits there, who the enemies
   are, and what comes next.
@@ -22,7 +22,7 @@ original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that o
   shop, and skills and powers (`rift/rift_finds.c`); the battle's name, rising again and the end (`rift/rift_scene.c`).
   The map and its menu are in `rift/rift_screen.c`. On the page of the team left and right choose, too; who is locked can
   be looked at.
-- On every way to the boss there are at least four battles, and never more than two steps in a row without one
+- On every way to the boss there are at least two battles, four on most, and never more than three steps in a row without one
   (`fill_ways`, `break_quiet` in `rift/rift_map.c`). A saved run whose map was made by older rules goes on at the nearest
   node (`rift_fit_path`).
 - The run is saved whenever the map comes up. A node that was left in the middle is done again, with the same chances.
@@ -77,10 +77,10 @@ All in `rift/rift_scale.c`, by the step (1 to 40):
   battle and in the menu. A card says "power 60%" while a technique is held back.
 - **Experience** goes by the level of the party's highest: about a level a battle, up to three and a half for who is behind
   three levels for every four steps, a quarter for who is ahead. An elite or a boss brings half as much again.
-- **Usual battles** are to cost something. A party of several is outnumbered by one or two; enemies have 80, 132 or 182% of
+- **Usual battles** are to cost something. A party of several is outnumbered by one or two; enemies have 80, 120 or 165% of
   their hit points for one, two or three members and a little more speed, so that they get to act before they fall. Their
   blows do 100, 125 or 210% in the first age, and less of that extra in each later one, down to none in the last. Elites and bosses have figures of their own (`rift/rift.c`).
-- **Money** is a part of what the arena pays at that wave: 48, 60 or 72% for one, two or three members, less half a percent for
+- **Money** is a part of what the arena pays at that wave: 52, 65 or 78% for one, two or three members, less half a percent for
   each step. An elite or a boss brings half as much again.
 
 Measured with an automatic player who chooses and fights sensibly: alone with nothing bought about a third beat the first
