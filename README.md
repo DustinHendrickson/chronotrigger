@@ -16,9 +16,16 @@ with the original project.
 |---|---|
 | ![A map of branching paths that leads to a boss](docs/ct/native/shots/rift-map.png)<br>Choose your path through the Time Rift | ![Four upgrade cards side by side](docs/ct/native/shots/rift-upgrades.png)<br>Pick an upgrade as you go |
 
-## What I added
+## Features by Dustin Hendrickson
+
+**Author: [Dustin Hendrickson](https://github.com/DustinHendrickson).** I designed
+and added everything in this section. None of it is in the original project, whose
+own features are [listed further down](#chrono-trigger-remastered) and are Jeffrey
+Wilbur's work.
 
 ### Two new game modes
+
+*By Dustin Hendrickson*
 
 Both are on the main menu next to New Game. They have their own saves and never
 touch the story or its saves.
@@ -34,6 +41,8 @@ touch the story or its saves.
   and gifts for later runs ([details](docs/ct/native/RIFT.md)).
 
 ### Playing the story
+
+*By Dustin Hendrickson*
 
 - **Autosave** when you walk into a new place, with the last five kept.
 - **Fast-forward** at two, three or four times the speed, held or switched on.
@@ -51,27 +60,35 @@ You can switch any of the battle and speed options off in the pause screen
 
 ### Picture and sound
 
+*By Dustin Hendrickson*
+
 - A Display page with window size, a 60 FPS option, and scanline and CRT filters.
 - Separate volumes for music, effects and movies.
 
 ### Fixes
+
+*By Dustin Hendrickson*
 
 - The garbled squares that followed Crono onto the ferry.
 - Ozzie's missing turns in battle.
 - The game closing a second after it starts on phones with a Mali graphics chip,
   such as the Pixel 7 Pro.
 
-### Building it
+### Building and phones
+
+*By Dustin Hendrickson*
 
 - The game can be built from the American cartridge alone, in English only.
 - One script makes an Android package for your own phone, and it also works from
   Windows.
 
+## Getting this version
+
 There are no downloads of my version, so you need to build it yourself from your
 own copy of the game ([how to build it](docs/ct/native/BUILD.md)). The original
 project's downloads don't have what I added.
 
-### Support my work
+## Support my work
 
 My additions are free and stay free. If you enjoy them, you can
 [buy me a coffee](https://buymeacoffee.com/dustinhendrickson). That supports my
@@ -218,11 +235,13 @@ need your own copies of the US and Japanese ROMs
 ([how to set it up](#playing-it)).
 
 > **In this version:** those downloads are the original project's and don't have
-> the [additions above](#what-i-added).
+> the [features by Dustin Hendrickson](#features-by-dustin-hendrickson).
 
 | ![The Epoch flying over a castle and forest](docs/ct/native/shots/epoch.png)<br>Flying the Epoch | ![Crono on top of the Black Omen, high above the Earth](docs/ct/native/shots/black-omen.png)<br>The Black Omen |
 |---|---|
 | ![A palace on a mountain above a sea of clouds](docs/ct/native/shots/zeal.png)<br>Zeal | ![The fair with a stick and buttons for touch](docs/ct/native/shots/touch-talk.png)<br>Touch controls on a phone |
+
+*The features in this list are by Jeffrey Wilbur.*
 
 - **Available on Mac, Windows, Linux, Android and iOS.** It's written true
   native from end to end, so any modern platform is viable for a port.
