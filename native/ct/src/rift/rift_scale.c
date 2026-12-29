@@ -97,7 +97,7 @@ u32 rift_experience(void)
    a shop only now and then: so ever less of it is paid. */
 u32 rift_money(u32 arena_brings)
 {
-    static const u8 by_members[1 + PARTY] = { 100, 58, 73, 88 };
+    static const u8 by_members[1 + PARTY] = { 100, 48, 60, 72 };
     unsigned percent = (by_members[rift_members()] - arena.wave / 2u) * (rift.node == NODE_BATTLE ? 100u : 150u) / 100;
 
     return arena_brings * percent / 100 * (rift_has(POWER_GOLD) ? 150 : 100) / 100;

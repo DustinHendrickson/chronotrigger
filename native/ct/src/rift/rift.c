@@ -173,6 +173,7 @@ unsigned rift_level(void)
 void rift_make_wave(ArenaWave *wave)
 {
     enum { HARDER = 4, SECOND_KIND = 60 };
+    static const u8 roomier[1 + PARTY] = { 100, 100, 135, 145 };       /* so many more hit points together */
     unsigned members = rift_members(), level = arena_wave_level() + (rift.node == NODE_ELITE ? HARDER : 0u);
     u32 chance = chance_of((power_now() + 500) * 8 + rift.column);
     unsigned points = 0;
@@ -190,10 +191,12 @@ void rift_make_wave(ArenaWave *wave)
     kinds[0] = members < PARTY ? arena_draw_light_kind(&chance, level) : arena_draw_kind(&chance, level);
     kinds[1] = arena_heavy(kinds[0]) || arena_chance(&chance, 100) < SECOND_KIND ? arena_draw_light_kind(&chance, level)
                                                                                  : kinds[0];
-    wave->count = (u8)(members + (rift.run.rows_done == 0 && members == 1 ? 0 : arena_chance(&chance, 2)));
+    /* A party of several is outnumbered. The first battle of an age is a small one for who is alone. */
+    wave->count = (u8)(members == 1 ? 1 + (rift.run.rows_done == 0 ? 0 : arena_chance(&chance, 2))
+                                    : members + (rift.node == NODE_BATTLE) + arena_chance(&chance, 2));
     for (unsigned n = 0; n < wave->count; n++) {
         points += enemy_records[arena_kind_at(kinds, n)].hp;
-        if (n > 0 && points > arena_points_meant(level) * (members + 1) / 3) {
+        if (n > 0 && points > arena_points_meant(level) * (members + 1) / 3 * (rift.node == NODE_BATTLE ? roomier[members] : 100u) / 100) {
             wave->count = (u8)n;
             break;
         }
@@ -215,14 +218,23 @@ void rift_peek(unsigned column, ArenaWave *wave)
 
 unsigned rift_life_percent(void)
 {
-    static const u8 by_members[1 + PARTY] = { 100, 65, 90, 100 };
+    static const u8 by_members[1 + PARTY] = { 100, 80, 120, 165 };     /* enough to live until their second turn */
+    static const u8 elites_by[1 + PARTY] = { 135, 88, 121, 135 };
     static const u8 bosses_by[1 + PARTY] = { 100, 40, 82, 100 };       /* the long fights: nearer to what so few can do */
-    unsigned members = rift_members();
+    unsigned members = rift_members(), percent = by_members[members];
 
     if (rift.node == NODE_BOSS) {
         return bosses_by[members] * boss_here()->life / 100u;
     }
-    return rift.node == NODE_ELITE ? by_members[members] * 135 / 100 : by_members[members];
+    return rift.node == NODE_ELITE ? elites_by[members] : percent;
+}
+
+/* In a usual battle they act sooner and more often than in the story: they would be beaten before they do anything. */
+unsigned rift_quicker(void)
+{
+    enum { SPEED = 2, FOR_ONE = 1 };
+
+    return !rift_on() || rift.node != NODE_BATTLE ? 0 : rift_members() == 1 ? FOR_ONE : SPEED;
 }
 
 unsigned rift_damage_percent(bool by_member)
@@ -231,13 +243,17 @@ unsigned rift_damage_percent(bool by_member)
     bool two_bosses = rift.node == NODE_BOSS && boss_here()->kinds[1] != 0 && boss_here()->place == 0;
     static const u8 for_few[3][1 + PARTY] = { { 100, 100, 100, 100 }, { 100, 80, 100, 100 }, { 100, 65, 90, 100 } };
         /* a battle; a boss; two bosses, who are worse for a few */
+    enum { LAST_AGE = RIFT_ACTS - 1 };
+    unsigned ages_left = rift.run.act < LAST_AGE ? LAST_AGE - rift.run.act : 0;
+    static const u8 more_blows[1 + PARTY] = { 0, 0, 25, 110 };          /* in a usual battle of the first age; ever less later on */
     unsigned percent = 100;
 
     if (by_member) {
         return percent + (rift_has(POWER_EDGE) ? 15 : 0) + (strong && rift_has(POWER_GIANTS) ? 25 : 0);
     }
     percent = for_few[two_bosses ? 2 : rift.node == NODE_BOSS][rift_members()];
-    percent = rift.node == NODE_BOSS ? percent * boss_here()->blows / 100 : percent;
+    percent = rift.node == NODE_BOSS ? percent * boss_here()->blows / 100
+            : rift.node == NODE_BATTLE ? percent * (100 + more_blows[rift_members()] * ages_left / LAST_AGE) / 100 : percent;
     return percent * (rift_has(POWER_SKIN) ? 88 : 100) / 100;
 }
 
@@ -573,6 +589,7 @@ static void go_on_with_run(void)
 {
     if (rift_run_take()) {
         rift_make_map(&rift.map, chance_of(1000u + rift.run.act));
+        rift_fit_path(&rift.map, rift.run.path, rift.run.rows_done);
         SoundRequest(SOUND_MONO, game.settings.mono, 0, 0);
         show_elsewhere(PAGE_MAP);
         hand_on_map();

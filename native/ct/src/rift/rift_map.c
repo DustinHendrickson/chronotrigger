@@ -1,5 +1,6 @@
 /* rift_map.c: the paths of an age. Each step has three to five nodes, and each node leads on to those nearest to it in the
-   next step. Ways part and meet but never cross, so that they can be followed with the eye all the way to the boss. */
+   next step. Ways part and meet but never cross, so that they can be followed with the eye all the way to the boss. And
+   whichever way is taken, there is something to fight for on it. */
 #include <string.h>
 
 #include "rift/rift_parts.h"
@@ -128,8 +129,8 @@ static u8 draw_node(const RiftMap *map, unsigned row, unsigned column, u32 *chan
 {
     enum { TRIES = 16, STRICT = 12, ALL_SHARES = 100 };
     static const struct { u8 kind, share; } shares[] = {
-        { NODE_BATTLE, 34 }, { NODE_EVENT, 20 }, { NODE_ELITE, 13 }, { NODE_SHRINE, 12 }, { NODE_SHOP, 8 },
-        { NODE_CHEST, 7 }, { NODE_CAMP, 6 }
+        { NODE_BATTLE, 32 }, { NODE_EVENT, 19 }, { NODE_ELITE, 13 }, { NODE_SHRINE, 13 }, { NODE_SHOP, 9 },
+        { NODE_CHEST, 8 }, { NODE_CAMP, 6 }
     };
 
     for (unsigned tries = 0; tries < TRIES; tries++) {
@@ -184,6 +185,98 @@ static void fill_last_step(RiftMap *map, unsigned count, u32 *chance)
     }
 }
 
+/* ---- battles on every way ---- */
+
+static bool is_fight(u8 kind)
+{
+    return kind == NODE_BATTLE || kind == NODE_ELITE;
+}
+
+static void make_fight(RiftMap *map, unsigned row, unsigned column, u32 *chance)
+{
+    enum { ONE_IN = 4 };
+    bool elite = row >= HARD_FROM && !comes_after(map, row, column, NODE_ELITE) && arena_chance(chance, ONE_IN) == 0;
+
+    map->kinds[row][column] = elite ? NODE_ELITE : NODE_BATTLE;
+}
+
+/* Never more than two steps without one, and only one before the last step, which has a camp. */
+static void break_quiet(RiftMap *map, u32 *chance)
+{
+    enum { MOST_QUIET = 2 };
+    u8 quiet[BOSS_ROW][RIFT_COLUMNS] = { { 0 } };
+
+    for (unsigned row = 0; row < LAST_STEP; row++) {
+        for (unsigned column = 0; column < RIFT_COLUMNS && map->kinds[row][column] != NODE_NONE; column++) {
+            unsigned bits = before(map, row, column), longest = 0;
+
+            for (unsigned from = 0; row > 0 && from < RIFT_COLUMNS; from++) {
+                longest = (bits & (1u << from)) && quiet[row - 1][from] > longest ? quiet[row - 1][from] : longest;
+            }
+            if (longest + 1 > (row + 1 == LAST_STEP ? MOST_QUIET - 1u : MOST_QUIET)) {
+                make_fight(map, row, column, chance);
+            }
+            quiet[row][column] = is_fight(map->kinds[row][column]) ? 0 : (u8)(longest + 1);
+        }
+    }
+}
+
+/* The way with the fewest gets one more, until it has enough. */
+static void fill_ways(RiftMap *map, u32 *chance)
+{
+    enum { LEAST = 4 };
+
+    for (;;) {
+        u8 fewest[BOSS_ROW][RIFT_COLUMNS] = { { 0 } }, from_where[BOSS_ROW][RIFT_COLUMNS] = { { 0 } };
+        unsigned worst = 0, rows[LAST_STEP], columns[LAST_STEP], calm = 0, chosen;
+
+        for (unsigned row = 0; row < BOSS_ROW; row++) {
+            for (unsigned column = 0; column < RIFT_COLUMNS && map->kinds[row][column] != NODE_NONE; column++) {
+                unsigned bits = before(map, row, column), least = row == 0 ? 0 : BOSS_ROW;
+
+                for (unsigned from = 0; row > 0 && from < RIFT_COLUMNS; from++) {
+                    if ((bits & (1u << from)) && fewest[row - 1][from] < least) {
+                        least = fewest[row - 1][from];
+                        from_where[row][column] = (u8)from;
+                    }
+                }
+                fewest[row][column] = (u8)(least + is_fight(map->kinds[row][column]));
+                if (row == LAST_STEP && fewest[row][column] < fewest[row][worst]) {
+                    worst = column;
+                }
+            }
+        }
+        if (fewest[LAST_STEP][worst] >= LEAST) {
+            return;
+        }
+        for (unsigned row = LAST_STEP, column = worst; row-- > 0;) {
+            column = from_where[row + 1][column];
+            if (!is_fight(map->kinds[row][column])) {
+                rows[calm] = row;
+                columns[calm++] = column;
+            }
+        }
+        chosen = arena_chance(chance, calm);
+        make_fight(map, rows[chosen], columns[chosen], chance);
+    }
+}
+
+/* Battles have taken the place of others: whether there is still one of each. */
+static bool has_all_kinds(const RiftMap *map)
+{
+    unsigned kinds = 0;
+
+    for (unsigned at = 0; at < LAST_STEP * RIFT_COLUMNS; at++) {
+        kinds |= 1u << map->kinds[at / RIFT_COLUMNS][at % RIFT_COLUMNS];
+    }
+    for (unsigned kind = NODE_BATTLE; kind < NODE_KINDS; kind++) {
+        if (kind != NODE_BOSS && kind != NODE_CAMP && (kinds & (1u << kind)) == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static void draw_map(RiftMap *map, u32 chance)
 {
     unsigned counts[BOSS_ROW];
@@ -208,6 +301,8 @@ static void draw_map(RiftMap *map, u32 chance)
     make_sure_of(map, NODE_SHRINE, &chance);
     make_sure_of(map, NODE_ELITE, &chance);
     make_sure_of(map, NODE_CAMP, &chance);
+    break_quiet(map, &chance);
+    fill_ways(map, &chance);
     map->kinds[BOSS_ROW][BOSS_COLUMN] = NODE_BOSS;
 }
 
@@ -235,15 +330,43 @@ static bool choices_are_good(const RiftMap *map)
     return true;
 }
 
+/* A run that was saved before maps were made as they are now has a path that may not be there. It ends at the node nearest to
+   where the party stood, on a way that leads to it. */
+void rift_fit_path(const RiftMap *map, u8 *path, unsigned rows_done)
+{
+    unsigned row = rows_done, count;
+
+    for (unsigned at = 0; at < rows_done; at++) {
+        if (path[at] >= RIFT_COLUMNS || map->kinds[at][path[at]] == NODE_NONE
+            || (at > 0 && !rift_can_reach(map, at - 1, path[at - 1], path[at]))) {
+            row = at;
+            break;
+        }
+    }
+    if (row == rows_done) {
+        return;
+    }
+    count = rift_step_count(map, rows_done - 1);
+    path[rows_done - 1] = path[rows_done - 1] < count ? path[rows_done - 1] : (u8)(count - 1);
+    for (unsigned at = rows_done - 1; at > 0; at--) {
+        unsigned from = 0;
+
+        while (from + 1 < RIFT_COLUMNS && !rift_can_reach(map, at - 1, from, path[at])) {
+            from++;
+        }
+        path[at - 1] = (u8)from;
+    }
+}
+
 void rift_make_map(RiftMap *map, u32 seed)
 {
-    enum { TRIES = 400 };
+    enum { TRIES = 2000 };
     u32 chance = seed;
 
     for (unsigned tries = 0; tries < TRIES; tries++) {
         (void)arena_chance(&chance, TRIES);
         draw_map(map, chance);
-        if (choices_are_good(map)) {
+        if (has_all_kinds(map) && choices_are_good(map)) {
             return;
         }
     }

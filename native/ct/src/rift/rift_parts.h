@@ -21,6 +21,7 @@ unsigned rift_first_seen(void);
 enum { NODE_WIDE = 11 };
 void rift_node_at(unsigned row, unsigned column, int *x, int *y);      /* its picture on the page (rift_screen.c) */
 void rift_make_map(RiftMap *map, u32 seed);
+void rift_fit_path(const RiftMap *map, u8 *path, unsigned rows_done);
 bool rift_can_reach(const RiftMap *map, unsigned row, unsigned from, unsigned to);      /* from that row to the next */
 
 /* ---- what a run finds (rift_cards.c) ---- */

@@ -4,6 +4,7 @@
 #include "arena/arena.h"
 #include "battle/battle_attacks.h"
 #include "battle/battle_enemies.h"
+#include "rift/rift.h"
 
 /*
  * @routine FD:B22E BattleListFighters
@@ -76,6 +77,7 @@ void BattleMakeEnemyRecord(u8 enemy)
     memcpy(fighter->elements, from->elements, sizeof fighter->elements);
     if (arena_on()) {
         fighter->hp = fighter->hp_most = arena_strengthened(kind, from->hp);
+        fighter->now.speed = (u8)(fighter->now.speed + rift_quicker());
     }
 }
 

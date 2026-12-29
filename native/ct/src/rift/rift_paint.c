@@ -883,28 +883,67 @@ void paint_lineup(u8 picked, u8 there, u8 chosen)
     }
 }
 
-/* A ribbon over the picture, that opens from the middle. Its words are there from the first and come to light with it, so
-   there is something to read in every picture of it. It is alone in its rows. */
-void paint_ribbon(const char *title, const char *below, u16 ink, u16 line)
+/* ---- the ribbon that names a battle ---- */
+
+enum { RIBBON_TOP = 8, RIBBON_HIGH = 46, RIBBON_HALF = 111 };
+
+/* An end of it: the edge's line goes on around the side and out to a point, and a stone is set in there. `half`: how far from
+   the middle the end begins. */
+static void draw_ribbon_ends(int half, u16 ink, u16 line)
 {
-    enum { TOP = 8, HIGH = 46, MIDDLE = SCREEN_WIDTH / 2, FIRST = 48, OPENS = 16 };
-    unsigned open = FIRST + paint_clock * OPENS;
-    int half = open < MIDDLE ? (int)open : MIDDLE;
+    /* so many dots beyond the ribbon, from the middle row up and down */
+    static const u8 beyond[RIBBON_HIGH / 2] = { 15, 14, 13, 11, 10, 9, 8, 7, 6, 6, 5, 5, 5, 5, 6, 6, 7, 7, 7, 6, 5, 3, 0 };
+    enum { STONE = 5, STONE_AT = 4 };
+    const u16 dark = RGB(1, 1, 3), pale = paint_mixed(line, white, 10), deep = paint_mixed(line, dark, 8);
 
-    for (int y = 0; y < HIGH; y++) {
-        u16 colour = y == 0 || y == HIGH - 1 ? line : y == 1 || y == HIGH - 2 ? RGB(1, 1, 3)
-                   : paint_mixed(ink, RGB(1, 1, 3), (unsigned)(y * 14 / HIGH));
+    for (int y = 0; y < RIBBON_HIGH; y++) {
+        int row = y < RIBBON_HIGH / 2 ? RIBBON_HIGH / 2 - 1 - y : y - RIBBON_HIGH / 2, end = beyond[row];
+        int out = row + 1 < RIBBON_HIGH / 2 ? beyond[row + 1] : -1, in = row > 0 ? beyond[row - 1] : end;
+        int least = out < end ? out + 1 : end;          /* the line is whole where the side is flat */
+        u16 ground = paint_mixed(ink, dark, (unsigned)(y * 14 / RIBBON_HIGH));
 
-        for (int x = 0; x < SCREEN_WIDTH; x++) {
-            art_dot(paint_to, x, TOP + y, colour);
+        least = in < end && in + 1 < least ? in + 1 : least;
+        for (int past = -1; past < SCREEN_WIDTH / 2; past++) {
+            int from_stone = (past < STONE_AT ? STONE_AT - past : past - STONE_AT) + row;
+            u16 colour = row == RIBBON_HIGH / 2 - 1 || past >= least ? line : past >= least - 1 || row == RIBBON_HIGH / 2 - 2 ? dark : ground;
+
+            if (from_stone < STONE) {
+                colour = from_stone == STONE - 1 ? line : y < RIBBON_HIGH / 2 ? pale : deep;
+            }
+            for (int side = 0; side < 2; side++) {
+                int x = side == 0 ? SCREEN_WIDTH / 2 - 1 - half - past : SCREEN_WIDTH / 2 + half + past;
+
+                if (x < 0 || x >= SCREEN_WIDTH) {
+                    continue;
+                }
+                if (past <= end) {
+                    art_dot(paint_to, x, RIBBON_TOP + y, colour);
+                } else {
+                    paint_to->dots[RIBBON_TOP + y][x] = 0;
+                }
+            }
         }
     }
-    paint_logo(MIDDLE, TOP + 3, title, white, line);
-    paint_middle(MIDDLE, TOP + 29, below, gold);
-    for (int y = TOP; y < TOP + HIGH; y++) {
-        memset(paint_to->dots[y], 0, (size_t)(MIDDLE - half) * sizeof paint_to->dots[y][0]);
-        memset(&paint_to->dots[y][MIDDLE + half], 0, (size_t)(MIDDLE - half) * sizeof paint_to->dots[y][0]);
+}
+
+/* It lies over the picture and opens from the middle. Its words are there from the first and come to light with it, so there
+   is something to read in every picture of it. It is alone in its rows. */
+void paint_ribbon(const char *title, const char *below, u16 ink, u16 line)
+{
+    enum { MIDDLE = SCREEN_WIDTH / 2, FIRST = 48, OPENS = 14 };
+    unsigned open = FIRST + paint_clock * OPENS;
+
+    for (int y = 0; y < RIBBON_HIGH; y++) {
+        u16 colour = y == 0 || y == RIBBON_HIGH - 1 ? line : y == 1 || y == RIBBON_HIGH - 2 ? RGB(1, 1, 3)
+                   : paint_mixed(ink, RGB(1, 1, 3), (unsigned)(y * 14 / RIBBON_HIGH));
+
+        for (int x = 0; x < SCREEN_WIDTH; x++) {
+            art_dot(paint_to, x, RIBBON_TOP + y, colour);
+        }
     }
+    paint_logo(MIDDLE, RIBBON_TOP + 3, title, white, line);
+    paint_middle(MIDDLE, RIBBON_TOP + 29, below, gold);
+    draw_ribbon_ends(open < RIBBON_HALF ? (int)open : RIBBON_HALF, ink, line);
 }
 
 /* Counts up to what it is, from `later` on. */
