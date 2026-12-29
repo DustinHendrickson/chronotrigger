@@ -1,5 +1,51 @@
 # Chrono Trigger: bit-exact decompilation
 
+## Chrono Trigger Remastered
+
+![The Millennial Fair filling a 32:9 window](docs/ct/native/shots/ultrawide-fair.png)
+
+I took *Chrono Trigger* apart, down to the last routine, and rebuilt it as a
+native game for the Mac, Windows, Linux, Android, iPhone and iPad. Nothing is
+emulated. It is the game you remember, made for the screens you have now.
+
+**[Download it here](https://github.com/jeff-strutb/chronotrigger/releases)**,
+bring your own US and Japanese ROMs, and play ([how it works](#playing-it)).
+
+| ![The Epoch flying over a castle and forest](docs/ct/native/shots/epoch.png)<br>The Epoch in flight | ![Crono on top of the Black Omen, high above the Earth](docs/ct/native/shots/black-omen.png)<br>On top of the Black Omen |
+|---|---|
+| ![A palace on a mountain above a sea of clouds](docs/ct/native/shots/zeal.png)<br>Zeal, above the clouds | ![The fair with a stick and buttons for touch](docs/ct/native/shots/touch-talk.png)<br>Touch controls on a phone |
+
+- **True widescreen**, from 8:7 to 32:9. Where a room used to end, I added new
+  scenery made from the game's own art
+  ([more](docs/ct/native/WIDE_VIEW.md)).
+- **Sharp at any size.** Whatever turns, tilts or grows is drawn at your
+  screen's full resolution.
+- **No slowdown and no flicker.**
+- **Better sound.** The music plays at full quality, and sound effects no
+  longer cut off its instruments.
+- **A restored English script** that puts back what was cut or softened in
+  1995, using the DS version's cartridge
+  ([more](docs/ct/native/RESTORED.md)).
+- **Three scripts in one game:** restored English, the 1995 English and the
+  Japanese. Switch any time, even in the middle of a conversation.
+- **The PlayStation movies**, redrawn live at four times their size, using your
+  own disc ([more](docs/ct/native/MOVIES.md)).
+- **Quick save anywhere**, even in the middle of a battle or a movie
+  ([more](docs/ct/native/PAUSE.md)).
+- **Touch controls made for this game.** Tap the person, the enemy or the
+  command you want ([more](docs/ct/native/TOUCH.md)).
+- **Your keys, your buttons.** Every control can be changed, on the keyboard or
+  a controller.
+- **A CRT filter**, for the look of an old television.
+- **Well over a hundred of the original's bugs fixed**
+  ([the list](docs/ct/native/ORIGINAL_BUGS.md)).
+
+The restored script, with the 1995 English on the left:
+
+![Ayla's line in the 1995 English script and in the restored one](docs/ct/native/restored/ayla-both-like.png)
+
+## The decompilation
+
 A decompilation of *Chrono Trigger* (Super Famicom and Super NES, 1995): the
 Japanese and the American version, from one C and one assembly tree, with the
 sound driver they share. The game is decompiled twice, to one standard:
@@ -137,25 +183,7 @@ the certified decompilation, routine by routine: no processor instructions
 run, and there is no imitated video chip, transfer, sound chip or bus. The
 decompilation stays as it is, the record the native game was written from.
 
-- **Three languages** in one program, changed while you play: the American and
-  the Japanese script, and a restored English one that says what was left out in
-  1995 ([RESTORED.md](docs/ct/native/RESTORED.md)).
-- **The picture takes the window's shape**, from 8:7 to 32:9, with new scenery
-  made of the game's own art where a place ends; 4:3 is the original's picture
-  ([WIDE_VIEW.md](docs/ct/native/WIDE_VIEW.md)).
-- **No limits of the console:** no slowdown, no flicker, no voice taken from the
-  music by an effect; whatever turns, tilts or grows is drawn at the window's
-  own resolution.
-- **Touch controls made for the game** on phones and tablets: what is seen is
-  touched ([TOUCH.md](docs/ct/native/TOUCH.md)).
-- **A pause screen** in the game's own look, with keys and buttons to choose and
-  a quick save that works anywhere ([PAUSE.md](docs/ct/native/PAUSE.md)).
-- **The movies of the PlayStation version**, for those who have its disc, each
-  frame drawn anew at four times its size as it plays, by a small neural net
-  taught on these movies ([MOVIES.md](docs/ct/native/MOVIES.md)).
-- The original's bugs are fixed, and each is listed
-  ([ORIGINAL_BUGS.md](docs/ct/native/ORIGINAL_BUGS.md)).
-
+What it adds to the original is [at the top](#chrono-trigger-remastered).
 How it is built is in [BUILD.md](docs/ct/native/BUILD.md), its design and rules
 in [PLAN.md](docs/ct/native/PLAN.md).
 
