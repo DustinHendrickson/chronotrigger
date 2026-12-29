@@ -21,13 +21,18 @@ static const u8 usual[] = {
 
 /* The bosses, one after the other; when all were there they come again, stronger. None is among them whom only magic or
    lightning hurts: not every team has it. */
-typedef struct Boss { u8 kinds[2]; } Boss;     /* the second: 0 none */
+typedef struct Boss { u8 kinds[2], life; } Boss;       /* the second: 0 none; hit points in tenths, 0: his own */
 static const Boss bosses[] = {
-    { { 144 } }, { { 151, 152 } }, { { 153 } }, /* Yakra, Masa and Mune, the two as one */
-    { { 159 } }, { { 158 } }, { { 188 } },      /* Flea, Slash, Black Tyrano */
-    { { 149 } }, { { 186, 187 } }, { { 250 } }, /* Golem, Super Slash and Flea Plus, Magus */
-    { { 199 } }, { { 10 } }, { { 189 } }        /* Yakra XIII, Mammon Machine, Rust Tyrano */
+    { { 144 }, 0 }, { { 151, 152 }, 0 }, { { 153 }, 0 },        /* Yakra, Masa and Mune, the two as one */
+    { { 159 }, 0 }, { { 158 }, 0 }, { { 188 }, 0 },             /* Flea, Slash, Black Tyrano */
+    { { 149 }, 0 }, { { 186, 187 }, 0 }, { { 250 }, 0 },        /* Golem, Super Slash and Flea Plus, Magus */
+    { { 199 }, 0 }, { { 192 }, 24 }, { { 189 }, 0 }             /* Yakra XIII, Atropos, Rust Tyrano */
 };
+
+static const Boss *boss_of(unsigned wave)
+{
+    return &bosses[(wave / BOSS_EVERY - 1) % COUNT(bosses)];
+}
 
 /* ---- chance ---- */
 
@@ -130,7 +135,7 @@ void arena_make_wave(void)
     }
     wave->boss = arena.wave % BOSS_EVERY == 0;
     if (wave->boss) {
-        const Boss *boss = &bosses[(arena.wave / BOSS_EVERY - 1) % COUNT(bosses)];
+        const Boss *boss = boss_of(arena.wave);
 
         wave->kinds[0] = boss->kinds[0];
         wave->kinds[1] = boss->kinds[1];
@@ -158,6 +163,8 @@ u16 arena_strengthened(u8 kind, u16 points)
 
     if (rift_on()) {
         more = more * rift_life_percent() / 100;
+    } else if (arena.enemies.boss && boss_of(arena.wave)->life != 0) {
+        more = more * boss_of(arena.wave)->life / 10;
     }
     return (u16)(more < MOST ? more : MOST);
 }
