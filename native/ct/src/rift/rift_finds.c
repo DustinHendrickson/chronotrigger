@@ -390,7 +390,7 @@ void rift_draw_shop(void)
     enum { FIRST_Y = 97, DOWN = 18 };
     static const struct { const char *label, *says; } lines[SHOP_LINES] = {
         [SHOP_GOODS] = { "Buy and sell", "Weapons, armor and items" },
-        [SHOP_CARDS] = { "Buy an upgrade", "Choose one: a skill, stats or a power" },
+        [SHOP_CARDS] = { "Buy an upgrade", "Choose a skill, stats or a power" },
         [SHOP_HEAL] = { "Healing", "Everyone recovers 50% HP and MP" },
         [SHOP_PARTY] = { "Equipment and items", "Put on what you have bought" },
         [SHOP_LEAVE] = { "Leave", "Back to the map" }

@@ -49,7 +49,8 @@ Technique points teach nothing here.
 ## What stays
 
 Crystals: one for each step and battle, three for an elite, ten for a boss, 25 for the end, and those found on the way. They
-buy the six other characters, a second and a third place in the party, and gifts for every run (`rift_gifts.c`).
+buy the six other characters, a second and a third place in the party (the second comes first: it opens the
+characters), and gifts for every run (`rift_gifts.c`).
 
 ## For who changes it
 

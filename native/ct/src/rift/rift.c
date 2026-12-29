@@ -647,7 +647,7 @@ static void choose_in_lobby(void)
     case RIFT_NEW:
         if (rift_run_there() && !rift.sure) {
             rift.sure = true;
-            rift.says = "Ends your saved run! Choose again: yes";
+            rift.says = "Ends your saved run! Sure?";
             break;
         }
         rift.team[0] = CRONO;
@@ -667,10 +667,14 @@ static void choose_in_lobby(void)
 
 static void choose_unlock(void)
 {
-    if (rift_unlock_price(rift.chosen) == 0) {
+    unsigned line = rift_unlock_line(rift.chosen);
+
+    if (rift_unlock_price(line) == 0) {
         rift.says = "You have all of this";
+    } else if (!rift_unlock_open(line)) {
+        rift.says = "Buy a party place first";
     } else {
-        rift.says = rift_unlock(rift.chosen) ? "It is yours for every run" : "Not enough crystals";
+        rift.says = rift_unlock(line) ? "It is yours for every run" : "Not enough crystals";
     }
 }
 
@@ -687,12 +691,12 @@ static void choose_in_team(void)
             begin_run();
         }
     } else if (!rift_owned(character)) {
-        rift.says = "Spend crystals to open this friend";
+        rift.says = rift_still_locked();
     } else if (!rift_picked(character)) {
         if (rift.picked < rift_party_places()) {
             rift.team[rift.picked++] = character;
         } else {
-            rift.says = "No more places. Take someone out first";
+            rift.says = rift_no_room();
         }
     } else {
         while (rift.team[n] != character) {

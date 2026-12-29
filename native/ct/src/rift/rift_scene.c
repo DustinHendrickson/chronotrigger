@@ -151,7 +151,7 @@ void rift_draw_camp(void)
         [CAMP_REST] = { "Rest by the fire", "Everyone recovers 60% HP and MP", true },
         [CAMP_TRAIN] = { "Train together", "Everyone gains a level", true },
         [CAMP_STUDY] = { "Study a technique", "Learn one new skill of your choice", true },
-        [CAMP_PARTY] = { "Equipment and items", "You can still rest or train afterwards", false }
+        [CAMP_PARTY] = { "Equipment and items", "You can still rest or train after it", false }
     };
 
     draw_stage("Campfire", true, false);

@@ -88,7 +88,7 @@ static void draw_lobby(void)
         paint_text(SIDE, FIRST_Y + DOWN, "No record yet", soft);
     }
     paint_rule(TEXT_X, TEXT_RIGHT, RULE_Y);
-    paint_text(TEXT_X, INFO_Y, sure ? "Ends your saved run! Choose again: yes" : says[arena.chosen % LOBBY_LINES],
+    paint_text(TEXT_X, INFO_Y, sure ? "Ends your saved run! Sure?" : says[arena.chosen % LOBBY_LINES],
                sure ? gold : soft);
 }
 

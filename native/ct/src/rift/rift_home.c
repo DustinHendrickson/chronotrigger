@@ -82,7 +82,7 @@ static const struct { u8 person, up; u16 light; } gift_looks[GIFTS + 1] = {
     { 87, 0, RGB(10, 18, 31) }          /* a place in the party */
 };
 
-static void draw_unlock_stage(void)
+static void draw_unlock_stage(unsigned line)
 {
     enum { ROWS = 8, X = 150 };
     Scene scene = {
@@ -90,8 +90,8 @@ static void draw_unlock_stage(void)
         { { false, 0, X, 0, FACES_DOWN, STANDS, HOVERS, 12 } }
     };
 
-    if (rift.chosen < UNLOCK_SLOT) {
-        u8 number = rift.chosen + 1;
+    if (line < UNLOCK_SLOT) {
+        u8 number = (u8)(line + 1);
         bool have = rift_owned(number);
 
         scene.actors[0] = (Actor){ 0 };
@@ -101,7 +101,7 @@ static void draw_unlock_stage(void)
         paint_shadow(X, stage_floor, 10);
         paint_figure(&character_looks[number], X, stage_floor, have ? CHEERS : STANDS, FACES_DOWN, RGB(3, 2, 9), have ? 0 : 12);
     } else {
-        unsigned look = rift.chosen == UNLOCK_SLOT ? GIFTS : rift.chosen - (unsigned)UNLOCK_GIFTS;
+        unsigned look = line == UNLOCK_SLOT ? GIFTS : line - (unsigned)UNLOCK_GIFTS;
 
         scene.actors[0].number = gift_looks[look].person;
         scene.actors[0].up = gift_looks[look].up;
@@ -131,10 +131,11 @@ static void draw_steps(int right, int y, unsigned have, unsigned most)
 void rift_draw_unlocks(void)
 {
     enum { IN_VIEW = 5, FIRST_Y = 74, DOWN = 16, TAGS_END = 218, STEPS_END = 182, RULE_Y = 156, ABOUT_Y = 161 };
-    u32 price = rift_unlock_price(rift.chosen);
+    unsigned chosen = rift_unlock_line(rift.chosen);
+    u32 price = rift_unlock_price(chosen);
     char text[TEXT];
 
-    draw_unlock_stage();
+    draw_unlock_stage(chosen);
     paint_window(64, 20);
     if (rift.chosen < rift.top) {
         rift.top = rift.chosen;
@@ -142,18 +143,19 @@ void rift_draw_unlocks(void)
         rift.top = (u8)(rift.chosen - IN_VIEW + 1);
     }
     for (unsigned n = 0; n < IN_VIEW; n++) {
-        unsigned line = rift.top + n, have, most;
+        unsigned row = rift.top + n, line = rift_unlock_line(row), have, most;
         int y = FIRST_Y + (int)n * DOWN;
         u32 costs = rift_unlock_price(line);
+        bool open = costs == 0 || rift_unlock_open(line);
 
         rift_unlock_steps(line, &have, &most);
-        paint_choice(TEXT_X, TEXT_RIGHT, y, line == rift.chosen, true, rift_unlock_name(line));
+        paint_choice(TEXT_X, TEXT_RIGHT, y, row == rift.chosen, open, rift_unlock_name(line));
         if (most > 1) {
             draw_steps(STEPS_END, y + 4, have, most);
         }
         snprintf(text, sizeof text, "%u", (unsigned)costs);
-        paint_right(TAGS_END, y, costs == 0 ? "Yours" : text,
-                    costs == 0 ? good_green : costs <= rift_stays()->crystals ? gold : soft);
+        paint_right(TAGS_END, y, costs == 0 ? "Yours" : open ? text : "Locked",
+                    costs == 0 ? good_green : open && costs <= rift_stays()->crystals ? gold : soft);
     }
     if (rift.top > 0) {
         paint_arrow(TEXT_RIGHT - 8, FIRST_Y + 3, ARROW_UP, white);
@@ -162,9 +164,11 @@ void rift_draw_unlocks(void)
         paint_arrow(TEXT_RIGHT - 8, FIRST_Y + (IN_VIEW - 1) * DOWN + 5, ARROW_DOWN, white);
     }
     paint_rule(TEXT_X, TEXT_RIGHT, RULE_Y);
-    paint_lines(TEXT_X, ABOUT_Y, TEXT_RIGHT, rift_unlock_does(rift.chosen), white, ALL_LETTERS);
+    paint_lines(TEXT_X, ABOUT_Y, TEXT_RIGHT, rift_unlock_does(chosen), white, ALL_LETTERS);
     if (price == 0) {
         draw_info("You have all of this", good_green);
+    } else if (!rift_unlock_open(chosen)) {
+        draw_info("Buy a party place first", bad_red);
     } else if (price > rift_stays()->crystals) {
         snprintf(text, sizeof text, "%u more crystals needed", (unsigned)(price - rift_stays()->crystals));
         draw_info(text, soft);
@@ -184,11 +188,12 @@ void rift_draw_team(void)
 {
     enum { ROWS = 14 };
     static const char *const roles[CHARACTERS] = {
-        "Quick sword, lightning on everyone", "Heals, freezes and hastens friends", "Fire, bombs and strong magic",
+        "Quick sword, lightning on everyone", "Bow, healing, ice and haste", "Fire, bombs and strong magic",
         "Takes the most hits, heals everyone", "Sword, water magic and healing", "Hits the hardest, has no magic",
         "Fire, ice and lightning on all"
     };
     bool go = rift.chosen == TEAM_GO, owned = !go && rift_owned(rift.chosen), in = !go && rift_picked(rift.chosen);
+    bool full = rift.picked >= rift_party_places();
     u8 picked = 0, there = 0;
     char text[TEXT];
 
@@ -215,13 +220,14 @@ void rift_draw_team(void)
         }
         paint_text(TEXT_X, 138, text[0] != 0 ? text : "Nobody yet", white);
     } else {
-        paint_right(TEXT_RIGHT, 122, in ? "Coming along" : owned ? "Ready" : "Locked", in ? good_green : owned ? white : bad_red);
+        paint_right(TEXT_RIGHT, 122, in ? "Coming along" : !owned ? "Locked" : full ? "No room" : "Ready",
+                    in ? good_green : !owned ? bad_red : full ? soft : white);
         paint_text(TEXT_X, 138, roles[rift.chosen], owned ? white : soft);
     }
     paint_rule(TEXT_X, TEXT_RIGHT, 159);
     paint_choice(TEXT_X, TEXT_RIGHT, 168, go, rift.picked != 0, "Begin the run");
     snprintf(text, sizeof text, "%u of %u places taken", rift.picked, rift_party_places());
     paint_rule(TEXT_X, TEXT_RIGHT, SECOND_RULE_Y);
-    draw_info(go ? "Step into the rift" : in ? "Choose again to leave them here" : owned ? text
-              : "Spend crystals to open this friend", soft);
+    draw_info(go ? "Step into the rift" : in ? "Choose again to leave them here"
+              : owned ? (full ? rift_no_room() : text) : rift_still_locked(), soft);
 }

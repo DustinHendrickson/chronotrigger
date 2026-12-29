@@ -15,7 +15,7 @@ static const Unlock unlocks[UNLOCKS] = {
     { "Frog", "He has a sword, water magic and healing.", 25, 0, 1 },
     { "Ayla", "She hits the hardest, needs no weapon and has no magic.", 40, 0, 1 },
     { "Magus", "He begins with fire, ice and lightning on all enemies.", 60, 0, 1 },
-    [UNLOCK_SLOT] = { "Party place", "Take one more friend along from the start of each run.", 40, 80, 2 },
+    [UNLOCK_SLOT] = { "Party place", "Take one more friend along from the start of each run.", 10, 110, 2 },
     [UNLOCK_GIFTS + GIFT_VITALITY] = { "Vitality", "Each step gives everyone 20 more max HP.", 8, 6, 5 },
     [UNLOCK_GIFTS + GIFT_MIGHT] = { "Might", "Each step gives everyone 2 more Power and 2 more Hit.", 8, 6, 5 },
     [UNLOCK_GIFTS + GIFT_MIND] = { "Mind", "Each step gives everyone 2 more Magic and 4 more max MP.", 8, 6, 5 },
@@ -30,6 +30,18 @@ static const Unlock unlocks[UNLOCKS] = {
     [UNLOCK_GIFTS + GIFT_PHOENIX] = { "Phoenix", "Once a run, when you are beaten, rise again with 60% HP.", 60, 0, 1 }
 };
 
+/* The page has the party's places first, as nobody can be taken along without one; in the file they are behind the friends. */
+unsigned rift_unlock_line(unsigned row)
+{
+    return row == 0 ? UNLOCK_SLOT : row <= UNLOCK_SLOT ? row - 1 : row;
+}
+
+/* Friends can be bought once there is a place for one. */
+bool rift_unlock_open(unsigned line)
+{
+    return line >= UNLOCK_SLOT || rift_stays()->steps[UNLOCK_SLOT] != 0;
+}
+
 const char *rift_unlock_name(unsigned line)
 {
     return unlocks[line].name;
@@ -37,7 +49,8 @@ const char *rift_unlock_name(unsigned line)
 
 const char *rift_unlock_does(unsigned line)
 {
-    return unlocks[line].does;
+    return line == UNLOCK_SLOT && rift_stays()->steps[line] == 0 ? "Room for a second fighter. Friends can be bought after this."
+        : unlocks[line].does;
 }
 
 void rift_unlock_steps(unsigned line, unsigned *have, unsigned *most)
@@ -59,7 +72,7 @@ bool rift_unlock(unsigned line)
     RiftStays *stays = rift_stays();
     u32 price = rift_unlock_price(line);
 
-    if (price == 0 || stays->crystals < price) {
+    if (price == 0 || stays->crystals < price || !rift_unlock_open(line)) {
         return false;
     }
     stays->crystals -= price;
@@ -81,6 +94,16 @@ bool rift_owned(u8 character)
 unsigned rift_party_places(void)
 {
     return 1u + rift_stays()->steps[UNLOCK_SLOT];
+}
+
+const char *rift_no_room(void)
+{
+    return rift_party_places() == 1 ? "Buy a party place to take both" : "Full. Leave someone here first";
+}
+
+const char *rift_still_locked(void)
+{
+    return rift_unlock_open(0) ? "Spend crystals to open this friend" : "Buy a party place, then this friend";
 }
 
 /* How far it went counts, and what was beaten on the way; most of all the end of an age. */

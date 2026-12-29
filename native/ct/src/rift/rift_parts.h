@@ -74,14 +74,18 @@ typedef enum Gift {
     GIFT_INSIGHT, GIFT_PROSPECTOR, GIFT_PHOENIX, GIFTS
 } Gift;
 enum { UNLOCK_SLOT = CHARACTERS - 1, UNLOCK_GIFTS = CHARACTERS, UNLOCKS = UNLOCK_GIFTS + GIFTS };      /* the lines */
+unsigned rift_unlock_line(unsigned row);         /* which line stands in a row of the page */
+bool rift_unlock_open(unsigned line);           /* false: a place in the party is to be bought before */
 const char *rift_unlock_name(unsigned line);
 const char *rift_unlock_does(unsigned line);
 void rift_unlock_steps(unsigned line, unsigned *have, unsigned *most);
 u32 rift_unlock_price(unsigned line);   /* of the next step; 0 when there is none */
-bool rift_unlock(unsigned line);        /* false: too few crystals, or nothing more to have */
+bool rift_unlock(unsigned line);        /* false: too few crystals, not open, or nothing more to have */
 unsigned rift_gift(Gift gift);
 bool rift_owned(u8 character);
 unsigned rift_party_places(void);
+const char *rift_no_room(void);          /* why a friend cannot come, when all the places are taken */
+const char *rift_still_locked(void);     /* and what a friend who is not there yet needs */
 u32 rift_crystals_earned(void);         /* by the run as it is */
 void rift_make_team(void);              /* `game`, by rift.team and the gifts */
 
