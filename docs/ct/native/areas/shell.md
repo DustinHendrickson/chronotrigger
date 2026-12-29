@@ -30,4 +30,4 @@ The scenes' part of the record's `system` is in `scene`'s list.
 - **Quick save** (`system/quick_save.h`). It has the whole state, which only the same build with the same data can use, and
   before it a saved game with the party's place, which any build can load.
 - **Icon.** `icon/icon_phone.png` is the picture, a square, and `icon/make.sh` makes a computer's icon of it.
-- **Phones and tablets** are held on their side: `CMakeLists.txt` and the Builder's packages allow no upright picture.
+- **Phones and tablets** are held on their side: `CMakeLists.txt` and the packages in `release/` allow no upright picture.

@@ -1,0 +1,198 @@
+# The cathedral and Yakra, Sandorino, Toma, Frog's house, Cyrus's death, Tata the Hero, Porre in 600 AD
+0 h R s [We want nothing but world peace...>We pray for nothing but world peace...]
+1 x R We pray that our tomorrow may be returned to us, and soon... / My, what delicious, er...{page}I mean, delightful looking humans! / Oh ho ho.
+2 x R O great Lord of ours! / Upon the weak and powerless, bring down thy thunderbolt of judgment... / Hee hee hee...
+3 x R Come, won't you offer up a prayer, too...for your poor, poor selves? / Heh heh heh...
+4 s
+5 s
+6 s
+7 s
+8 s
+9 x M Lower not thy guard till the very end! / 'Tis when thou art drunk with victory that the foe findeth his opening.
+10 h N s [Will thee>Wilt thou]
+11 s
+12 s
+13 h N s [as thee please. But I shall>as thou wilt. / But I MUST]
+14 s
+15 s
+16 s
+17 s
+18 s
+19 s
+20 s
+21 x T {Lucca}: All right, then... / Go easy on me, {Frog}.
+22 s
+23 h M s [Every night, brings>Every night brings] [We must all keep hope alive...>Somewhere in this world, the one who holds you dear is surely watching over you.]
+24 s
+25 s
+26 s
+27 h M s [I SAID that you can't...>I SAID that one's just a dummy...]
+28 s
+29 s
+30 h V s [Queen Leene.>Queen Leene. / It's time to bid this world farewell.]
+31 s
+32 s
+33 s
+34 s
+35 s
+36 s
+37 x N CHANCELLOR: Chancellooor... / ...CHANGE!!
+38 x N YAAAKRAAA!! / Ba-ba-dooom!!
+39 s
+40 s
+41 s
+42 s
+43 s
+44 h M s [What about me?>What about me? / The real me's right here, alive and kicking!]
+45 s
+46 s
+47 s
+48 s
+49 s
+50 s
+51 s
+52 s
+53 h M s [he hasn't deserted the kingdom?>he hasn't deserted the kingdom and run away all by himself?]
+54 s
+55 s
+56 s
+57 s
+58 s
+59 s
+60 s
+61 s
+62 s
+63 h T s [They're tone-deaf, evil fiends!>Have nothing to do with them, if you can help it. / They're monsters, without a drop of pity!]
+64 s
+65 s
+66 h F s [can defeat him.>can defeat {Magus}.]
+67 s
+68 s
+69 s
+70 x T TOMA: Heh, leave it to me! / They call me the legendary explorer. / I won't let you down, chief.
+71 s
+72 x A TOMA: Well, now that that's settled, I'm off to have myself a drink.
+73 s
+74 s
+75 h M s [That liar!>Great explorer, my foot! / That liar!] [He took the money but can't find what I asked for!>He can't find what I asked for, and he's already spent the money?!]
+76 x S Helloooo there! / This is the hotel of love and relaxation. / It'll cost you 50 G... / Is that all right, mmm?
+77 x S Ooh, are you going to stay with us? * Yes. * No.
+78 x S Ooh, yes! / Well then, take it nice and slow... Mmm!
+79 s
+80 h S s [I'll wait for you to come back...>I'll be waiting for you to come back... / Mmm-hmm!]
+81 s
+82 s
+83 s
+84 s
+85 s
+86 s
+87 s
+88 s
+89 s
+90 x R Pray. / The end of the world is about to begin.
+91 s
+92 h T s [was made hundreds of years ago.>was made by a people who perished long, long ago.]
+93 s
+94 s
+95 x A OWNER: Hah! / Serves {Magus} right!{page}Now we can drink with nothing to fear! / Come on, everybody, drink up!
+96 s
+97 h A s [That's why I'm living it up now!>...And that's why I'm running to the bottle instead! / Hic!]
+98 x A Word is they stopped {Magus} from bringing forth that evil.{page}Now you're safe, wherever you go and whatever you do!{page}...And that's why this drink here is taking me to paradise! / Hiccup!
+99 h A s [You pay my tab>Buy me a drink]
+100 s
+101 s
+102 s
+103 h A s [Hey, one more, please!>Hey, barkeep! One more!]
+104 x T TOMA: Word is, there's some odd monster hiding out deep in the southern woods these days.{page}A creepy, monstrous frog, from what I hear. Heh.
+105 s
+106 s
+107 s
+108 x A TOMA: I'll be waiting for you... / Buy me one last drink, will you?{page}I'll have a good tip for you... / Heh heh...
+109 s
+110 s
+111 s
+112 h N s ['Tis thee,>'Tis thou,] [Thou art here>Art thou here]
+113 h N s [hast>hath]
+114 s
+115 x N {Frog}: There is naught I can do... / Forgive me, but...leave me to myself.
+116 s
+117 h N s [Thee hath>Thou hast]
+118 h N s [You hath>Thou hast] [Hero Badge!>Hero Medal!]
+119 h N s [canst>can]
+120 s
+121 x M {Frog}: Wilt thou not leave me be...?
+122 x N {Frog}: Nary a soul remaineth in this world who can mend the Masamune...
+123 s
+124 s
+125 s
+126 s
+127 s
+128 s
+129 s
+130 s
+131 s
+132 s
+133 h N s ['Tis thee>'Tis thou]
+134 s
+135 h N s [Remain'eth here the night.>Rest here this night.]
+136 s
+137 h N s [Beware Glenn!!>Look out, Glenn!!]
+138 s
+139 h M s [Without your sword, you're nothing!>Now your legendary sword is broken, you're nothing!]
+140 s
+141 x N GLENN: C, Cyrus... / I...I'm finished...
+142 x M CYRUS: Listen, Glenn! / I'll hold them off. / You, at least, must get away!
+143 s
+144 s
+145 x N {Magus}: How very carefree of you, Cyrus. / Is this any time to be worrying about others?
+146 s
+147 s
+148 s
+149 x M CYRUS: R...run... / Glenn...{page}The Queen... / Take care...of...Leene... / I beg...{page}.........
+150 s
+151 x N {Magus}: Hmph. What's the matter...? / Aren't you coming?
+152 s
+153 x M OZZIE: Gyah, ha ha... / Like a frog in front of a snake! / Eh, kid?
+154 x P OZZIE: How about it, {Magus}? / Why not change this gutless coward into something more fitting?
+155 x V {Magus}: Heh, very well... / Whoever stands in my way shall be wiped out, to the last man.
+156 s
+157 s
+158 s
+159 h P s [You spineless wimp!>You spineless worm!]
+160 x N {Frog}: 'Tis 10 years gone...{page}Can it be done...? / By such as I...? / Cyrus...
+161 h N s [Awaketh,>Awake,]
+162 x N {Frog}: I know not how far my strength will carry me... / But let us go. To {Magus}'s castle!
+163 x M {Frog}: Mighty is he... / Art thou prepared?
+164 s
+165 s
+166 s
+167 x A There was a strange monster in here drinking once.{page}He sat all alone, mumbling about Queen Leene and the Masamune...
+168 s
+169 s
+170 s
+171 h M s [But I'm glad he's back.>But I'm glad he's safe.] [It was a bit TOO quiet around here...>It was a bit TOO quiet around here... / And his father was so worried...]
+172 d M
+173 s
+174 s
+175 s
+176 s
+177 s
+178 s
+179 s
+180 s
+181 s
+182 s
+183 h A s [a soda?>a drink?]
+184 s
+185 s
+186 x A TOMA: Tsk! What a miser!{page}Let's see...is there enough left of the chief's money for one more drink?
+187 s
+188 x S Hey! / Is that the FORBIDDEN Naga-ette Bromide♡ you've got hidden there?!
+189 s
+190 s
+191 s
+192 s
+193 s
+194 s
+195 s
+196 s

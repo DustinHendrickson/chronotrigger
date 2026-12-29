@@ -5,14 +5,16 @@
 #include "nshvc/nshvc.h"
 #include "system/settings.h"
 
-/* FILE_VERSION goes up when SavedSettings changes. */
+/* FILE_VERSION goes up when SavedSettings changes. The language was a yes or no to Japanese before there were three:
+   its numbers mean what they did. */
 enum { FILE_VERSION = 2 };
 typedef struct SavedSettings {
     u32 version, size;                  /* FILE_VERSION, and that of this record */
     u8 full_screen;
-    u8 japanese;
+    u8 language;                        /* Language */
     Bindings bindings;
 } SavedSettings;
+_Static_assert(sizeof(SavedSettings) == 52, "a record of another size is not read, and the player's choices are lost");
 
 /* The first version, before the controls had ACTION_FAST. */
 typedef struct FirstSettings {
@@ -24,7 +26,7 @@ typedef struct FirstSettings {
 
 static const char settings_file[] = "settings.sav";
 static bool wants_full_screen = true;   /* until the player chooses a window */
-static bool wants_japanese;
+static Language wants_language = LANGUAGE_RESTORED;     /* until the player chooses another */
 
 static bool read_first(SavedSettings *file)
 {
@@ -35,7 +37,7 @@ static bool read_first(SavedSettings *file)
         return false;
     }
     *file = (SavedSettings){
-        .version = FILE_VERSION, .size = sizeof *file, .full_screen = first.full_screen, .japanese = first.japanese
+        .version = FILE_VERSION, .size = sizeof *file, .full_screen = first.full_screen, .language = first.japanese
     };
     memcpy(file->bindings.keys, first.bindings.keys, sizeof first.bindings.keys);
     memcpy(file->bindings.controls, first.bindings.controls, sizeof first.bindings.controls);
@@ -56,7 +58,7 @@ static void settings_load(void)
         return;
     }
     wants_full_screen = file.full_screen != 0;
-    wants_japanese = file.japanese != 0;
+    wants_language = file.language < LANGUAGES ? (Language)file.language : LANGUAGE_RESTORED;
     bindings = file.bindings;
 }
 
@@ -68,7 +70,7 @@ void settings_save(void)
     file.version = FILE_VERSION;
     file.size = sizeof file;
     file.full_screen = wants_full_screen;
-    file.japanese = wants_japanese;
+    file.language = (u8)wants_language;
     file.bindings = bindings;
     nshvc_save_write(settings_file, &file, sizeof file);
 }
@@ -109,17 +111,13 @@ void settings_switch_full_screen(void)
     }
 }
 
-bool settings_japanese(void)
+Language settings_language(void)
 {
-#ifdef CT_ENGLISH_ONLY
-    return false;
-#else
-    return wants_japanese;
-#endif
+    return wants_language;
 }
 
-void settings_switch_language(void)
+void settings_choose_language(Language of)
 {
-    wants_japanese = !wants_japanese;
+    wants_language = of;
     settings_save();
 }

@@ -1,0 +1,86 @@
+# Enhasa, Kajar and the villages of Zeal (the DS version's kmes2 and its neighbours)
+0 h M s [Welcome to Enhasa, in the magical kingdom of Zeal.>Welcome to Enhasa, the dreaming city of the magical kingdom of Zeal.] [We find truth>We seek the truth]
+1 s
+2 h M s [sashimi?>sashimi? {page} The world you see and the world I see may be nothing alike. / There are as many universes as there are lives!]
+3 s
+4 s
+5 x R Arms and armor were once made here by the powers of the planet: Heaven, Shadow, Fire and Water. {page} By the Queen's order they were sealed in the north palace. / You can see its entrance on the northern continent, but no one can go near it any more.
+6 s
+7 s
+8 s
+9 s
+10 s
+11 s
+12 h P s [I don't have time for this!>That's none of your business!]
+13 h M s [So! You're a believer!>So, you believe in it, too...] [Yes, it is useless for us to fight destiny!>Is it beyond the children of man to defy their fate, then...?]
+14 s
+15 s
+16 s
+17 h M s [Truths exist in dreams… Herbal tea…zzz…crystals…zzz…>The truth lies in dreams... / The universe lies in me... / Herbal tea...zzz...]
+18 h M s [Heal your mind and body here.>Come, traveler. Heal the wounds of your heart, and quench the thirst of your life, before you go.]
+19 s
+20 s
+21 h N s [You have something to say?>Something you want to tell your big sister here?]
+22 s
+23 s
+24 s
+25 s
+26 s
+27 s
+28 s
+29 s
+30 s
+31 s
+32 s
+33 s
+34 s
+35 h N s [knoweth>know]
+36 s
+37 s
+38 s
+39 s
+40 s
+41 s
+42 s
+43 s
+44 s
+45 s
+46 s
+47 s
+48 s
+49 s
+50 h T s [sustains>shall guide]
+51 s
+52 s
+53 s
+54 h M s [We do experiments for the Queen.>We do all manner of research here, for the Queen's plan to bring still greater light to our kingdom.]
+55 s
+56 s
+57 h T s [Who cares!>Hmmm...]
+58 s
+59 h T s [that stupid cat.>that cat he takes everywhere.] [What tempest rages in his head?>What is it that he sees, I wonder, and what does he hear...?]
+60 s
+61 h M s [that of the elements.>by far the old powers of the planet: Heaven, Shadow, Fire and Water.]
+62 s
+63 s
+64 s
+65 s
+66 h T s [Indeed!>Behold!]
+67 s
+68 h T s [step-brother>younger brother]
+69 h T s [Sun Keep>Sun Palace] [A Sun Stone, once the source of this world's power, was kept there.>The Sun Stone, which holds the power of the planet, was enshrined there.]
+70 s
+71 s
+72 s
+73 s
+74 s
+75 s
+76 s
+77 s
+78 s
+79 s
+80 s
+81 s
+82 s
+83 h M s [Elemental power usage is forbidden.>And the Queen has ordered us to cast away the powers of the planet...]
+84 x T Ah... / Flowers are so beautiful, and so content... / I wish I were a flower.

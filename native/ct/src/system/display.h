@@ -15,6 +15,7 @@ typedef enum ScreenFilter {
     FILTER_NONE,
     FILTER_SCANLINES,                   /* a darker line between the picture's rows */
     FILTER_CRT,                         /* the same, stronger, and the stripes of a colour tube */
+    FILTER_TUBE,                        /* the engine's own: the whole picture as on the glass of a television */
     FILTERS
 } ScreenFilter;
 

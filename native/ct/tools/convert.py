@@ -11,7 +11,8 @@ written there and nowhere else. Data the game would unpack is unpacked here.
 The parts are those of src/data/parts.h.
 
 With the disc of the PlayStation version its movies are put beside game.dat
-(convert/movies.py).
+(convert/movies.py). With the cartridge of the DS version the restored script is
+in it as a third language (convert/restored, docs/ct/native/RESTORED.md).
 """
 import concurrent.futures
 import importlib
@@ -25,6 +26,8 @@ sys.path.insert(0, HERE)
 from convert import movies
 from convert.cartridge import Cartridge
 from convert.pack import SHARED, SHARED_JAPANESE, Pack, write
+from convert.restored import build as restored
+from convert.restored import ds
 
 ALONE = 'field_sides'
 
@@ -97,8 +100,11 @@ def main(argv):
         sys.exit(__doc__)
     out = os.path.join(os.path.dirname(HERE), 'assets', 'game.dat')
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    sections = write(out, *(english_only() if alone else both_versions()))
+    english, other = english_only() if alone else both_versions()
+    script = restored.build(english) if ds.there() else None
+    sections = write(out, english, other, script)
     print('%s: %d sections, %d bytes' % (out, sections, os.path.getsize(out)))
+    print('with the restored script' if script else 'without the restored script: %s is not there' % ds.PATH)
     if movies.take(os.path.dirname(out)):
         print('with the movies')
 

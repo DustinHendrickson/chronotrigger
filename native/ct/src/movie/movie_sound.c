@@ -20,7 +20,7 @@ enum { GROUPS = 18, GROUP_BYTES = 128, GROUP_HEAD = 16, PARTS = 8, PART_VALUES =
 enum { SECTOR_FRAMES = GROUPS * PARTS / SIDES * PART_VALUES };          /* 2016, the length of eight sectors */
 enum { RING_FRAMES = 1 << 16 };
 enum { STRAYS_MOST = 8 * UPDATE_FRAMES, FADE_FRAMES = 256 };
-enum { TAPS = 24, STEPS = 128 };
+enum { TAPS = NSHVC_SOUND_CURVE };
 #define NOTHING_DUE UINT32_MAX
 
 static s16 ring[RING_FRAMES][SIDES];
@@ -86,38 +86,15 @@ void movie_sound_off(void)
     atomic_store_explicit(&due, NOTHING_DUE, memory_order_release);
 }
 
-/* How much each of the values round a place counts, by how far it is on to the next: the engine has fewer frames a
-   second, and what is too high for it must go. */
-static float weights[STEPS][TAPS];
-
-static void make_weights(void)
-{
-    const float pi = 3.14159265f, kept = 0.95f * NSHVC_SOUND_HZ / MOVIE_HZ;
-
-    for (unsigned step = 0; step < STEPS; step++) {
-        float sum = 0.0f;
-
-        for (unsigned tap = 0; tap < TAPS; tap++) {
-            float x = (float)tap - (float)(TAPS / 2 - 1) - (float)step / STEPS;
-            float wave = fabsf(x) < 1e-6f ? kept : sinf(pi * kept * x) / (pi * x);
-
-            weights[step][tap] = wave * (0.5f + 0.5f * cosf(2.0f * pi * x / (TAPS + 1)));
-            sum += weights[step][tap];
-        }
-        for (unsigned tap = 0; tap < TAPS; tap++) {
-            weights[step][tap] /= sum;
-        }
-    }
-}
-
+/* A sound recorded as it is: nothing is to be taken off it. */
 static float value_at(double place, unsigned side)
 {
     u32 whole = (u32)place;
-    const float *weight = weights[(unsigned)((place - whole) * STEPS)];
+    const float *weight = nshvc_sound_curve_flat((float)(place - whole));
     float sum = 0.0f;
 
     for (unsigned tap = 0; tap < TAPS; tap++) {
-        sum += weight[tap] * ring[(whole + tap - (TAPS / 2 - 1)) % RING_FRAMES][side];
+        sum += weight[tap] * ring[(whole + tap - NSHVC_SOUND_CURVE_BEFORE) % RING_FRAMES][side];
     }
     return sum / 32768.0f;
 }
@@ -127,17 +104,12 @@ void movie_mix(float *lr, u32 frames)
     static double place;                /* in the movie's frames */
     static bool plays, stands;          /* it has come too far, and waits until the game is there too */
     static float swell;                 /* it begins softly, so that nothing clicks, and fades out when it is skipped */
-    static bool made;
     static float loud;
     const float wanted = loudness_of(LOUD_MOVIES), step = 1.0f / 1024.0f;
     u32 now = atomic_load_explicit(&due, memory_order_acquire);
     bool fades = atomic_load_explicit(&fades_out, memory_order_relaxed);
     double until = (double)atomic_load_explicit(&there_until, memory_order_acquire) - TAPS;
 
-    if (!made) {
-        make_weights();
-        made = true;
-    }
     if (now == NOTHING_DUE) {
         plays = false;
         return;
@@ -164,7 +136,7 @@ void movie_mix(float *lr, u32 frames)
             swell = 0.0f;
             return;
         }
-        swell += fades ? -60.0f / (FADE_UPDATES * NSHVC_SOUND_HZ) : 1.0f / FADE_FRAMES;
+        swell += fades ? -60.0f / (FADE_UPDATES * NSHVC_SOUND_FINE_HZ) : 1.0f / (FADE_FRAMES * NSHVC_SOUND_FINE);
         swell = swell < 0.0f ? 0.0f : swell > 1.0f ? 1.0f : swell;
         volume = volume < swell ? volume : swell;
         loud = wanted - loud > step ? loud + step : loud - wanted > step ? loud - step : wanted;
@@ -172,6 +144,6 @@ void movie_mix(float *lr, u32 frames)
         for (unsigned side = 0; side < SIDES; side++) {
             lr[2 * frame + side] += value_at(place, side) * volume;
         }
-        place += (double)MOVIE_HZ / NSHVC_SOUND_HZ;
+        place += (double)MOVIE_HZ / NSHVC_SOUND_FINE_HZ;
     }
 }

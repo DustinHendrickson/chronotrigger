@@ -15,7 +15,7 @@ import copy
 import functools
 import struct
 
-from . import field_moving, field_places, field_side_bridge, field_side_earth, field_side_growth, \
+from . import field_moving, field_places, field_side_bridge, field_side_earth, field_side_gate, field_side_growth, \
     field_side_mist, field_side_moonlight, field_side_rooms, field_side_scatter, field_side_sea, field_side_shapes, \
     field_side_valley, field_side_water
 from . import field_side_halls
@@ -685,18 +685,26 @@ def last_battle(side, picture):
 
 
 def omen_deck(side, picture):
-    """The deck of the Black Omen comes to its end, and the Earth's rim goes on behind it."""
+    """The deck of the Black Omen comes to its end, and the Earth's rim goes on behind it. The sky is there twice, in the
+    colours of the moon and, from a row on, in those of the haze, which a script lights up. That row is one from edge to
+    edge, as in the place itself."""
+    of_moon, of_haze, haze_from = (65, 79), 58, 48
     rows = []
     for on_left in (True, False):
         wide = side.columns * DOTS
         deck = field_side_shapes.tips(picture, on_left, wide, 84, 1.4)
         rim = field_side_shapes.earth_rim(picture, on_left, wide, 84)
-        rows.append([[one or other for one, other in zip(*two)] for two in zip(deck, rim)])
+        rows.append([[of_haze if y >= haze_from and (one or other) in of_moon else one or other
+                      for one, other in zip(*two)] for y, two in enumerate(zip(deck, rim))])
     return rows
 
 
 def moonlit(side, picture):
     return [field_side_moonlight.beside(picture, on_left, side.columns * DOTS) for on_left in (True, False)]
+
+
+def dead_trees(side, picture):
+    return [field_side_gate.trees(picture, on_left, side.columns * DOTS) for on_left in (True, False)]
 
 
 def tower_sky(from_x, down):
@@ -739,7 +747,7 @@ PAINTED = (
     ((0x0D1, 0x0D2, 0x0D3, 0x0E2, 0x0F1, 0x0F2, 0x0D6, 0x0D7, 0x0D8, 0x0DA, 0x0DC, 0x158, 0x0D9, 0x0DD), 2, ALL_ROUND, 31,
      16, quilted(piece=(112, 64), cut=20, again=1000, tries=300)),
     ((0x0B0, 0x1BE, 0x1BF), 2, ALL_ROUND, 31, 16, scattered(joined=.35, room=8, small=40, chance=7)),
-    ((0x0AD,), 1, ALL_ROUND, 15, 16, quilted(piece=(72, 72), cut=16)),
+    ((0x0AD,), 1, ALL_ROUND, 15, 16, quilted(piece=(96, 96), cut=30)),
     ((0x020, 0x059, 0x087, 0x15D), 1, ALL_ROUND, field_side_bridge.KEPT - 1, 7, bridge),
     ((0x085,), 1, ALL_ROUND, field_side_bridge.BROKEN, 16, bridge_broken),
     *field_side_halls.PAINTED,
@@ -758,6 +766,7 @@ PAINTED = (
     ((0x16E,), 1, ALL_ROUND, 15, 16, CLOUDS),
     ((0x1C1,), 1, ALL_ROUND, 15, 32, CLOUDS),
     ((0x0A5,), 1, 0, 15, 18, moonlit),
+    ((0x0A5,), 2, 0, 15, 39, dead_trees),
     ((0x0B0, 0x1BE), 1, 0, 31, 18, moonlit),
     ((0x105,), 1, 48, 63, (19, 21), LAVA),
     ((0x12D, 0x1CA), 1, 0, 15, 32, LAVA_BELOW),
@@ -790,6 +799,10 @@ PAINTED = (
 
 
 # ---- as the game reads them ----
+
+# In layer 1 of these a script takes away the walls, the arms or the spikes that go on beside the place.
+GOES = 0x0AD, 0x1A7, 0x1D3, 0x1DB
+
 
 class Written:
     """The sets of sides, each with its new map tiles and their dots."""
@@ -824,8 +837,8 @@ class Written:
                 if block not in self.tiles_at:
                     self.tiles_at[block] = len(self.tiles)
                     self.tiles += numbers
-                records += struct.pack('<6BHI', layer, side.first, side.last, side.columns, side.top, side.rows, 0,
-                                       self.tiles_at[block])
+                records += struct.pack('<6BHI', layer, side.first, side.last, side.columns, side.top, side.rows,
+                                       layer == 0 and side.place in GOES, self.tiles_at[block])
         self.sets.append(records)
         self.looks.append(b''.join(looks))
         self.art.append(b''.join(art[0]))
@@ -855,7 +868,8 @@ def all_sides(maps):
     for (places, layer, *_), side in zip(PAINTED, made):
         side.maps = maps
         for place in places:
-            others = [other.without(layer) for other in sides.get(place, []) if other.layers != [layer]]
+            others = [other.without(layer) if other.top == side.top else other for other in sides.get(place, [])
+                      if other.layers != [layer]]
             sides[place] = [side] + others if layer == 0 else others + [side]
     return sides
 
@@ -866,7 +880,7 @@ def build(rom, pack):
     maps, written = Maps(rom), Written()
     sides = {place: side for place, side in all_sides(maps).items()
              if place not in field_side_rooms.WITHOUT_SIDES}
-    pack.blocks('place_rooms', field_side_rooms.records(maps, PLACES))
+    pack.blocks('place_rooms', field_side_rooms.records(PLACES))
     pack.numbers('side_set_of_place', 'u16', [written.number_of(sides[place]) if place in sides else 0xFFFF
                                               for place in range(PLACES)])
     pack.blocks('side_sets', written.sets)

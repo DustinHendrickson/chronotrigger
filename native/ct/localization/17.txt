@@ -1,0 +1,167 @@
+# Cyrus's grave, Choras, Toma, Fiona's forest and shrine, Queen Zeal on the Black Omen
+0 s
+1 s
+2 s
+3 s
+4 s
+5 s
+6 s
+7 s
+8 x M {middle} His hopes entrusted to his friend Glenn, / Cyrus the Hero sleeps here.
+9 s
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 x M {Frog}: Cyrus...{page}Cyrus, I have returned to thee.{page}To keep the oath of our boyhood, and my last promise to thee!!
+19 s
+20 s
+21 x V CYRUS: Heh... / I was never so fine a knight as you are now...{page}When {Magus}'s flames burned this body of mine, my heart was torn, thinking of all I was leaving behind.{page}King Guardia... / Queen Leene... / {Magus}...{page}And...{page}you, my dearest friend...
+22 h T s [Your skill and dedication is superior!>But the strength you have won over these long years is real.] [knowing that everyone is in good hands.>with nothing left to weigh on my heart.] [Good bye, my friend!>Farewell, Glenn...]
+23 s
+24 h N s [Alas, and...farewell...G>Farewell... / My friend...G]
+25 s
+26 s
+27 s
+28 s
+29 s
+30 s
+31 x M MUNE: You were torn inside, weren't you?{page}MASA: A Hero's strength is the strength of his will!{page}MUNE: Not some wish to atone for the past.{page}MASA: And now your will has found its true strength!  # the American version's surfer talk breaks the scene at the grave
+32 h T s [mind?>will...!]
+33 x M MUNE: Now we can let loose with all our power, too! / Right, big brother?
+34 d N
+35 x T {Frog}: This... / This is the true form of the Masamune!!
+36 x M {Frog}: Cyrus, I go now.{page}To take up what thou didst strive for... / That shall be...
+37 x T {Frog}: ...my parting gift to thee!
+38 s
+39 s
+40 s
+41 s
+42 s
+43 s
+44 s
+45 x N I say, my dear, have you heard? / They claim there's a ghost in those ruins up north!
+46 x N Oh, how perfectly frightful!
+47 x M Ghosts with something left undone in this world do gather in such places, my dear.
+48 x N A world with too much peace is simply a bore, don't you know. Ohoho!
+49 s
+50 s
+51 s
+52 s
+53 s
+54 s
+55 s
+56 h F s [something ?>something?]
+57 s
+58 s
+59 s
+60 s
+61 s
+62 s
+63 x T Oh, so you know. / That's no fun.
+64 s
+65 s
+66 x MV Sir Cyrus had a best friend called Glenn!{page}They say that after {Magus} killed Cyrus, Glenn took up a legendary sword and fought {Magus}'s army!{page}Ah, the friendship between men! / It brings tears to my eyes.
+67 s
+68 s
+69 x A Heyyy... / Bring me shome more booze!
+70 x A Sir, I think you've had a bit too much to drink.
+71 x A Shut up! I'm drinking, and I feel good! / What's wrong with a carpenter having a drink?!
+72 x A So mellow and rich, it just melts on your tongue... / Ahh! There's nothing like it!
+73 h A s [I'm busy here, so go>I'm gonna drink a bit more, so go]
+74 x A Huh? When do I work, if I'm always in the bar? / Aw, don't be so stiff!
+75 s
+76 h A s [My husband's never around!>My husband's always off getting drunk at the bar!]
+77 s
+78 s
+79 s
+80 s
+81 s
+82 s
+83 s
+84 s
+85 s
+86 s
+87 s
+88 s
+89 s
+90 s
+91 x A The boss is getting drunk at the bar.
+92 h T s [But there's something odd going on...>But I've got a bad feeling about this one...]
+93 x AV TOMA: If I die, come and pour this drink over my grave, will you?{page}Hah, listen to me. / That's just asking for bad luck.
+94 s
+95 s
+96 s
+97 s
+98 s
+99 x A TOMA: I was right. There's no drink like a drink with you!{page}So long...
+100 s
+101 x M TOMA XIII: Ever heard of the legendary Sun Stone?{page}Combine it with the Rainbow Shell, the treasure {first} beat Toma the First to, and they say you can make an incredible weapon!{page}I read it in an ancient scroll.
+102 h M s [But these woods mean a lot to us, so I'll guard them until he returns.>We both grew up in this forest. I want to protect it, at least, until the day Marco comes home...]
+103 s
+104 s
+105 h M s [This Mystic seedling could revive the forest,>This sapling was handed down to me. Its strange power could turn the desert green again,] [Too many hungry monsters lurking about.>The desert cave is infested with monsters...]
+106 s
+107 s
+108 s
+109 s
+110 s
+111 h T s [I wish I could live long enough to see my wish come true!>Ahh... / If only there were someone who could go on working for hundreds of years...]
+112 x M {Robo}: ...{page}What do you think, everyone? / I could remain here, and help Fiona.{page}You can come for me when the desert is a forest again.{page}May I stay here and help her? * Alright * No
+113 s
+114 s
+115 s
+116 s
+117 s
+118 s
+119 s
+120 s
+121 h F s [What, be this?>What is this?]
+122 s
+123 s
+124 s
+125 s
+126 s
+127 x F {Frog}: So yonder beast is it that hath turned the forest to desert!
+128 s
+129 s
+130 s
+131 s
+132 s
+133 x F {Frog}: But how to slay a monster that moveth within the earth? / 'Tis a most vexing task.
+134 s
+135 s
+136 x M {Marle}: Now the trees won't wither any more. / Fiona will be so happy!
+137 s
+138 s
+139 x F {Frog}: Then all is well. / Let us inform Fiona.
+140 s
+141 s
+142 s
+143 h R s [with Lavos, who>with the god Lavos, who]
+144 x M And when he has gathered his strength, 14,000 years from now, he shall destroy this planet and become king of the world!
+145 x M And when he has gathered his strength, 1,400 years from now, he shall destroy this planet and become king of the world!
+146 x M And when he has gathered his strength, 999 years from now, he shall destroy this planet and become king of the world!
+147 x R Behold! / Behold this planet, where the god Lavos is king of the world!
+148 h R s [leads to Lavos.>leads to the god Lavos.] [As long as the mighty one reigns, your dreams are hopeless!>As long as the god Lavos dwells within, there is no hope for the future you seek!]
+149 h R s [the mighty Lavos!>the god Lavos!]
+150 s
+151 s
+152 x R You insects...{page}I am the Queen who shall rule this world forever, together with the god Lavos. / And you would defy me?
+153 x M {Magus}: Zeal... / A pitiful woman, bewitched by Lavos.{page}The least that I can do for you...
+154 x M {Magus}: ...is to end it all, with these hands!
+155 x T Die, and repent of your arrogance!
+156 h RT s [At last, Lavos awakens!>At last, the god Lavos awakens!] [like germs.>no more than babes.] [But, I...I shall obtain immortality!>And I shall live forever, together with the god Lavos!]
+157 h P s [Prophet! You are doomed.>Accursed prophet!]
+158 x V Now you shall pay for it with your death!
+159 x T To think that mere insects could drive ME into a corner...
+160 h R s [Oh almighty Lavos,>O god Lavos,]
+161 x M {Magus}: How foolish... / Nothing that exists can escape its fate to perish...
+162 x R Struggle all you like, insects. / It is too late. / The god Lavos has already devoured this planet!
+163 s
+164 s
+165 s

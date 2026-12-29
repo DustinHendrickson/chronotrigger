@@ -1,0 +1,218 @@
+# Crono's home, Truce, the Millennial Fair, the taverns, Toma
+0 s
+1 s
+2 s
+3 x M MOM: You were too excited to sleep last night, weren't you? Well, it IS the kingdom's thousandth birthday...{on}But don't you go getting carried away! I want you to behave yourself today!
+4 s
+5 s
+6 s
+7 s
+8 x M MOM: You were too excited to sleep last night, weren't you? Well, it IS the kingdom's thousandth birthday...{page}But don't you go getting carried away! I want you to behave yourself today!
+9 s
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 x N {Marle}: Y, yeah...{page}He's fine... / He's doing just fine.
+19 s
+20 x N {Frog}: Uh...aye!{page}He is...{page}He is in fine health, madam.
+21 x T {Robo}: Madam... / {Crono} is...
+22 s
+23 s
+24 s
+25 s
+26 s
+27 s
+28 s
+29 s
+30 x N {Frog}: By thy leave, madam... / We would borrow this doll for a time.
+31 h F s [Ayla borrow!>{Ayla} borrow!]
+32 s
+33 s
+34 s
+35 s
+36 s
+37 s
+38 s
+39 s
+40 s
+41 s
+42 d M
+43 h M d [your parents for me>Lara and Taban for me]
+44 s
+45 s
+46 s
+47 s
+48 s
+49 s
+50 h N s [NO!>Nay!] [Mine name>My name]
+51 s
+52 s
+53 s
+54 s
+55 s
+56 s
+57 s
+58 s
+59 s
+60 s
+61 s
+62 s
+63 s
+64 s
+65 s
+66 s
+67 s
+68 x M Did you know that Guardia turns 1000 years old this year? Our present King is the thirty-third!{page}His biggest headache is his only daughter, the Princess. They say she's quite the tomboy!{page}Why, I'll bet she's up in the castle right now, shouting, "I wanna go to the fair, too!"
+69 s
+70 x M ELAINE: Fritz went off on a journey, and he never came back... / If only he would return, I'd ask for nothing more!
+71 s
+72 s
+73 s
+74 s
+75 s
+76 h M s [another Millennial Fair!>another Millennial Fair!{page}It's just north of here, in Leene Square. There are stalls of every kind, and everybody's having a grand old time!]
+77 s
+78 x A Won't you buy me a drink? * Sure. * Sorry.
+79 s
+80 s
+81 s
+82 s
+83 s
+84 s
+85 s
+86 d M
+87 s
+88 x M The Mayor here has a soft spot for adventurers. He teaches beginners all they need to know!{page}He put the treasure chests in this house here for adventurers, too. Go ahead and take what's inside!
+89 x M They say there are places in this world where the memory of time lingers.{page}There, even in the midst of danger, you can save the record of your journey.
+90 s
+91 s
+92 s
+93 s
+94 s
+95 s
+96 s
+97 s
+98 s
+99 x T You've got potential! You'll learn a number of "Techniques" as you go on fighting!{page}"Techniques" are special attacks made with your own weapons. You'll only acquire them with discipline. Practice every day!
+100 s
+101 s
+102 s
+103 s
+104 s
+105 s
+106 s
+107 s
+108 s
+109 s
+110 s
+111 s
+112 s
+113 s
+114 h M s [you're through.>you'll be lost in the flow of time.]
+115 s
+116 s
+117 s
+118 s
+119 s
+120 s
+121 s
+122 s
+123 s
+124 s
+125 s
+126 s
+127 s
+128 s
+129 s
+130 s
+131 x M FRITZ: Man, was I up the creek! / I went off on a buying trip, just to show my old man...{page}On the way home, soldiers raided the inn for a gang of robbers, and I got hauled in along with them!{page}They wouldn't hear a word I said. Just, "Death penalty!" / Whew... You really saved me!
+132 h M s [Thank you, again!>Thank you, again! / I'm so happy now.]
+133 s
+134 s
+135 s
+136 h M s [What nonsense!>This is no time for fairs!]
+137 h M s [We're battling {Magus}'s army.>We're fighting {Magus}'s army day and night to win back the peace!]
+138 s
+139 s
+140 s
+141 h F s [The {Magus}'s>{Magus}'s]
+142 s
+143 s
+144 s
+145 h M s [took off.>vanished.] [We all thought {Magus} had grabbed her.>He thought {Magus} was behind it, and had soldiers search the whole land.]
+146 h A s [If you're buying, I'll tell you a story.>Buy me a drink, and I'll give you a hot tip.]
+147 x A How about it? * Buy him a drink. * Don't.
+148 x T TOMA: Much obliged! Now, then... / It's about the missing Queen.{page}If you ask me, there's something fishy about that cathedral they put up out west, and...{page}Beg your pardon? WHAT?! / They FOUND her? / Never mind...
+149 s
+150 x N TOMA: Suit yourself. I'm no beggar. / I won't twist your arm.
+151 x T TOMA: Pardon me a second.
+152 s
+153 s
+154 s
+155 s
+156 s
+157 h M s [But now it's back>But she's safe at the castle now, so it's back]
+158 s
+159 s
+160 x M One day, this bell will ring out in a world of peace. I truly believe it. / We must never lose hope, no matter what...
+161 s
+162 s
+163 s
+164 s
+165 s
+166 s
+167 s
+168 s
+169 s
+170 s
+171 s
+172 x T {Marle}: And talk to me like you would to anyone! You're the amazing one, {Lucca}!{page}I may be a princess, but I can't do a thing. I would trade my royal ancestry for your genius in a heartbeat!
+173 s
+174 s
+175 s
+176 h F s [principal>principle]
+177 h M s [Now we can use them as we please.>That's what's holding the Gate steady.]
+178 s
+179 s
+180 h T s [getting pretty weird.>getting pretty complicated.]
+181 s
+182 x M Is it true? They say our army was beaten at the front, and {Magus}'s troops have come as far as the bridge!
+183 s
+184 s
+185 s
+186 x M There's nothing to worry about now!{page}At last, somebody bearing the "Hero Medal," the mark of the true Hero, has appeared!{page}Peace will come back to this world! We're saved... We're really saved!
+187 s
+188 h N s [Awake'th,>Awake,]
+189 x A Barkeep, booze!!
+190 h A s [Let's toast our land!>How can I NOT have a drink?!]
+191 s
+192 s
+193 x T They're going to build a square, in the hope that this peace will last forever.
+194 x T And they'll name it "Leene Square," after the Queen.
+195 x A GAHAHAHAHA!! / What a happy occasion! / Day like this, there's nothin' to do but drink!
+196 h M s [Let's wage>The long war is over at last. / Let's wage]
+197 s
+198 s
+199 s
+200 s
+201 s
+202 x P {Frog}: Th...thou fool!{page}{Crono}..., {crono}...!
+203 s
+204 s
+205 s
+206 s
+207 s
+208 s
+209 s
+210 s
+211 s
+212 s
+213 s
+214 s
+215 s
+216 s

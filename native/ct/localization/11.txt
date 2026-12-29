@@ -1,0 +1,180 @@
+# Lavos: the Day of Lavos, the Epoch, the ship of the dead, the last fights (the DS version's lastmes)
+0 s
+1 s
+2 s
+3 h N s [What be>What is]
+4 s
+5 s
+6 s
+7 s
+8 s
+9 s
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 s
+20 s
+21 s
+22 h N s [Be thee>Art thou]
+23 s
+24 h N s [how frightened are we?>lost your nerve?]
+25 s
+26 s
+27 s
+28 h N s [Cometh,>Come,]
+29 s
+30 s
+31 s
+32 s
+33 s
+34 s
+35 s
+36 s
+37 s
+38 s
+39 s
+40 s
+41 s
+42 s
+43 s
+44 s
+45 s
+46 s
+47 d T
+48 s
+49 x N {Magus}: Don't celebrate yet! / It is far too soon to feel safe...
+50 s
+51 h T s [But…>I knew it...]
+52 s
+53 h N s [This be only armor!>This is but its armor!]
+54 s
+55 x V {Magus}: I'll stop your breath for good... / Lavos!
+56 s
+57 h T s [SUPERVISOR:>DIRECTOR:] [How does it look down there?>What's the situation in the other areas?]
+58 s
+59 s
+60 h T s [We're under attack!>It's not safe here, either!]
+61 s
+62 s
+63 s
+64 s
+65 s
+66 s
+67 s
+68 s
+69 s
+70 s
+71 s
+72 s
+73 s
+74 s
+75 s
+76 s
+77 s
+78 s
+79 s
+80 s
+81 s
+82 s
+83 s
+84 s
+85 s
+86 s
+87 s
+88 x M {Lucca}: Wh...what a presence! / I feel like I'll get sucked in just looking at it...
+89 s
+90 x R {Frog}: Is it...the ship of the dead? / Hath it come to fetch us?!
+91 x T {Ayla}: That thing hate! / It hate {Ayla}! Hate us all!!
+92 h N s [Undersea>Ocean] [This is impossible…!>Impossible...!]
+93 s
+94 s
+95 s
+96 s
+97 s
+98 s
+99 h T s [But…we really don't have a choice…>And who knows if WE'D hold together inside it...]
+100 s
+101 s
+102 s
+103 x T {Ayla}: It okay?! / {Epoch} not die?!
+104 s
+105 s
+106 s
+107 s
+108 s
+109 h M s [We haveth>We have] [We must break through…!>That beast must be struck from within...!]
+110 s
+111 s
+112 s
+113 s
+114 s
+115 d T
+116 s
+117 s
+118 s
+119 s
+120 s
+121 s
+122 x T {Magus}: ...Just you wait, Lavos.{wait 12}{wait 0}
+123 s
+124 s
+125 x T {Robo}: {Epoch}, launch!{wait 12}{wait 0}
+126 s
+127 s
+128 s
+129 s
+130 s
+131 s
+132 s
+133 s
+134 s
+135 s
+136 s
+137 s
+138 s
+139 s
+140 s
+141 s
+142 s
+143 s
+144 x M {Frog}: A ghastly place this is. 'Tis in worse taste even than {Magus}'s castle...
+145 s
+146 s
+147 s
+148 s
+149 x T {Frog}: Fight at my side... / Cyrus!
+150 s
+151 x V {Magus}: This time... / This time it is the end of you, Lavos!
+152 s
+153 h T s [It lives on a planet for as long as possible, stealing away the most vital resources…>It lives on a planet as a parasite for ages and ages, picking out and gathering the best parts of every living thing there...] [It combined the DNA it found here with its own, and gave birth to those creatures up on Death Peak.>Then it gives birth to young that have all that DNA, like those creatures up on Death Peak.]
+154 s
+155 x N {Frog}: What devilry is this...?! {page} Stay! / If it doth possess the power of every living thing on this planet... {page} Aye, now I see! / All that we creatures have become, through all the ages... {page} This monster hath hoarded for itself! / And whilst sleeping, to boot!!
+156 h T s [controlling evolution on this world for his own purpose…>taking the evolution of all life on this world for its own...]
+157 s
+158 s
+159 h T s [IT'S the reason we're all here?>we've all been living...just for THIS thing?!]
+160 x T {Magus}: In short, we were nothing more than feed for Lavos. / We humans... {page} No. / Every living thing on this planet.
+161 x T {Lucca}: Life on this planet took ages and ages to evolve... {page} And this thing thinks it can have it all, just by sleeping? / Talk about nerve!!
+162 x T {Frog}: Jest not with me... / We do not live that thou mayest feed on us!
+163 s
+164 s
+165 h F s [our's…>ours...]
+166 s
+167 s
+168 x T I will NOT accept such a ridiculous excuse for evolution!
+169 d T
+170 x T I am one of the many lives of this planet!!
+171 x T {Frog}: Think not that we live...
+172 x T ...for the likes of thee!!
+173 x T {Ayla}: {Ayla} no lose! / {Ayla}, all, life of this earth!
+174 s
+175 x M {Magus}: ... {page} This time I will bring you down...
+176 x M ...and put an end to my long battle!!
+177 s
+178 s

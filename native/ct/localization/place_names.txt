@@ -1,0 +1,4 @@
+# The places on the map (world_place_names). The others stay.
+32 x T {Magus}'s Castle  # 魔王城, as everybody calls it
+65 x T North Palace  # 北の封印宮
+74 d A  # パブ

@@ -122,7 +122,8 @@ typedef struct SoundInstrument {
 _Static_assert(sizeof(SoundInstrument) == 20, "SoundInstrument");
 extern const SoundInstrument *sound_instruments;
 
-/* 16-bit sound. Each instrument has one more value before its start and three after its end, for the smoothing. */
+/* 16-bit sound. Each instrument has one more value before its start and three after its end, for the original's
+   smoothing: the synthesizer finds what it needs round the loop itself. */
 enum { SAMPLE_BEFORE = 1, SAMPLE_AFTER = 3 };
 extern const s16 *sound_sample_values;
 

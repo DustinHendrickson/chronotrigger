@@ -12,10 +12,10 @@ index e06aa50..facaf4b 100644
    endif()
  endfunction()
 diff --git a/include/nshvc/nshvc.h b/include/nshvc/nshvc.h
-index 2d50047..c707c7f 100644
+index 4d74d26..a16ca47 100644
 --- a/include/nshvc/nshvc.h
 +++ b/include/nshvc/nshvc.h
-@@ -579,6 +579,9 @@ typedef struct nshvc_display {
+@@ -622,6 +622,9 @@ typedef struct nshvc_display {
      uint8_t keyboard;               /* the player has a hardware keyboard */
      uint8_t full_screen;            /* (6.5) the window fills its display, or is going to */
      uint8_t full_screen_switch;     /* (6.5) nshvc_full_screen can switch it (the desktop hosts) */
@@ -25,7 +25,7 @@ index 2d50047..c707c7f 100644
  } nshvc_display;
  nshvc_display nshvc_display_info(void);
  /* (6.5) the window full screen (on) or a window (off), as the player's own
-@@ -588,10 +591,26 @@ nshvc_display nshvc_display_info(void);
+@@ -631,10 +634,26 @@ nshvc_display nshvc_display_info(void);
     init returns: called in init, the game opens full screen (macOS shows the
     window, then moves it to full screen, its own way). */
  void nshvc_full_screen(int on);
@@ -53,10 +53,10 @@ index 2d50047..c707c7f 100644
     keyboard; what is typed reads with nshvc_text_read, and as it was typed with
     nshvc_text_typed */
 diff --git a/src/engine/compose.c b/src/engine/compose.c
-index fbe0611..79c3cda 100644
+index 4923fdf..450f636 100644
 --- a/src/engine/compose.c
 +++ b/src/engine/compose.c
-@@ -2037,7 +2037,7 @@ static void overlay_draws(void)
+@@ -2079,7 +2079,7 @@ static void overlay_draws(void)
          u->i[0][0] = (int32_t)im->w;
          u->i[0][1] = (int32_t)im->h;
          d->tex[0] = (int32_t)im->tex;
@@ -66,7 +66,7 @@ index fbe0611..79c3cda 100644
      }
  }
 diff --git a/src/engine/engine.h b/src/engine/engine.h
-index 93313a1..3fd3682 100644
+index 75f3bb6..3a53444 100644
 --- a/src/engine/engine.h
 +++ b/src/engine/engine.h
 @@ -35,6 +35,8 @@ struct host_event;
@@ -169,10 +169,10 @@ index 31f6c37..fdfb83a 100644
      for (p = 0; p < CONTROLLERS; p++) {
          host_pad now;
 diff --git a/src/engine/loop.c b/src/engine/loop.c
-index 63b9b34..8324fa3 100644
+index dc0caeb..bf624f3 100644
 --- a/src/engine/loop.c
 +++ b/src/engine/loop.c
-@@ -49,6 +49,8 @@ static uint64_t updates;
+@@ -50,6 +50,8 @@ static uint64_t updates;
  static uint64_t started_ns;
  static int paused;
  static uint64_t paused_at, paused_total;
@@ -181,7 +181,7 @@ index 63b9b34..8324fa3 100644
  static int returned;          /* the next update is the first after the background */
  
  /* the threads' handshake, all under hs_lock */
-@@ -66,6 +68,7 @@ static rr_frame *hs_packet;
+@@ -68,6 +70,7 @@ static rr_frame *hs_packet;
  
  static atomic_int quit_asked;
  static atomic_int full_screen_asked = -1;
@@ -189,7 +189,7 @@ index 63b9b34..8324fa3 100644
  static atomic_int away;      /* the app is in the background (HOST_EV_AWAY) */
  static int away_holds;       /* nshvc_background_hold; the game thread's own */
  
-@@ -141,6 +144,13 @@ nshvc_display nshvc_display_info(void)
+@@ -143,6 +146,13 @@ nshvc_display nshvc_display_info(void)
          int asked = atomic_load(&full_screen_asked);
          d.full_screen = (uint8_t)(asked >= 0 ? asked : host_window_full_screen() != 0);
      }
@@ -203,7 +203,7 @@ index 63b9b34..8324fa3 100644
      return d;
  }
  
-@@ -152,6 +162,19 @@ void nshvc_full_screen(int on)
+@@ -154,6 +164,19 @@ void nshvc_full_screen(int on)
          atomic_store(&full_screen_asked, on != 0);
  }
  
@@ -223,16 +223,16 @@ index 63b9b34..8324fa3 100644
  void nshvc_text_input(int on)
  {
      if (eng_on("nshvc_text_input", ENG_GAME) && !eng_ahead)
-@@ -525,7 +548,7 @@ static void run_live(void)
- #define DUE(n) (base_ns + ((n) - base_n) * NS_PER_S / hz)
+@@ -540,7 +563,7 @@ static void run_live(void)
+ #define LAG(t) ((double)(int64_t)((t) - DUE(updates)) * (double)hz / (double)NS_PER_S)
      while (!ended()) {
          uint64_t now;
--        int take = 0;
-+        int take = 0, rests;
+-        int take = 0, asked, steady;
++        int take = 0, asked, steady, rests;
          if (away_holds && atomic_load(&away))
              hold_while_away();
-         now = game_ns();
-@@ -540,12 +563,14 @@ static void run_live(void)
+         host_mutex_lock(hs_lock);
+@@ -568,12 +591,14 @@ static void run_live(void)
              if (updates != before)
                  run_ahead();
          }
@@ -248,24 +248,24 @@ index 63b9b34..8324fa3 100644
              if (paused) {
                  host_cond_wait(game_wake, hs_lock, HOST_WAIT_FOREVER);
              } else {
-@@ -555,7 +580,7 @@ static void run_live(void)
+@@ -583,7 +608,7 @@ static void run_live(void)
              }
          }
          /* once the run has ended the render thread's request stands: no picture is drawn after */
--        if (hs_want && !ended()) {
-+        if (hs_want && !rests && !ended()) {
+-        if (hs_want && (asked || !steady || paused) && !ended()) {
++        if (hs_want && !rests && (asked || !steady || paused) && !ended()) {
              hs_want = 0;
              take = 1;
          }
-@@ -572,6 +597,7 @@ static void run_live(void)
-                 }
-             }
-             one_draw(between);
+@@ -605,6 +630,7 @@ static void run_live(void)
+             if (steady && !paused && !eng_net_is_open())
+                 base_ns = (uint64_t)((double)base_ns + pace_slide(LAG(game_ns())) * (double)NS_PER_S / (double)hz);
+             stepped = 0;
 +            drawn_after = updates;
          }
      }
- #undef DUE
-@@ -704,6 +730,11 @@ int nshvc_run(const nshvc_game *g, int argc, char **argv)
+ #undef LAG
+@@ -741,6 +767,11 @@ int nshvc_run(const nshvc_game *g, int argc, char **argv)
                      atomic_compare_exchange_strong(&full_screen_asked, &asked, -1);
                  }
              }
@@ -277,7 +277,7 @@ index 63b9b34..8324fa3 100644
              if (show) {
                  /* after the switch above: a game that asked in init opens full screen */
                  host_window_show();
-@@ -729,6 +760,7 @@ int nshvc_run(const nshvc_game *g, int argc, char **argv)
+@@ -766,6 +797,7 @@ int nshvc_run(const nshvc_game *g, int argc, char **argv)
  
      host_thread_join(game_t);
      host_thread_join(render_t);
@@ -286,11 +286,11 @@ index 63b9b34..8324fa3 100644
      eng_net_stop();
      eng_files_stop();
 diff --git a/src/engine/picture.c b/src/engine/picture.c
-index 5162242..2dedb0a 100644
+index 2f647b0..010ef12 100644
 --- a/src/engine/picture.c
 +++ b/src/engine/picture.c
-@@ -699,9 +699,8 @@ void nshvc_lines(uint32_t first, uint32_t count, nshvc_line_field f, const int32
-         eng_report("nshvc_lines", "field %d: %u values not taken, the first at line %u", (int)f, bad, at);   /* one report a call */
+@@ -733,9 +733,8 @@ static uint32_t fade_of(int r, int oy)
+     return r >= oy && (uint32_t)(r - oy) < nfade_lines ? fade_lines[r - oy] : 0;
  }
  
 -void nshvc_overlay_set(uint32_t id, nshvc_image i, const float corners[6], float alpha)
@@ -300,7 +300,7 @@ index 5162242..2dedb0a 100644
      if (!eng_on(call, ENG_GAME))
          return;
      if (id >= NSHVC_OVERLAYS || (i.id && (i.id >= eng_nimages || eng_images_of[i.id].format != NSHVC_IMAGE_RGBA)) || (i.id && !corners)) {
-@@ -714,6 +713,17 @@ void nshvc_overlay_set(uint32_t id, nshvc_image i, const float corners[6], float
+@@ -748,6 +747,17 @@ void nshvc_overlay_set(uint32_t id, nshvc_image i, const float corners[6], float
      if (i.id)
          memcpy(overlays[id].corners, corners, sizeof overlays[id].corners);
      overlays[id].alpha = alpha < 0 ? 0 : alpha > 1 ? 1 : alpha;
@@ -319,10 +319,10 @@ index 5162242..2dedb0a 100644
  
  /* ---- draw lists ---- */
 diff --git a/src/engine/picture.h b/src/engine/picture.h
-index 59adaa5..508cb46 100644
+index bd4834e..851f1d6 100644
 --- a/src/engine/picture.h
 +++ b/src/engine/picture.h
-@@ -78,7 +78,7 @@ typedef struct {
+@@ -81,7 +81,7 @@ typedef struct {
  typedef struct { int x0; uint32_t state; } eng_part;   /* from screen column x0 on */
  typedef struct { uint32_t first, count; } eng_row;
  
@@ -332,10 +332,10 @@ index 59adaa5..508cb46 100644
  
  /* the picture as draw left it */
 diff --git a/src/host/android/host_android.c b/src/host/android/host_android.c
-index 10c0fa8..d3394d6 100644
+index 8a5f210..55565f0 100644
 --- a/src/host/android/host_android.c
 +++ b/src/host/android/host_android.c
-@@ -202,6 +202,8 @@ static int pad_bit(int key)
+@@ -205,6 +205,8 @@ static int pad_bit(int key)
      return -1;
  }
  
@@ -344,7 +344,57 @@ index 10c0fa8..d3394d6 100644
  int host_pad_read(int i, host_pad *p)
  {
      memset(p, 0, sizeof *p);
-@@ -882,6 +884,8 @@ int host_keyboard_attached(void) { return (AConfiguration_getKeyboard(app->confi
+@@ -667,11 +669,49 @@ static void *game_thread(void *arg)
+     return NULL;
+ }
+ 
++/* what is said on stderr goes into the system's log, which has nothing of it by itself: a line at a time, the last ones
++   too when the program ends with exit() */
++static int said_fd = -1;
++static pthread_t said_thread;
++
++static void *said_read(void *arg)
++{
++    FILE *in = fdopen(said_fd, "r");
++    char line[900];
++    (void)arg;
++    while (in && fgets(line, sizeof line, in)) {
++        line[strcspn(line, "\n")] = 0;
++        __android_log_write(ANDROID_LOG_WARN, "nativeshvc", line);
++    }
++    return NULL;
++}
++
++static void said_end(void)
++{
++    fflush(stderr);
++    close(STDERR_FILENO);
++    pthread_join(said_thread, NULL);
++}
++
++static void said_start(void)
++{
++    int ends[2];
++    if (pipe(ends) != 0)
++        return;
++    said_fd = ends[0];
++    if (pthread_create(&said_thread, NULL, said_read, NULL) != 0 || dup2(ends[1], STDERR_FILENO) < 0)
++        return;
++    close(ends[1]);
++    setvbuf(stderr, NULL, _IOLBF, 0);
++    atexit(said_end);
++}
++
+ void android_main(struct android_app *a)
+ {
+     pthread_t t;
+     int started = 0;
+     app = a;
++    said_start();
+     scale_read();
+     a->onAppCmd = on_cmd;
+     a->onInputEvent = on_input;
+@@ -926,6 +966,8 @@ int host_keyboard_attached(void) { return (AConfiguration_getKeyboard(app->confi
  int host_full_screen_switch(void) { return 0; }
  int host_window_full_screen(void) { return 1; }
  void host_window_set_full_screen(int on) { (void)on; }
@@ -354,10 +404,10 @@ index 10c0fa8..d3394d6 100644
  
  /* ---- sound ---- */
 diff --git a/src/host/host.h b/src/host/host.h
-index db29ea9..cf0d6ae 100644
+index 69c3040..34078ad 100644
 --- a/src/host/host.h
 +++ b/src/host/host.h
-@@ -155,6 +155,11 @@ float host_display_scale(void);
+@@ -169,6 +169,11 @@ double host_display_hz(void);
  int  host_full_screen_switch(void);
  int  host_window_full_screen(void);
  void host_window_set_full_screen(int on);
@@ -369,7 +419,7 @@ index db29ea9..cf0d6ae 100644
  /* the next event, waiting up to wait_ms for one; 1 if *ev was filled */
  int  host_poll_event(host_event *ev, uint32_t wait_ms);
  void host_message_box(const char *text, const char *caption);
-@@ -193,6 +198,9 @@ typedef struct host_pad {
+@@ -207,6 +212,9 @@ typedef struct host_pad {
      char     label[16][24];
  } host_pad;
  int host_pad_read(int index, host_pad *p);
@@ -380,10 +430,10 @@ index db29ea9..cf0d6ae 100644
     points (host/ios, host/android; the others 0) */
  void host_safe_area(float *left, float *top, float *right, float *bottom);
 diff --git a/src/host/ios/host_ios.m b/src/host/ios/host_ios.m
-index d482dd8..007b35a 100644
+index a44ce97..c07adc1 100644
 --- a/src/host/ios/host_ios.m
 +++ b/src/host/ios/host_ios.m
-@@ -289,6 +289,8 @@ int host_keyboard_attached(void) { return atomic_load(&s_hwkb); }
+@@ -301,6 +301,8 @@ int host_keyboard_attached(void) { return atomic_load(&s_hwkb); }
  int host_full_screen_switch(void) { return 0; }
  int host_window_full_screen(void) { return 1; }
  void host_window_set_full_screen(int on) { (void)on; }
@@ -392,7 +442,7 @@ index d482dd8..007b35a 100644
  void host_window_show(void) {}
  
  /* ---- touch: every touch to the game (HOST_EV_TOUCH), in points ------------------- */
-@@ -981,6 +983,8 @@ static GCController *host_pad_slot(int index)
+@@ -1053,6 +1055,8 @@ static GCController *host_pad_slot(int index)
      }
  }
  
@@ -402,10 +452,10 @@ index d482dd8..007b35a 100644
   * profile, each at the index it first appeared at */
  int host_pad_read(int index, host_pad *o)
 diff --git a/src/host/linux/host_linux.c b/src/host/linux/host_linux.c
-index 9d65745..d2f21d3 100644
+index fb91ab2..ebb63eb 100644
 --- a/src/host/linux/host_linux.c
 +++ b/src/host/linux/host_linux.c
-@@ -390,6 +390,8 @@ void host_window_show(void)
+@@ -393,6 +393,8 @@ void host_window_show(void)
  }
  
  int host_full_screen_switch(void) { return win != 0; }
@@ -428,10 +478,10 @@ index 00814ec..12f4cec 100644
  {
      struct slot *s;
 diff --git a/src/host/macos/host_macos.m b/src/host/macos/host_macos.m
-index 3e8c3eb..d109a79 100644
+index 765796c..c1b0bd0 100644
 --- a/src/host/macos/host_macos.m
 +++ b/src/host/macos/host_macos.m
-@@ -362,6 +362,8 @@ static _Atomic int s_full, s_open;
+@@ -447,6 +447,8 @@ static _Atomic int s_full, s_open;
  static int s_moving, s_want = -1, s_shown;
  
  int host_full_screen_switch(void) { return atomic_load(&s_open); }
@@ -440,7 +490,7 @@ index 3e8c3eb..d109a79 100644
  int host_window_full_screen(void) { return atomic_load(&s_full); }
  
  void host_window_set_full_screen(int on)
-@@ -706,6 +708,8 @@ static GCController *host_pad_slot(int index)
+@@ -796,6 +798,8 @@ static GCController *host_pad_slot(int index)
      }
  }
  
@@ -450,10 +500,10 @@ index 3e8c3eb..d109a79 100644
   * GameController.framework, with a full gamepad profile, each at the
   * index it first appeared at. One plugged in while the game runs is picked up at the
 diff --git a/src/host/null/host_null.c b/src/host/null/host_null.c
-index 959c39d..75bcdab 100644
+index 3d397f5..e68412f 100644
 --- a/src/host/null/host_null.c
 +++ b/src/host/null/host_null.c
-@@ -134,6 +134,8 @@ int host_audio_open(int rate, host_audio_fn fn, void *user)
+@@ -136,6 +136,8 @@ int host_audio_open(int rate, host_audio_fn fn, void *user)
  void host_audio_close(void) {}
  void host_audio_hold(int on) { (void)on; }
  
@@ -462,7 +512,7 @@ index 959c39d..75bcdab 100644
  int host_pad_read(int index, host_pad *p)
  {
      (void)index;
-@@ -150,4 +152,6 @@ int host_keyboard_attached(void) { return 0; }
+@@ -153,4 +155,6 @@ int host_keyboard_attached(void) { return 0; }
  int host_full_screen_switch(void) { return 0; }
  int host_window_full_screen(void) { return 0; }
  void host_window_set_full_screen(int on) { (void)on; }
@@ -470,10 +520,10 @@ index 959c39d..75bcdab 100644
 +void host_window_set_size(int w, int h) { (void)w; (void)h; }
  void host_window_show(void) {}
 diff --git a/src/host/windows/host_windows.c b/src/host/windows/host_windows.c
-index 553caaa..30a8c02 100644
+index 273cdeb..fe68e91 100644
 --- a/src/host/windows/host_windows.c
 +++ b/src/host/windows/host_windows.c
-@@ -236,6 +236,66 @@ void host_window_set_full_screen(int on)
+@@ -238,6 +238,66 @@ void host_window_set_full_screen(int on)
          toggle_full_screen();
  }
  
@@ -540,7 +590,7 @@ index 553caaa..30a8c02 100644
  /* the mouse: where the pointer is (points, from the client area's top
     left), how far it moved since the last, the buttons held */
  static void pointer_event(HWND h, WPARAM wp, LPARAM lp)
-@@ -760,6 +820,16 @@ int host_pad_read(int index, host_pad *o)
+@@ -886,6 +946,16 @@ int host_pad_read(int index, host_pad *o)
      return 1;
  }
  
@@ -558,10 +608,10 @@ index 553caaa..30a8c02 100644
  
  void host_text_input(int on) { (void)on; }
 diff --git a/src/render/d3d11/rr_d3d11.c b/src/render/d3d11/rr_d3d11.c
-index 3e49aa6..3afad4d 100644
+index f1a2a3b..4a040f6 100644
 --- a/src/render/d3d11/rr_d3d11.c
 +++ b/src/render/d3d11/rr_d3d11.c
-@@ -894,10 +894,16 @@ static const Pipe *pipe_of(const rr_cmd *c, int kind, int samples, int own)
+@@ -934,10 +934,16 @@ static const Pipe *pipe_of(const rr_cmd *c, int kind, int samples, int own)
      /* blending, where the target can blend: an integer target never does */
      memset(&bd, 0, sizeof bd);
      bd.RenderTarget[0].RenderTargetWriteMask = c->blend == RR_BLEND_NOCOLOUR ? 0 : D3D11_COLOR_WRITE_ENABLE_ALL;
@@ -580,10 +630,10 @@ index 3e49aa6..3afad4d 100644
          bd.RenderTarget[k] = bd.RenderTarget[0];
      memset(&rd, 0, sizeof rd);
 diff --git a/src/render/d3d12/rr_d3d12.c b/src/render/d3d12/rr_d3d12.c
-index bcae162..804da94 100644
+index abc8a52..91de769 100644
 --- a/src/render/d3d12/rr_d3d12.c
 +++ b/src/render/d3d12/rr_d3d12.c
-@@ -656,11 +656,17 @@ static void blend_of(D3D12_RENDER_TARGET_BLEND_DESC *a, int blend, int kind)
+@@ -712,11 +712,17 @@ static void blend_of(D3D12_RENDER_TARGET_BLEND_DESC *a, int blend, int kind)
  {
      memset(a, 0, sizeof *a);
      a->RenderTargetWriteMask = blend == RR_BLEND_NOCOLOUR ? 0 : D3D12_COLOR_WRITE_ENABLE_ALL;
@@ -603,10 +653,10 @@ index bcae162..804da94 100644
  
  typedef struct { UINT64 key, key2; ID3D12PipelineState *p; int used; } PipeSlot;   /* key2: the rasteriser state and the depth bias */
 diff --git a/src/render/metal/rr_metal.m b/src/render/metal/rr_metal.m
-index 403a6b5..8395f6b 100644
+index a2a7e48..4a4a706 100644
 --- a/src/render/metal/rr_metal.m
 +++ b/src/render/metal/rr_metal.m
-@@ -345,11 +345,17 @@ static MTLPixelFormat kind_format(int kind)
+@@ -362,11 +362,17 @@ static MTLPixelFormat window_format(void) { return win_wide ? MTLPixelFormatRGBA
  /* blending, where the target can blend: an integer target never does */
  static void blend_of(MTLRenderPipelineColorAttachmentDescriptor *a, int blend, int kind)
  {
@@ -626,10 +676,10 @@ index 403a6b5..8395f6b 100644
  
  static id<MTLRenderPipelineState> pipe_of(const rr_cmd *c, int kind, int samples)
 diff --git a/src/render/rr.h b/src/render/rr.h
-index 38925e4..85f50c4 100644
+index 4aef216..62ad038 100644
 --- a/src/render/rr.h
 +++ b/src/render/rr.h
-@@ -119,6 +119,7 @@ enum {
+@@ -144,6 +144,7 @@ enum {
      RR_BLEND_REPLACE,           /* rgba = s */
      RR_BLEND_NOCOLOUR,          /* nothing written */
      RR_BLEND_OVER,              /* rgba = s + rgba * (1 - s.a): premultiplied */
@@ -638,10 +688,10 @@ index 38925e4..85f50c4 100644
  };
  /* depth: off; tested "nearer or equal" and written; or tested the same and not written (RR_DEPTH_KEEP); or written
 diff --git a/src/render/vulkan/rr_vulkan.c b/src/render/vulkan/rr_vulkan.c
-index 1b9f9f2..3002525 100644
+index deeb8ae..82106ca 100644
 --- a/src/render/vulkan/rr_vulkan.c
 +++ b/src/render/vulkan/rr_vulkan.c
-@@ -606,10 +606,16 @@ static void blend_of(VkPipelineColorBlendAttachmentState *a, int blend, int kind
+@@ -617,10 +617,16 @@ static void blend_of(VkPipelineColorBlendAttachmentState *a, int blend, int kind
  {
      memset(a, 0, sizeof *a);
      a->colorWriteMask = blend == RR_BLEND_NOCOLOUR ? 0 : 0xF;

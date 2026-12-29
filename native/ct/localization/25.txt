@@ -1,0 +1,40 @@
+# The attack patterns, Queen Zeal in the Black Omen, the Sun Palace's stone, Leene Square
+0 s
+1 s
+2 s
+3 s
+4 s
+5 s
+6 s
+7 s
+8 s
+9 s
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 s
+20 x T QUEEN: Heh heh heh... / What sleeps there is your future...{page}Dreams that might yet come true... / Joys you might yet know, and sorrows... / It is your very tomorrow!
+21 x TM QUEEN: This Black Omen drifts across all time and space...waiting for the moment when the great Lavos awakens...{page}Your future will one day, without fail, end here.{page}You have no future! / Not unless you defeat me, and stop this Black Omen!
+22 x TM QUEEN: Come, children of men! / I shall lead you into the sleep of the great Lavos...{page}Into the eternal black dream...!
+23 x TM QUEEN: I cannot use my power here...{page}Ah, I have a splendid idea. / I shall feed you all to the Mammon Machine. / You ought to be grateful...{page}To become a part of this ship! / To become a part of me!! / To become a part of the great Lavos!!!
+24 s
+25 s
+26 s
+27 s
+28 s
+29 s
+30 s
+31 s
+32 s
+33 s
+34 s
+35 s
+36 s
+37 s
+38 d M

@@ -9,9 +9,11 @@ int movie_quality(void)
     return quality;
 }
 
-#ifdef CT_MOVIE_METAL
+#ifdef CT_MOVIE_GPU
 /* Keep this device preference separate from bindings, saves and run-ahead state. */
-enum { FIRST = 60, LAST = FIRST + 4 };
+enum { FIRST = 60, LAST = FIRST + 6 };
+/* The file is read to where it knows these frames and the two on either side. */
+enum { READ_TO = FIRST + 2 };
 static const char preference[] = "cinematic.sav";
 
 static void remember(void)
@@ -20,25 +22,24 @@ static void remember(void)
     nshvc_save_write(preference, &width, sizeof width);
 }
 
-/* Warm once, then reserve a quarter of each 15 fps interval for the rest of the game. */
+/* Warm once, then reserve a quarter of each 15 fps interval for the rest of the game. One frame may take longer: the
+   choice is kept, so something else at work in that moment must not decide it. */
 static bool fits(int width)
 {
-    static MovieParts parts;
-    static u32 pixels[MOVIE_WIDTH * MOVIE_HEIGHT];
-
+    bool missed = false;
     if (!movie_net_select(width)) return false;
     for (u32 n = FIRST; n <= LAST; n++) {
-        u32 size;
-        const u8 *data = movie_stream_frame(n, &size);
-        if (!data) return false;
         double start = nshvc_seconds();
-        movie_frame_unpack(data, size, pixels);
-        movie_smooth(pixels + PICTURE_TOP * MOVIE_WIDTH, movie_frame_coarse(data, size), &parts);
-        movie_net_begin(&parts, MOVIE_OPENING, n);
+        const MovieParts *parts = movie_window_frame(MOVIE_OPENING, n);
+        if (!parts) return false;
+        movie_net_begin(parts, MOVIE_OPENING, n);
         if (!movie_net_end()) return false;
         double ms = 1000 * (nshvc_seconds() - start);
         fprintf(stderr, "Cinematic %d frame %u: %.2f ms\n", width, n, ms);
-        if (n > FIRST && ms > 50) return false;
+        if (n > FIRST && ms > 50) {
+            if (missed) return false;
+            missed = true;
+        }
     }
     return true;
 }
@@ -52,7 +53,13 @@ void movie_quality_start(void)
         quality = movie_net_select(saved) ? saved : MOVIE_ORIGINAL;
         return;
     }
-    movie_stream_to(MOVIE_OPENING, FIRST * UPDATES_A_FRAME);
+#ifdef __ANDROID__
+    /* A phone may take the GPU from a game that works it so hard, which ends the game: there the player chooses it. */
+    quality = MOVIE_ORIGINAL;
+    remember();
+    return;
+#endif
+    movie_stream_to(MOVIE_OPENING, READ_TO * UPDATES_A_FRAME);
     /* An incomplete sample says nothing about the device. Try again next launch. */
     for (u32 n = FIRST; n <= LAST; n++) {
         u32 size;
@@ -61,6 +68,9 @@ void movie_quality_start(void)
             return;
         }
     }
+    /* Should the test take the game down with it, the next launch does without. */
+    quality = MOVIE_ORIGINAL;
+    remember();
     quality = fits(MOVIE_HIGH) ? MOVIE_HIGH : fits(MOVIE_MEDIUM) ? MOVIE_MEDIUM : MOVIE_ORIGINAL;
     if (!quality) movie_net_select(0);
     movie_stream_close();

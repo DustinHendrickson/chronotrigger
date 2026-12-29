@@ -1,9 +1,9 @@
-/* Link with movie_quality.c and -DCT_MOVIE_METAL. Simulate slow and missing devices without a GPU. */
+/* Link with movie_quality.c and -DCT_MOVIE_GPU. Simulate slow and missing devices without a GPU. */
 #include <assert.h>
 #include "movie/movie.h"
 #include "nshvc/nshvc.h"
 
-static int saved = -1, selected, limit, frames;
+static int saved = -1, selected, limit, frames, hiccup, saved_in_test;
 static bool available = true, present = true;
 static double now;
 
@@ -29,9 +29,11 @@ const u8 *movie_stream_frame(u32 n, u32 *size)
     *size = sizeof sample;
     return sample;
 }
-u32 movie_frame_coarse(const u8 *data, u32 size) { return 0; }
-void movie_frame_unpack(const u8 *data, u32 size, u32 *pixels) {}
-void movie_smooth(const u32 *pixels, u32 coarse, MovieParts *parts) {}
+const MovieParts *movie_window_frame(Movie movie, u32 n)
+{
+    static MovieParts parts;
+    return &parts;
+}
 double nshvc_seconds(void) { return now; }
 
 bool movie_net_select(unsigned width)
@@ -42,7 +44,8 @@ bool movie_net_select(unsigned width)
 void movie_net_begin(const MovieParts *parts, Movie movie, u32 n)
 {
     frames++;
-    now += n == 60 || (n == 64 && selected > limit) ? 0.060 : 0.020;
+    saved_in_test = saved;
+    now += n == 60 || (int)n == hiccup || (n >= 65 && selected > limit) ? 0.060 : 0.020;
 }
 const u32 *movie_net_end(void)
 {
@@ -62,7 +65,17 @@ int main(void)
         limit = tiers[i];
         movie_quality_start();
         assert(movie_quality() == limit && saved == limit && selected == limit);
+        /* A launch that the test ended is not tested again. */
+        assert(saved_in_test == MOVIE_ORIGINAL);
     }
+    /* One slow frame does not cost a tier. */
+    saved = -1;
+    limit = MOVIE_HIGH;
+    hiccup = 62;
+    movie_quality_start();
+    assert(movie_quality() == MOVIE_HIGH);
+    hiccup = 0;
+    saved = MOVIE_ORIGINAL;
     frames = 0;
     limit = MOVIE_HIGH;
     movie_quality_start();

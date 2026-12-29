@@ -30,6 +30,14 @@ static void save(void)
     nshvc_save_write(display_file, &chosen, sizeof chosen);
 }
 
+/* The engine shows one of the filters itself. The others are laid over the picture (video/screen_filter.c). */
+static void show_filter(void)
+{
+#ifdef CT_FILTER
+    nshvc_display_filter(chosen.filter == FILTER_TUBE ? NSHVC_FILTER_CRT : NSHVC_FILTER_NONE);
+#endif
+}
+
 /* A file that is not whole is left alone, and everything is as usual. */
 void display_start(void)
 {
@@ -43,6 +51,7 @@ void display_start(void)
         nshvc_window_size(chosen.wide, chosen.high);
     }
     nshvc_picture_per_update(chosen.per_update != 0);
+    show_filter();
 }
 
 bool display_options(void)
@@ -92,6 +101,12 @@ void display_switch_per_update(void)
 void display_next_filter(void)
 {
     chosen.filter = (u8)((chosen.filter + 1) % FILTERS);
+#ifndef CT_FILTER
+    if (chosen.filter == FILTER_TUBE) {
+        chosen.filter = FILTER_NONE;
+    }
+#endif
+    show_filter();
     save();
 }
 #else

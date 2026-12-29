@@ -401,8 +401,10 @@ void sound_tick(void)
     }
 }
 
-void sound_mix(float *lr, u32 frames)
+void sound_mix(float *lr, u32 fine_frames)
 {
+    u32 frames = fine_frames / SYNTH_FINE;
+
     if (!started) {
         return;
     }
@@ -420,7 +422,7 @@ void sound_mix(float *lr, u32 frames)
         }
         part = frames < frames_left ? frames : frames_left;
         synth_render(lr, part);
-        lr += 2 * part;
+        lr += 2 * SYNTH_FINE * part;
         frames -= part;
         frames_left -= part;
     }

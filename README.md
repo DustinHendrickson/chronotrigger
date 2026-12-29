@@ -137,7 +137,9 @@ the certified decompilation, routine by routine: no processor instructions
 run, and there is no imitated video chip, transfer, sound chip or bus. The
 decompilation stays as it is, the record the native game was written from.
 
-- **English and Japanese** in one program, changed while you play.
+- **Three languages** in one program, changed while you play: the American and
+  the Japanese script, and a restored English one that says what was left out in
+  1995 ([RESTORED.md](docs/ct/native/RESTORED.md)).
 - **The picture takes the window's shape**, from 8:7 to 32:9, with new scenery
   made of the game's own art where a place ends; 4:3 is the original's picture
   ([WIDE_VIEW.md](docs/ct/native/WIDE_VIEW.md)).
@@ -161,20 +163,20 @@ decompilation stays as it is, the record the native game was written from.
 How it is built is in [BUILD.md](docs/ct/native/BUILD.md), its design and rules
 in [PLAN.md](docs/ct/native/PLAN.md).
 
-### Playing it: the Builder
+### Playing it
 
-[Chrono Trigger Builder](builder/README.md) makes the game from your own two
-ROMs, and from the PlayStation version's disc if you have it. It is an app of
-its own: nothing has to be installed or compiled, and it holds no game data.
+The [Releases page](https://github.com/jeff-strutb/chronotrigger/releases) has
+the finished game for the Mac, Windows, Linux (x86-64 and ARM), Android, the
+iPhone and iPad. It holds no game data: the first time it starts, it asks for
+your own two ROMs, and for the PlayStation version's disc and the DS version's
+cartridge if you have them, checks them by MD5 and makes its data from them.
+After that they are not needed any more, by updates either.
 
-| The Builder on | builds for |
-|---|---|
-| macOS | the Mac, the iPhone and iPad, Android on ARM or x86-64 |
-| Windows | Windows, Android on ARM or x86-64 |
-| Linux, x86-64 or ARM | Linux on either processor, Android on ARM or x86-64 |
-
-Your files are checked by MD5. `builder/build.sh` builds it for all three
-systems.
+Your saved games are in the game's own folder, so **deleting it deletes them**:
+in `saves` beside the game on Windows and Linux, in `Chrono Trigger Data`
+beside the app on the Mac, and inside the app on phones and tablets.
+[release/README.md](release/README.md) has the rest, and how the downloads are
+built.
 
 ## Current Status
 
@@ -319,7 +321,7 @@ provenance check.
     .githooks/              the hooks that run them
     docs/ct/                the standard, how to write and check a routine, the sound driver, the pictures
     native/ct/              the native game
-    builder/                Chrono Trigger Builder, which makes the native game from a player's own ROMs
+    release/                what builds, checks and publishes the downloads
     references/             your ROMs (not tracked)
     build/                  everything generated (not tracked)
 

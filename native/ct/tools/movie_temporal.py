@@ -11,7 +11,12 @@ import numpy as np
 sys.path.insert(0, str(Path.cwd()))
 from net7 import Net, mx, nn, opt, twice
 
-out = Path('temporal')
+contours = '--contours' in sys.argv
+out = Path('contour' if contours else 'temporal')
+checkpoint = Path('sequence/selected' if contours else 'library')
+# Exclude the native playback benchmark intervals, including the warm-up frames.
+starts = dict(zip('opening robo reptites masamune magus dactyls epoch ocean_palace ending ending_last ending_written ending_last_written'.split(),
+                  (147,125,265,425,330,232,151,355,1130,210,1130,210)))
 for folder in ('l', 'in'):
     (out / folder).mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(715)
@@ -21,7 +26,7 @@ parts = json.loads(Path('parts.json').read_text())['parts']
 train, valid, filtered = [], [], []
 evaluate = '--evaluate' in sys.argv
 if evaluate:
-    stabilize = ctypes.CDLL(str(out/'filter.dylib')).movie_temporal
+    stabilize = ctypes.CDLL('temporal/filter.dylib').movie_temporal
     stabilize.argtypes = [ctypes.c_void_p, ctypes.c_bool]
     stabilize.restype = None
 H, W, S = 178, 320, 40
@@ -36,6 +41,8 @@ def unpack(row):
 # Reserve complete scenes per film. Never span a cut or share a frame between splits.
 for film in sorted({r[0] for r in parts}):
     centers = [(a+b)//2 for name,a,b,_ in parts if name == film and b-a >= 6]
+    if contours:
+        centers = [n for n in centers if not starts[film]-3 <= n <= starts[film]+28]
     rng.shuffle(centers)
     frames = sorted(n+k for n in centers for k in (-1,0,1))
     (out/'l'/film).write_text(''.join(f'{i}\n' for i in frames))
@@ -70,6 +77,13 @@ def metrics(model, x, target_y, target_c):
     src = x[:,7:-7,7:-7,1:]
     change = mx.maximum(mx.abs(src[::3]-src[1::3]), mx.abs(src[2::3]-src[1::3]))
     mask = mx.exp(-mx.sum((change*55)**2,axis=-1))
+    if contours:
+        # Emphasize stationary dark lines, including both sides of thin curves.
+        mid = x[1::3,6:-6,6:-6,1:2]
+        pool = nn.MaxPool2d(3,1)
+        low, high = -pool(-mid), pool(mid)
+        dark = ((low < 72/255) & (high-low > 48/255))[...,0]
+        mask = mx.exp(-mx.sum((change*35)**2,axis=-1))*(1+14*dark)
     def jitter(a, scale):
         diff = a[1::3] - .5*(a[::3]+a[2::3])
         energy = (diff**2).reshape(-1,S-14,scale,S-14,scale,a.shape[-1]).mean((2,4,5))
@@ -96,8 +110,9 @@ def batches(rows):
 def fit(width):
     base, model = Net(width), Net(width)
     for net in (base,model):
-        net.load_weights(f'library/c{width}/library.safetensors')
-    optimizer = opt.Adam(learning_rate=0.000012)
+        net.load_weights(str(checkpoint/f'c{width}/library.safetensors'))
+    rate = opt.cosine_decay(5e-6,6*((len(train)+5)//6),3e-7) if contours else 0.000012
+    optimizer = opt.Adam(learning_rate=rate)
     grad = nn.value_and_grad(model,loss)
     state = [model.state,optimizer.state]
     @partial(mx.compile, inputs=state, outputs=state)
@@ -110,7 +125,7 @@ def fit(width):
         print(width,epoch,'RMS anchor, luma, chroma, source',255*np.sqrt([a,y,c,s]))
         return a+3*y+2*c
     best = score(0)
-    for epoch in range(1,5):
+    for epoch in range(1,7 if contours else 5):
         rng.shuffle(train)
         for x in batches(train):
             mx.eval(step(x),state)
@@ -134,8 +149,8 @@ def export(model,width):
 
 def compare(width):
     base, model = Net(width), Net(width)
-    base.load_weights(f'library/c{width}/library.safetensors')
-    model.load_weights(f'temporal/c{width}/library.safetensors')
+    base.load_weights(str(checkpoint/f'c{width}/library.safetensors'))
+    model.load_weights(str(out/f'c{width}/library.safetensors'))
     # Use the exact same source mask for all variants, including the filtered input.
     for label,network,inputs in [('old',base,valid), ('trained',model,valid), ('combined',model,filtered)]:
         scores = []

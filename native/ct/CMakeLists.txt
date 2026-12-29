@@ -21,14 +21,20 @@ endif()
 add_subdirectory(${NSHVC_ROOT} nshvc)
 include(${NSHVC_ROOT}/cmake/NshvcGame.cmake)
 file(GLOB_RECURSE game_sources CONFIGURE_DEPENDS src/*.c)
-# The builder's copies (builder/) have no data of the game in them: it adds that on the player's own computer.
+# A release has no data of the game in it: it asks for the player's own copies when it is first started (setup/setup.h),
+# and makes the data of them by what release/data.sh has put in CT_SETUP_DATA.
 option(CT_DATA "the game's data goes into the package" ON)
+set(CT_SETUP_DATA "" CACHE PATH "without CT_DATA: the folder that release/data.sh made")
+set(CT_GTK_INCLUDE "" CACHE STRING "without CT_DATA, for Linux: the folders of GTK 3's headers. It is loaded, not linked")
+set(CT_VERSION "0.0" CACHE STRING "without CT_DATA: the release's version, MAJOR.MINOR")
 set(game_assets "")
 if(CT_DATA)
   if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/assets/game.dat)
     message(FATAL_ERROR "assets/game.dat is missing: make it with tools/convert.py")
   endif()
   set(game_assets ASSETS assets)
+elseif(NOT EXISTS "${CT_SETUP_DATA}/sums.h")
+  message(FATAL_ERROR "CT_SETUP_DATA is no folder that release/data.sh made")
 endif()
 # Phones cut an icon to their own shape, so theirs fills the square (icon/make.sh).
 set(game_icon icon/icon.png)
@@ -73,6 +79,37 @@ else()
   message(FATAL_ERROR "ct: the game's state can be kept together by Clang, or for Windows by GCC (src/system/state.h)")
 endif()
 
+# The setup is no part of the game's state either, so its files come before the first mark. Its converter gives the same bytes
+# on every system only if the compiler leaves its floating point as it is written.
+if(NOT CT_DATA)
+  file(GLOB setup_convert CONFIGURE_DEPENDS setup/convert/*.c)
+  set(setup_sources setup/setup.c setup/places.c setup/setup_start.c setup/files.c setup/md5.c ${setup_convert}
+    ${CT_SETUP_DATA}/field_side_patches.c ${CT_SETUP_DATA}/restored_recipe.c)
+  set_source_files_properties(${setup_sources} PROPERTIES
+    COMPILE_OPTIONS "-O2;-ffp-contract=off;-fno-tree-vectorize;-fno-tree-slp-vectorize")
+  if(NSHVC_HOST STREQUAL "macos" OR NSHVC_HOST STREQUAL "ios")
+    enable_language(OBJC)
+    list(APPEND setup_sources setup/setup_${NSHVC_HOST}.m)
+    set_source_files_properties(setup/setup_${NSHVC_HOST}.m PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-Wno-unused-parameter")
+  else()
+    list(APPEND setup_sources setup/setup_${NSHVC_HOST}.c)
+  endif()
+  if(CMAKE_C_COMPILER_ID STREQUAL "GNU")      # (setup_begin takes no folder so long that a path in it would be cut)
+    set_source_files_properties(setup/places.c PROPERTIES COMPILE_OPTIONS "-O2;-Wno-format-truncation")
+  endif()
+  if(NSHVC_HOST STREQUAL "windows")
+    enable_language(RC)
+    list(APPEND setup_sources setup/setup_windows.rc)
+    set_source_files_properties(setup/setup_windows.rc PROPERTIES
+      OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/setup/setup_windows.manifest)
+    string(REPLACE "." ";" version ${CT_VERSION})
+    list(GET version 0 version_major)
+    list(GET version 1 version_minor)
+    file(CONFIGURE OUTPUT version.h CONTENT "#define CT_VERSION \"@CT_VERSION@\"\n#define CT_VERSION_MAJOR @version_major@\n#define CT_VERSION_MINOR @version_minor@\n" @ONLY)
+  endif()
+  list(PREPEND ordered_sources ${setup_sources})
+endif()
+
 nshvc_game(ct SOURCES ${ordered_sources} ${game_assets} SHADERS shaders ICON ${game_icon} TITLE "Chrono Trigger")
 target_include_directories(ct PRIVATE src)
 target_compile_definitions(ct PRIVATE ${state_definitions})
@@ -80,9 +117,32 @@ option(CT_ENGLISH_ONLY "game.dat was made with convert.py --english-only: there 
 if(CT_ENGLISH_ONLY)
   target_compile_definitions(ct PRIVATE CT_ENGLISH_ONLY)
 endif()
+if(NOT CT_DATA)
+  target_include_directories(ct PRIVATE setup setup/convert ${CT_SETUP_DATA})
+  target_compile_definitions(ct PRIVATE CT_SETUP)
+  if(NSHVC_HOST STREQUAL "ios")
+    target_link_libraries(ct PRIVATE "-framework UniformTypeIdentifiers")
+  elseif(NSHVC_HOST STREQUAL "windows")
+    target_include_directories(ct PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+    target_link_libraries(ct PRIVATE comctl32 ole32 shell32 uuid)
+  elseif(NSHVC_HOST STREQUAL "linux")
+    target_link_libraries(ct PRIVATE ${CMAKE_DL_LIBS})
+    set_source_files_properties(setup/setup_linux.c PROPERTIES INCLUDE_DIRECTORIES "${CT_GTK_INCLUDE}")
+  endif()
+  if(ANDROID OR NSHVC_HOST STREQUAL "ios")
+    target_compile_definitions(ct PRIVATE SETUP_PHONE)
+  endif()
+endif()
+# The pause screen offers the filter where the engine has it.
+set(engine_header ${NSHVC_ROOT}/include/nshvc/nshvc.h)
+file(STRINGS ${engine_header} engine_filter REGEX "nshvc_display_filter")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${engine_header})
+if(engine_filter)
+  target_compile_definitions(ct PRIVATE CT_FILTER)
+endif()
 target_compile_options(ct PRIVATE -std=gnu11 -Wall -Wextra -fno-common)
 
-# Phones and tablets are held on their side: no upright picture. The engine leaves that to the game (builder/ has packages of
+# Phones and tablets are held on their side: no upright picture. The engine leaves that to the game (release/ has packages of
 # its own that say the same).
 function(add_to_package file before added)
   file(READ ${file} text)
@@ -101,14 +161,51 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     "\t<key>UIRequiresFullScreen</key><true/>\n\t<key>UISupportedInterfaceOrientations</key>${sides}\n\t<key>UISupportedInterfaceOrientations~ipad</key>${sides}\n")
 endif()
 
-# Keep the trained weights in the executable, including in data-free builder packages.
-if(APPLE AND NSHVC_HOST MATCHES "^(macos|ios)$")
+# Keep the trained weights in the executable, including in a release, which has none of the game's data.
+set(movie_models "${CMAKE_CURRENT_SOURCE_DIR}/models")
+set(movie_weights "${movie_models}/c96.bin;${movie_models}/c160.bin")
+if(NSHVC_RENDER STREQUAL "metal")
   enable_language(OBJC)
   target_sources(ct PRIVATE src/movie/movie_gpu.m)
-  target_compile_definitions(ct PRIVATE CT_MOVIE_METAL)
+  target_compile_definitions(ct PRIVATE CT_MOVIE_GPU)
   set_source_files_properties(src/movie/movie_gpu.m PROPERTIES
     COMPILE_OPTIONS "-fobjc-arc"
-    COMPILE_DEFINITIONS "MODEL_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/models/\""
-    OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/models/c96.bin;${CMAKE_CURRENT_SOURCE_DIR}/models/c160.bin")
-  target_link_libraries(ct PRIVATE "-framework MetalPerformanceShadersGraph")
+    COMPILE_DEFINITIONS "MODEL_DIR=\"${movie_models}/\""
+    OBJECT_DEPENDS "${movie_weights}")
+  target_link_libraries(ct PRIVATE "-framework MetalPerformanceShaders" "-framework MetalPerformanceShadersGraph")
+elseif(NSHVC_RENDER MATCHES "^(vulkan|d3d11|d3d12)$")
+  target_compile_definitions(ct PRIVATE CT_MOVIE_GPU)
+  set(movie_shader "${CMAKE_CURRENT_SOURCE_DIR}/compute/movie.hlsl")
+  if(NSHVC_RENDER STREQUAL "vulkan")
+    find_program(GLSLANG_VALIDATOR glslangValidator REQUIRED NO_CMAKE_FIND_ROOT_PATH)
+    set(movie_program "${CMAKE_CURRENT_BINARY_DIR}/movie.spv")
+    add_custom_command(OUTPUT "${movie_program}"
+      COMMAND "${GLSLANG_VALIDATOR}" -D -g0 -V -S comp -e main -o "${movie_program}" "${movie_shader}"
+      DEPENDS "${movie_shader}" VERBATIM)
+    target_sources(ct PRIVATE compute/vulkan.c "${movie_program}")
+    if(NSHVC_VULKAN_INCLUDE)
+      target_include_directories(ct PRIVATE "${NSHVC_VULKAN_INCLUDE}")
+    endif()
+  else()
+    set(movie_program "${movie_shader}")
+    target_sources(ct PRIVATE compute/direct3d.c)
+    if(NSHVC_RENDER STREQUAL "d3d12")
+      if(DEFINED ENV{DXC} AND NOT "$ENV{DXC}" STREQUAL "")
+        set(movie_dxc "$ENV{DXC}")
+      else()
+        find_program(movie_dxc dxc HINTS "${NSHVC_ROOT}/build/tools/dxc/bin" REQUIRED NO_CMAKE_FIND_ROOT_PATH)
+      endif()
+      set(movie_dxil "${CMAKE_CURRENT_BINARY_DIR}/movie.dxil")
+      add_custom_command(OUTPUT "${movie_dxil}"
+        COMMAND "${movie_dxc}" -T cs_6_0 -E main -Fo "${movie_dxil}" "${movie_shader}"
+        DEPENDS "${movie_shader}" VERBATIM)
+      target_sources(ct PRIVATE "${movie_dxil}")
+      target_compile_definitions(ct PRIVATE CT_D3D12)
+      set_property(SOURCE compute/network.c APPEND PROPERTY COMPILE_OPTIONS "-DMOVIE_DXIL=\"${movie_dxil}\"")
+    endif()
+  endif()
+  target_sources(ct PRIVATE compute/network.c)
+  set_source_files_properties(compute/network.c PROPERTIES
+    COMPILE_DEFINITIONS "MODEL_DIR=\"${movie_models}/\";MOVIE_PROGRAM=\"${movie_program}\""
+    OBJECT_DEPENDS "${movie_weights};${movie_program};${movie_dxil}")
 endif()

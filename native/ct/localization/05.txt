@@ -1,0 +1,145 @@
+# After Lavos: the King's hall, the moonlight parade, the partings at the Gate, Marle's bell
+0 s
+1 h V s [Lavos is gone,>Lavos is dead,]
+2 s
+3 s
+4 s
+5 s
+6 s
+7 s
+8 s
+9 s
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 s
+20 s
+21 s
+22 s
+23 s
+24 s
+25 s
+26 s
+27 s
+28 h M s [and gave us hope.>and taught us what it means to be "healthy."]  # genki: Doan's word from the dome
+29 h T s [You fought>You defeated]
+30 s
+31 s
+32 s
+33 s
+34 s
+35 x T KING: I am ashamed. / Peace made me soft, and I thought of nothing but myself...{page}...when it was time to think of the kingdom, and of this whole planet!
+36 s
+37 s
+38 s
+39 s
+40 s
+41 s
+42 s
+43 x M {Marle}: Father! / The people in town are acting strange!{page}KING: Where have you been, {marle}? / Always hopping about! / Settle down a little.{page}And you're dressed up as a human again, I see...  # the ending in which all are frogs
+44 s
+45 s
+46 h T s [We found this 400 year old wedding album in the treasury.>I was just going to watch the film of our ancestors' wedding, 400 years ago.{page}We found it while we were tidying up the treasury.]
+47 x T {Marle}: ??? / Ribbit ribbit ribbit...
+48 s
+49 s
+50 s
+51 s
+52 s
+53 s
+54 s
+55 s
+56 s
+57 s
+58 x A LARA: Honey, don't just sit there and drink! / Dance with me!
+59 s
+60 x A TABAN: Ahh! / Booze never tastes better than at a festival!
+61 x A TABAN: {Crono}! / Come on, have a drink yourself! / You're the Hero today!
+62 s
+63 s
+64 s
+65 x M MELCHIOR: Perhaps an age has come that has no need of swords.{page}It's the end of my days as a swordsmith, but when I look up at these stars, I find I don't mind at all.
+66 s
+67 x F {Frog}: Each of us to his own time.
+68 x M {Robo}: Now that Lavos is dead, the power of the Gates is fading...
+69 s
+70 s
+71 s
+72 s
+73 s
+74 h F s [dummie!>dummy!]
+75 x FT {Frog}: 'Tis a boisterous crowd! / But when I think that they may be mine own forebears, I can scarce turn my back on them...{page}Come, Your Majesty, Queen Leene awaits. / Let us, too, take our leave.
+76 s
+77 s
+78 s
+79 s
+80 s
+81 x T {Robo}: {Lucca}, I will be fine in the future, too.
+82 x T {Robo}: {Lucca}, I will be fine in the future, too.
+83 s
+84 s
+85 s
+86 s
+87 x P {Lucca}: You idiot, {Robo}! You idiot! / If you're sad, then BE sad! / You're only making me even sadder!!
+88 s
+89 s
+90 s
+91 s
+92 s
+93 s
+94 x T {Marle}: Traveling through time... / It's too heavy a burden.
+95 h M s [Its job is finished.>Though then we'll never see the others again...]
+96 s
+97 s
+98 s
+99 s
+100 s
+101 s
+102 x T {Marle}: {Lucca}, you don't mean...
+103 x N {Lucca}: Don't we still have a tiiime machiiine? ♡
+104 s
+105 s
+106 s
+107 s
+108 s
+109 s
+110 x M {Lucca}: I think it was something else... / Something great and warm, that wanted to show us all those different times.
+111 s
+112 s
+113 s
+114 s
+115 h V s [get {Crono} back?>bring {Crono} back to life?]
+116 s
+117 s
+118 s
+119 s
+120 s
+121 s
+122 s
+123 s
+124 s
+125 s
+126 s
+127 s
+128 s
+129 s
+130 s
+131 s
+132 s
+133 s
+134 s
+135 s
+136 x T {Marle}: Hnngh!
+137 s
+138 s
+139 s
+140 s
+141 h T s [Daddy... I hate to say this but...>Thank you... / But...]
+142 s
+143 s

@@ -1,0 +1,255 @@
+# Prehistory: the hunting range, Ioka village and its feast, the Reptite lair, the trading hut (the DS version's cmes2)
+0 s
+1 s
+2 h M s [An unlikely>By all rights, such a] [form.>form should not exist.]
+3 s
+4 s
+5 s
+6 s
+7 s
+8 s
+9 x T {Robo}: It appears they have changed their target...to us!
+10 s
+11 s
+12 x M {Robo}: Do not provoke her. / She is in an extremely agitated state.
+13 s
+14 x P {Lucca}: Oh, so you want a fight, do you?!
+15 s
+16 x T {Robo}: Her explosive strength, too, is far beyond that of a human.
+17 d N
+18 d S
+19 s
+20 x S {Lucca}: You've certainly caught the eye of a wild one, {Crono}...
+21 d S
+22 d S
+23 d S
+24 d N
+25 d N
+26 h T s [It's because I'm a robot.>That is because I am not like the others. I am a robot.]
+27 s
+28 x M {Robo}: I am a machine, built by humans in the shape of a human.
+29 h M d [No say word {Ayla} not know,>No say word {Ayla} not know!] [{Ayla} head go boom!>{Ayla} head go boom, like volcano!]
+30 s
+31 d N
+32 h M s [It is beyond her grasp.>I am afraid no explanation is possible that she would grasp.]
+33 s
+34 s
+35 s
+36 s
+37 h A s [We talk and eat. Dance! Eat! Fun!!>We make feast. / Drink! Dance! Fun!!]
+38 s
+39 s
+40 s
+41 x M Ioka village this way. / Follow {Ayla}, {crono}!
+42 s
+43 s
+44 s
+45 s
+46 s
+47 h M s [Hard to beat.>Need much strength to beat.]
+48 s
+49 s
+50 s
+51 s
+52 s
+53 s
+54 s
+55 s
+56 s
+57 s
+58 s
+59 s
+60 h T s [New friends here!>We have new friends!]
+61 s
+62 s
+63 s
+64 d N
+65 s
+66 s
+67 s
+68 d A
+69 s
+70 s
+71 d N
+72 x A {Marle}: You know, I'm starting to feel... / reeeally good...
+73 x A {Marle}: I'm gonna dance, too!♡
+74 x A {Marle}: This is the greeeatest!♡ / C'mon, {Crono}! Dance with me! * Sure. * Nah.
+75 d A
+76 d A
+77 x A {Lucca}: Urk...
+78 d A
+79 x A {Robo}: Th-this liquid... / It contains far too many impurities!
+80 h F s [Kino:>KINO:]
+81 d A
+82 s
+83 s
+84 s
+85 s
+86 s
+87 d A
+88 s
+89 s
+90 s
+91 s
+92 x A {Ayla}: Bring drink! Many, many drink!
+93 d A
+94 s
+95 x A {Ayla}: Bwaaah...!
+96 s
+97 d A
+98 d A
+99 s
+100 d A
+101 x A {Ayla}: Now, drink...
+102 x A {Ayla}: Cheeeeeers!!
+103 s
+104 d A
+105 s
+106 s
+107 d A
+108 x A {Robo}: G...good morning. / That liquid seems to have a peculiar effect on humans.
+109 s
+110 s
+111 s
+112 s
+113 s
+114 s
+115 s
+116 s
+117 s
+118 s
+119 s
+120 s
+121 s
+122 d A
+123 d A
+124 x A {Lucca}: Sorry to bother you with that hangover, but somebody stole something important while we slept!
+125 x A {Marle}: I know you feel sick, and I'm sorry, but something important was... / It was stolen from us.
+126 x A {Ayla}: Wh, what? / Must be Rept... Urp...
+127 s
+128 s
+129 h A s [come!>come... Urp!]
+130 h M s [Gone all morning.>No see since morning.]
+131 s
+132 s
+133 s
+134 s
+135 x T You look good!
+136 s
+137 s
+138 s
+139 h M s [Not ready yet.>We make ready for feast now.]
+140 s
+141 s
+142 s
+143 s
+144 h M d [And so the hairless apes arrive!>So the apes have arrived!]
+145 s
+146 h M d [Do you take me for a fool? No one would talk so easily if that were true.>I never expected you to talk so easily.]
+147 s
+148 s
+149 s
+150 s
+151 x M AZALA: ...But remember this. / This great land belongs to us, the Reptites!
+152 x P AZALA: We shall never surrender it to the likes of you apes!
+153 s
+154 h M s [Is the Gate Key okay?>The Gate Key isn't broken, is it?!]
+155 d M
+156 s
+157 s
+158 d A
+159 d A
+160 s
+161 h M d [We had a great time with you!>It was so much fun!]
+162 s
+163 x T KINO: Sorry, {crono}. / Kino get strong now. / More strong than {crono}!
+164 d A
+165 s
+166 s
+167 s
+168 s
+169 s
+170 s
+171 s
+172 s
+173 s
+174 s
+175 s
+176 s
+177 s
+178 s
+179 s
+180 s
+181 s
+182 s
+183 s
+184 s
+185 s
+186 s
+187 s
+188 s
+189 s
+190 s
+191 s
+192 s
+193 s
+194 s
+195 x T {middle} You got some Tonics.  # four of them: the Japanese gives no number
+196 s
+197 s
+198 s
+199 s
+200 s
+201 s
+202 s
+203 s
+204 h T s [{Ayla} had strange dream. Went to Mystic Mountains. Everyone lie there, hurt.>{Ayla} want to see {crono}. / Go to Mystic Mountain. / Everyone lie there, hurt.] [I carry back to hut.>{Ayla} carry all back to hut, alone.]
+205 s
+206 h M s [Yummy frog!>This frog BIG! / Is present?]
+207 x P {Frog}: Th...thou blithering fool! / More to the point, was there not a pale-faced knave in a cloak?!
+208 x T {Ayla}: No, only find you. / That one more tasty than you?
+209 x T {Frog}: ...So he hath escaped us.
+210 s
+211 s
+212 h M s [If {Magus}>The records were in error. / If {Magus}]
+213 x T {Lucca}: Come to think of it, {Magus} said that Lavos has existed since the ancient past...
+214 d M
+215 s
+216 s
+217 s
+218 s
+219 s
+220 s
+221 s
+222 s
+223 s
+224 s
+225 s
+226 h M s [When rain, rare monster appear!>When rain, very rare monster appear! / That one good catch!]
+227 x S Strong one become chief. / Man, woman, child, no matter. / Chief of Ioka, big bouncy curves!  # muchin puripuri: plump and bouncy, not muscles
+228 s
+229 s
+230 s
+231 s
+232 s
+233 s
+234 h M s [Everyone happy.>All wait long for this day.]
+235 s
+236 h S s [Me scared!>Me so scared, make little water.]
+237 s
+238 h M s [Reptites gone!>Reptites gone! Happy!!]
+239 s
+240 s
+241 s
+242 s
+243 s
+244 s
+245 s
+246 s
+247 s
+248 s
+249 s
+250 s
+251 s
+252 s
+253 s

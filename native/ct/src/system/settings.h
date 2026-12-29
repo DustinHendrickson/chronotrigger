@@ -1,6 +1,7 @@
 /*
  * settings.h: what the player has chosen for the program itself, apart from any saved game: the language, full screen
- * or a window, and the player's controls (input/controls.h). They are a file of their own beside the saved games.
+ * or a window, and the player's controls (input/controls.h). They are a file of their own beside the saved games. How the
+ * picture is shown is another (system/display.h).
  */
 #ifndef CT_SETTINGS_H
 #define CT_SETTINGS_H
@@ -15,7 +16,7 @@ bool settings_has_window(void);         /* a computer's: it can be full screen o
 bool settings_full_screen(void);
 void settings_switch_full_screen(void);
 
-bool settings_japanese(void);           /* the language asked for: the game follows when it can (system/language.h) */
-void settings_switch_language(void);
+Language settings_language(void);       /* the one asked for, there or not: the game follows when it can (system/language.h) */
+void settings_choose_language(Language of);
 
 #endif

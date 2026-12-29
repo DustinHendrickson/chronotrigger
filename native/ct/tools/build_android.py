@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """build_android.py [--abi arm64-v8a|x86_64] [--sdk DIR] [--java DIR] [--key FILE] [--out FILE]: the game as an Android
 package, with what native/ct/assets holds: game.dat, and the movies when they are there. For one's own phone: the package
-has the cartridge's data in it, so it is not to be given away. builder/ makes one from the player's files without any of
-the tools that this needs: the Android SDK (platforms;android-35, build-tools;35.0.0, an NDK), Java, and on PATH cmake,
+has the cartridge's data in it, so it is not to be given away. A download (release/README.md) has none, and asks for the
+player's files itself. This needs the Android SDK (platforms;android-35, build-tools;35.0.0, an NDK), Java, and on PATH cmake,
 ninja, glslangValidator and spirv-cross.
 
 The key is made the first time and has to be kept: Android puts a newer package over an older one only when both are
@@ -12,6 +12,9 @@ import argparse, glob, os, shutil, subprocess, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.dirname(HERE)
 ROOT = os.path.dirname(os.path.dirname(GAME))
+sys.path.insert(0, HERE)
+from convert import pack
+
 PACKAGE = 'com.ctfork.chronotrigger'
 PASSWORD = 'android'                    # of a key file that never leaves this computer
 
@@ -46,7 +49,8 @@ def main():
     exe, script = ('.exe', '.bat') if windows else ('', '')
 
     build = os.path.join(GAME, 'build', 'android-' + options.abi)
-    english = os.path.getsize(os.path.join(GAME, 'assets', 'game.dat')) < 26 * 1000 * 1000
+    english = not any(language == pack.JAPANESE and name == 'dialogue_texts_00' for language, name, *_ in
+                      pack.read(os.path.join(GAME, 'assets', 'game.dat')))
     run('cmake', '-S', GAME, '-B', build, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DNSHVC_ROOT=' + options.engine.replace('\\', '/'),
         '-DNSHVC_HOST=android', '-DNSHVC_RENDER=vulkan', '-DNSHVC_PYTHON=' + sys.executable.replace('\\', '/'),
         '-DCT_ENGLISH_ONLY=' + ('ON' if english else 'OFF'), '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON',
@@ -64,10 +68,10 @@ def main():
     for path in glob.glob(os.path.join(made, 'assets', 'shaders', '*.spv')):
         shutil.copy(path, os.path.join(package, 'assets', 'shaders'))
     count = subprocess.run(['git', '-C', ROOT, 'rev-list', '--count', 'HEAD'], capture_output=True, text=True).stdout.strip()
-    with open(os.path.join(ROOT, 'builder', 'VERSION')) as file:
+    with open(os.path.join(ROOT, 'release', 'VERSION')) as file:
         version = file.read().strip()
-    with open(os.path.join(ROOT, 'builder', 'android', 'AndroidManifest.xml'), encoding='utf-8') as file:
-        manifest = file.read().replace('com.strutb.@PROG@', PACKAGE).replace('@TITLE@', 'Chrono Trigger')
+    with open(os.path.join(HERE, 'android', 'AndroidManifest.xml'), encoding='utf-8') as file:
+        manifest = file.read().replace('@PACKAGE@', PACKAGE).replace('@TITLE@', 'Chrono Trigger')
     with open(os.path.join(package, 'AndroidManifest.xml'), 'w', encoding='utf-8') as file:
         file.write(manifest)
 

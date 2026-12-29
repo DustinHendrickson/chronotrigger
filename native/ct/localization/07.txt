@@ -1,0 +1,111 @@
+# The ruined future: Johnny's race, Robo mended, the Factory, the domes
+0 s
+1 s
+2 s
+3 s
+4 h M s [You lowlifes can call me Johnny.>You lowlifes can call me Johnny. / I'm the leader of this pack.] [Part of an old highway leads through these ruins. Think you can beat me in a bike race?>You wanna get across to the other continent? Then you gotta race me on the old highway up ahead!]
+5 s
+6 s
+7 s
+8 s
+9 x T ROBOT: He's cool! He's cool! / Johnny's way, WAY cool!
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 s
+20 s
+21 s
+22 s
+23 s
+24 s
+25 s
+26 s
+27 s
+28 s
+29 s
+30 s
+31 s
+32 h T s [Mid Ethers.>Mid Tonics.]
+33 s
+34 s
+35 s
+36 s
+37 s
+38 s
+39 h T s [pity them don't you?>understand how they feel, don't you?]
+40 s
+41 s
+42 s
+43 s
+44 s
+45 s
+46 s
+47 s
+48 s
+49 s
+50 s
+51 s
+52 s
+53 s
+54 s
+55 s
+56 s
+57 h M s [That won't do at all!>That's not cute at ALL!]
+58 s
+59 s
+60 s
+61 s
+62 x T {Lucca}: Hey, {Robo}. / There's something I'd like to ask you...
+63 s
+64 s
+65 x V {Lucca}: This is hard to say, but... / {Robo}, while you were out cold, the people here probably all...
+66 s
+67 x T {Robo}: Then why have you come to this place?
+68 s
+69 s
+70 s
+71 s
+72 s
+73 s
+74 s
+75 s
+76 s
+77 s
+78 s
+79 s
+80 s
+81 s
+82 s
+83 s
+84 s
+85 s
+86 s
+87 d T
+88 s
+89 d T
+90 d T
+91 d M
+92 s
+93 s
+94 s
+95 s
+96 x T {Lucca}: It was just a teensy bit of major surgery, that's all!
+97 x T {Robo}: {Lucca}, I, too, have found something I want to do. / I want to go with you.
+98 d N
+99 x T {Robo}: I, too, wish to see it with my own eyes.{page}Where your deeds will lead the humans... / No, where they will lead all life on this planet.
+100 s
+101 s
+102 s
+103 s
+104 s
+105 s
+106 s
+107 s
+108 s
+109 s

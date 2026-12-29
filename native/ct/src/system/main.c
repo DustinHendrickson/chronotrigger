@@ -26,6 +26,9 @@
 #include "video/picture.h"
 #include "video/screen_filter.h"
 #include "video/view.h"
+#ifdef CT_SETUP
+#include "setup.h"
+#endif
 
 static const FrameWork *frame_work;
 STATE_LINK(frame_work);
@@ -158,17 +161,17 @@ static void draw(float between)
 }
 
 /* On the audio thread. */
-static void mix(float *lr, u32 frames)
+static void mix(float *lr, u32 fine_frames)
 {
-    sound_mix(lr, frames);
-    movie_mix(lr, frames);
+    sound_mix(lr, fine_frames);
+    movie_mix(lr, fine_frames);
 }
 
 int main(int argc, char **argv)
 {
     static const nshvc_game game = {
         .title = "Chrono Trigger",
-        .id = "chrono-trigger",         /* where the saved games are */
+        .id = "chrono-trigger",
         .update_hz = 60,
         .init = init,
         .update = update,
@@ -176,8 +179,15 @@ int main(int argc, char **argv)
         .run_ahead = STATE_RUNS_AHEAD ? FRAMES_LATE_MOST : 0,
         .ahead = run_ahead,
         .music = { .hz = SOUND_TICK_HZ, .tick = sound_tick, .queue_bytes = SOUND_QUEUE_BYTES,
-                   .mix = mix }
+                   .mix_fine = mix }
     };
 
+#ifdef CT_SETUP
+    int status;
+
+    if (!setup_start(argc, argv, &status)) {
+        return status;
+    }
+#endif
     return nshvc_run(&game, argc, argv);
 }

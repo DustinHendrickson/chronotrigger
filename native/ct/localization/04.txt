@@ -1,0 +1,107 @@
+# Lucca's house, Lara and Taban, the Factory, the trial and the prison
+0 s
+1 s
+2 d T
+3 s
+4 h T s [two-legged, walking humanoid robots are virtually impossible to create.>making a small robot that walks on two legs with perfect balance is tougher than I thought.]
+5 x M TABAN: Here, I got us some apples with what we earned today!
+6 s
+7 h F s [friend right?>friends, right?]
+8 s
+9 s
+10 s
+11 s
+12 h M s [for my, daughter!>for my daughter! / Take good care of it!]
+13 d T
+14 x M "6/24/990 AD / Dad promised to go hiking with me, but blew me off again for his research.{page}I don't get it at all... But I don't care! I'm going to grow up to be a regular bride, so I don't NEED to know any science!"
+15 s
+16 s
+17 s
+18 s
+19 x M LARA: Oh no...! It's no use... / Darling!!
+20 s
+21 s
+22 x T 7/2/990 AD / Thank goodness!{page}I'm going to learn a bit about machines, so I'll be ready if anything like that ever happens again.
+23 s
+24 s
+25 s
+26 s
+27 s
+28 s
+29 s
+30 s
+31 s
+32 s
+33 h V s [area Right>area / Right] [you'll be in danger.>you may lose your life.]
+34 s
+35 s
+36 s
+37 s
+38 h M s [Good to see you!>You are alive! I am glad!]
+39 s
+40 h T s [You have been tainted.>You are no friend of ours.]
+41 s
+42 s
+43 s
+44 s
+45 s
+46 s
+47 s
+48 s
+49 s
+50 h V s [But they'll destroy you!>But you'll die!]
+51 s
+52 s
+53 s
+54 s
+55 s
+56 s
+57 d T
+58 s
+59 s
+60 h V s [just got creamed!>is going to die!]
+61 s
+62 s
+63 s
+64 s
+65 s
+66 h M s [It's an ancestral will.>It's the will of a distant ancestor of the Guardias.] [Millienal>Millennial]
+67 s
+68 s
+69 s
+70 s
+71 s
+72 s
+73 s
+74 s
+75 s
+76 s
+77 s
+78 s
+79 s
+80 h M s [Guilty!!!>Four say guilty, one says not guilty. / The King is guilty!!!]
+81 s
+82 s
+83 s
+84 s
+85 s
+86 s
+87 s
+88 h F s [set up!>setup!]
+89 s
+90 s
+91 s
+92 d T
+93 s
+94 h T s [It's not the plot you think! I'm here to avenge my ancestors!>YOU are the ones who should give up! My family's grudge, handed down through the generations, will be avenged here and now!]
+95 s
+96 s
+97 s
+98 s
+99 s
+100 h M d [{Crono}, and ask>{Crono}, and ask]
+101 h M s [How sad! It has taken me so long>I'm ashamed to say it has taken me until now] [Welcome him warmly.>Welcome them both with open arms.] [It will be a day you remember forever.>For it will be a wonderful day for you, too, one you'll never forget.]
+102 h T s [You were so young!>You were so young, perhaps you don't remember.] ["Daddy, it's fun having all my favorite people here!">"Daddy, there's so many people I love! Lots and lots!"] [quite peacefully.>with a smile on her face.]
+103 s
+104 s
+105 h T s [for doubting you.>for being so selfish.]

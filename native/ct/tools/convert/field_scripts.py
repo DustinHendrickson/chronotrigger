@@ -11,7 +11,7 @@ To find the commands their lengths are needed, and the ways through a script.
 """
 import struct
 
-from . import pack as packing
+from . import pack as packing, the_end
 from .text import texts
 
 packing.share('own_scripts')
@@ -125,7 +125,7 @@ def build(rom, pack):
         if number not in used or 231 <= number <= 235 or 320 <= number <= 322 and not rom.jp:
             scripts.append(b'')
             continue
-        block = bytearray(rom.unpack(place))
+        block = the_end.script(number, bytearray(rom.unpack(place)))
         script = memoryview(block)[1:]
         for at in commands_of(script, block[0]):
             command = script[at]

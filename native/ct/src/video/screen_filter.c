@@ -102,7 +102,7 @@ void screen_filter_draw(void)
     };
 
     display_size(&now.wide, &now.high);
-    if (now.filter == FILTER_NONE || now.wide <= 0 || now.high <= 0 || now.picture_high <= 0
+    if (now.filter == FILTER_NONE || now.filter == FILTER_TUBE || now.wide <= 0 || now.high <= 0 || now.picture_high <= 0
         || !image_fits((u32)now.wide, (u32)now.high)) {
         nshvc_overlay_set(FILTER_OVERLAY, (nshvc_image){ 0 }, NULL, 0);
         return;

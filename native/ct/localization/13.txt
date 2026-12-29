@@ -1,0 +1,245 @@
+# The Middle Ages: Guardia castle in 600 AD, the queen who is not the queen, the kitchen, the war and its end
+0 s
+1 s
+2 h P s [Check out that hair!>Don't know your face. And check out that hair!] [Now beat it, shrimp!>Now beat it, shrimp! / Keep hanging around here and we'll lock you up!]
+3 s
+4 h M s [This is a friend of mine!>He was of great help to me. / Receive him as our guest!]
+5 s
+6 s
+7 s
+8 s
+9 s
+10 s
+11 s
+12 s
+13 h M s [We can talk about this later. Please rest in the Knights quarters, downstairs, to the left.>I shall tell the Knight Captain about you. / Please rest in the Knights' quarters, downstairs, to the left.]
+14 s
+15 s
+16 s
+17 s
+18 s
+19 s
+20 s
+21 x T The Queen was only a girl when she came to this castle, more than 10 years ago. / She still looks so youthful!{page}But since she came back, she looks even younger...
+22 s
+23 s
+24 s
+25 s
+26 s
+27 h M s [didn't I, {Crono}?>didn't I, {Crono}? / You came for me!]
+28 h F s [calls me, Leene!>keeps calling me Leene!]
+29 s
+30 s
+31 s
+32 s
+33 s
+34 x M {Marle}: I'm scared! / It's like...I'm disappearing! / Help me, {crono}...
+35 x M ...{page}Honestly! Whatever the age, women do love their gossip.
+36 s
+37 s
+38 s
+39 s
+40 s
+41 s
+42 h M s [out of the castle!>out of the castle! / I never heard a thing!]
+43 s
+44 h F s [Knight's quarters is>Knights' quarters are]
+45 s
+46 s
+47 s
+48 x P I'll eat my fill, then beat {Magus}'s troops to a pulp!
+49 s
+50 s
+51 s
+52 s
+53 s
+54 s
+55 s
+56 x T No amateurs in my kitchen!
+57 s
+58 s
+59 s
+60 s
+61 h P s [What are you fussing about?>Ah, shut up!] [not the only one who's fighting out there!>not the only ones putting your lives on the line!]
+62 x P KNIGHT CAPTAIN: Hmph! I have no time to eat what a coward has cooked. / But see that my men are fed well.
+63 x T CHEF: Shut your trap! / I don't need YOU to tell me that!
+64 x T That fool...he thinks those knights of his are the only ones fighting!
+65 s
+66 s
+67 s
+68 x V My husband chose this life because he can't stand people killing each other.
+69 s
+70 s
+71 s
+72 s
+73 s
+74 s
+75 s
+76 h M s [You don't know of Sir Cyrus?!>You don't know of Sir Cyrus, the great hero?!]
+77 s
+78 x R Long ago, a beast called Yakra lived in the western forest, and no one would go near it.{page}But since the cathedral was built there, the beasts have vanished. / Truly, God protects us!
+79 s
+80 s
+81 s
+82 s
+83 h M s [I think he's a spy!>Maybe he's a spy for {Magus}!]
+84 h R s [The Chancellor's a decent man.>The Chancellor's become a very pious man.] [to the cathedral everyday.>to the cathedral every day to pray.]
+85 s
+86 s
+87 s
+88 s
+89 s
+90 x T {Lucca}: And this is our kingdom, all right...but from a long, LONG time ago!
+91 s
+92 s
+93 x T {Lucca}: Something must have happened to the Queen of this era. / So that girl, her descendant... / Her very existence is...
+94 s
+95 s
+96 x N {Frog}: I failed to protect Queen Leene. / I have disgraced myself, Sire.
+97 s
+98 s
+99 s
+100 s
+101 s
+102 s
+103 s
+104 x T {Marle}: I was so scared...{page}I wasn't even conscious, but somehow I knew I was somewhere cold...{page}Is that what it's like to...die?
+105 x N {Lucca}: Princess {marle}! / I trust Your Highness is well...
+106 s
+107 s
+108 s
+109 h M s [I really enjoyed being with you at the fair.>But I wanted to go around the fair with a boy, like any other girl!] [But if you had known my identity...>If you had known I was a princess...]
+110 s
+111 s
+112 x T {Marle}: That's my {Crono}! / We're friends, right?
+113 s
+114 h M s [create a criminal justice system in this Kingdom to do away with such fiends.>build courts and prisons in this Kingdom, too, to judge such scoundrels without mercy!]
+115 s
+116 s
+117 s
+118 s
+119 s
+120 x M {Marle}: Well, you two better get along, or I'll be really mad!{page}Not that I'd be around to do it...
+121 s
+122 h M s [I guess it's time to go!>I just hope you'll be happy together!]
+123 s
+124 x M {Frog}: 'Twas my presence here which endangered the Queen.{page}I shall depart this castle for good.
+125 s
+126 s
+127 h N s [you hath>thou hast the]
+128 d T
+129 s
+130 s
+131 s
+132 s
+133 x N {Frog}: Forgive our boldness, Sire. / We would beg a favor of thee...
+134 s
+135 h T s [I get it. You want me to keep that huge shell safe here until the next century, right?>I see. You wish me to keep the huge shell on that island safe here, for generations to come?]
+136 s
+137 h M s [store it in the castle, as a national treasure.>keep it in the treasury, as an heirloom of our house!]
+138 s
+139 s
+140 h M s [Go and obtain the Rainbow Shell,>Cross over to the Giant's Claw, find this huge Rainbow Shell,]
+141 s
+142 s
+143 s
+144 s
+145 s
+146 s
+147 s
+148 h F s [Hero, saved>Hero saved]
+149 s
+150 s
+151 s
+152 s
+153 s
+154 x M I'm so ashamed...{page}I didn't know him for the Hero. / I took him for some grubby brat and gave him a kick!{page}But he forgave me. / What a big heart! / A hero, HE IS.
+155 s
+156 h T s [I've let down my kingdom.>I suppose I've grown old...] [hero medal>Hero Medal] [continent, for the sword>continent for the legendary sword]
+157 s
+158 s
+159 s
+160 s
+161 s
+162 x T {Magus} has finally sent his 3 great generals into battle!
+163 s
+164 s
+165 s
+166 s
+167 s
+168 s
+169 s
+170 s
+171 s
+172 s
+173 s
+174 x M MAID: How long are you going to keep up this silly feud? / Grow up! Be a man!
+175 s
+176 s
+177 s
+178 s
+179 x M CHEF: Huff, puff...{page}Take this with you!
+180 h N s [come back alive!>come back alive, or he'll answer to me!]
+181 s
+182 s
+183 s
+184 s
+185 x T It's been a long while since we've seen the King and Queen side by side.
+186 s
+187 s
+188 s
+189 s
+190 s
+191 s
+192 h M s [And I wasted my time whipping up a batch of that>And here I went and whipped up a batch of that] [so badly! Yuck!>so badly!{page}It's a soup with cookies and liver in it, right?]
+193 s
+194 s
+195 s
+196 h M s [they'll probably be back soon.>they'll come at us in earnest now.]
+197 s
+198 s
+199 x M Can't believe the cathedral was a den of monsters.
+200 s
+201 s
+202 x M Hmm. Maybe he did it just so we wouldn't take him for a spy!
+203 s
+204 s
+205 s
+206 s
+207 s
+208 s
+209 s
+210 s
+211 s
+212 s
+213 s
+214 s
+215 s
+216 s
+217 h M s [Anyway, we all must work together to rebuild the Kingdom of Guardia!>Now the Knight Captain, the chef and all of us must work together for the Kingdom of Guardia!] [We're all in this together!>If ever you need help, you shall have ours!]
+218 s
+219 s
+220 h F s [Nonesense!>Nonsense!]
+221 s
+222 x T {Frog}, could it be that you're...{page}Yes, you must be! / I would have you take my place as Knight Captain.
+223 s
+224 x M {Frog}: ...{page}Thy words alone are reward enough. / I thank thee, my Liege!
+225 s
+226 s
+227 s
+228 s
+229 s
+230 s
+231 s
+232 s
+233 s
+234 s
+235 s
+236 s
+237 s
+238 h M s [finally made up!>finally made up! / They still seem shy about it, though.]
+239 s
+240 h F s [Waste not, such>Waste not such]
+241 s
+242 s
+243 s

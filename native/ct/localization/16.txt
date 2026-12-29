@@ -1,0 +1,257 @@
+# Kino's theft, Laruba in ashes, Algetty and the Earthbound Ones, Zeal's fall and the Last Village
+0 s
+1 s
+2 s
+3 s
+4 s
+5 s
+6 s
+7 s
+8 d V
+9 s
+10 x MT {Ayla}: No! / {Ayla} like Kino BEST! / So {Ayla} no forgive when Kino do bad! / You wrong!!
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 s
+20 x S {Ayla}: Kino is man... / If {Ayla} die, or have baby, then Kino chief.
+21 s
+22 s
+23 x M {Robo}: {Ayla}, I am sorry that I called it violence.
+24 s
+25 s
+26 s
+27 s
+28 s
+29 s
+30 s
+31 h M s [{Ayla} feel bad.>{Ayla} sorry... {Ayla} careless.]
+32 x M OLD MAN: Stupid, fight Reptites! / They live in this land long before us.{page}So we hide. / But {Ayla} say fight together...{page}Look what happen! / {Ayla} still say fight?!
+33 x M {Ayla}: {Ayla} alive, so {Ayla} fight!{page}Win, live. Lose, die. / That law of this land. / Reptites, us, all living thing... / No one go against law.{page}Old man not alive. / Only not dead yet.
+34 s
+35 x T {Ayla}: That wrong! / Not have power, so fight. / Fight, so get power!{page}{Ayla} lend power. / So need Dactyl! / Need now! Lend Dactyl.
+36 s
+37 s
+38 s
+39 s
+40 s
+41 s
+42 s
+43 h V s [Reptites burned.>Reptites all dead.]
+44 x M From now, I do what I think right. / No more hide. No more run away!
+45 s
+46 s
+47 s
+48 h V s [hurt>kill]
+49 s
+50 s
+51 s
+52 s
+53 s
+54 h T s [Our Hero, the Guru of Life, rejected>The Guru of Life rejected] [banished to the>locked up on the]
+55 s
+56 s
+57 h M s [along with Miss Schala.>and now even Miss Schala has been seized.]
+58 s
+59 s
+60 s
+61 s
+62 s
+63 x T OLD MAN: The Guru of Life told me that Sir Janus hides a power even greater than Miss Schala's!{page}But it was such power that drove the Queen mad, and brings Miss Schala such pain. / He hates it, and has shut it away...along with his heart.
+64 s
+65 s
+66 s
+67 s
+68 s
+69 s
+70 s
+71 s
+72 s
+73 s
+74 s
+75 x M {Lucca}: It's disappearing?! / That's impossible!
+76 s
+77 s
+78 s
+79 s
+80 s
+81 s
+82 s
+83 s
+84 d M
+85 s
+86 h R s [Her spirit has been stolen by the infamous immortal, Lavos.>Her human heart has been devoured by Lavos, the immortal god who sleeps beneath the sea...]
+87 s
+88 h T s [deep underground, while consuming the energy of this planet.>at the bottom of the sea, while feeding on this planet.]
+89 s
+90 s
+91 s
+92 s
+93 s
+94 s
+95 h N s [Stop degrading yourselves!>Please, do not speak that way.]
+96 s
+97 s
+98 s
+99 s
+100 s
+101 s
+102 s
+103 s
+104 s
+105 s
+106 s
+107 s
+108 x P DALTON: Damn! Every last one of the Queen's brats is too headstrong for their own good!
+109 x VP DALTON: Whoa! Hands off, all of you! / I'm not the least bit afraid of the Queen. / I'll have this little girl's head off any time I please!
+110 h N s [Your mother awaits!>Your sweet, loving mother awaits!]
+111 s
+112 s
+113 s
+114 s
+115 s
+116 s
+117 s
+118 x T OLD MAN: That's madness! / Even for you, Melchior...
+119 s
+120 s
+121 s
+122 s
+123 s
+124 s
+125 x MN {Frog}: Worry not thy head. / We are in thy debt, for thou didst mend the Masamune!
+126 s
+127 s
+128 s
+129 s
+130 s
+131 s
+132 s
+133 s
+134 s
+135 s
+136 s
+137 s
+138 s
+139 s
+140 s
+141 s
+142 s
+143 s
+144 s
+145 s
+146 s
+147 s
+148 s
+149 s
+150 s
+151 x M OZZIE: The nerve! / You gave up the war for a world of Mystics, and now you grovel to these humans! / You're not our King anymore!
+152 h T s [desert>betray]
+153 s
+154 s
+155 x T OZZIE: Come forth, my minions!{page}This lot wants to take back the treasures I swiped from {Magus}'s castle. / Beat them to a pulp!!
+156 s
+157 s
+158 s
+159 s
+160 s
+161 s
+162 x S FLEA: Hi there!♡ / Did you call for me?♡
+163 x TP FLEA: Well, if it isn't Sir {Magus}. / You've got some nerve, showing your face here!{page}A traitor who sides with humans needs to be punished by big sister.
+164 x S FLEA: Well, well, long time no see. / You know, big sister just haaates kids who don't know when to give up!♡
+165 s
+166 d S
+167 s
+168 d N
+169 s
+170 s
+171 s
+172 s
+173 x T SLASH: You bested me last time. / There will not be a second.
+174 x T SLASH: I have no wish to cross swords with one I once called my lord... / But if this is fate, so be it!
+175 x N SLASH: Prepare yourselves!
+176 x N SLASH: Kh...! I was careless!
+177 s
+178 s
+179 s
+180 s
+181 s
+182 x M OZZIE: Heh heh heh. Third time's the charm! / You won't beat me that easily this time.
+183 x S OZZIE: Ozzie's underpants!
+184 x S FLEA: Flea's bra!
+185 s
+186 x P OZZIE: These are our deadliest items, and we're wearing them! / We'll pound you all to mincemeat!
+187 s
+188 x T OZZIE: Sir {Magus}... / You mean to strike me down, no matter what? / We were going to fight side by side, and build a world of Mystics! / Was that dream a lie?!{page}{Magus}: Hmph... / All I wanted was power.{page}You can hear it, too, can't you? / The howl of the black wind...
+189 s
+190 s
+191 s
+192 s
+193 s
+194 s
+195 s
+196 s
+197 s
+198 s
+199 s
+200 =199
+201 =199
+202 =199
+203 =199
+204 =199
+205 =199
+206 =199
+207 =199
+208 =199
+209 =199
+210 =199
+211 =199
+212 =199
+213 =199
+214 =199
+215 =199
+216 =199
+217 =199
+218 =199
+219 =199
+220 =199
+221 =199
+222 =199
+223 =199
+224 =199
+225 =199
+226 =199
+227 =199
+228 =199
+229 =199
+230 =199
+231 =199
+232 =199
+233 =199
+234 =199
+235 =199
+236 =199
+237 =199
+238 =199
+239 =199
+240 =199
+241 =199
+242 =199
+243 =199
+244 =199
+245 =199
+246 =199
+247 =199
+248 =199
+249 =199
+250 =199
+251 =199
+252 =199
+253 =199
+254 =199
+255 s

@@ -1,0 +1,35 @@
+# What is said in battle, over the picture (enemy_speeches): one line. The others stay.
+10 x T Attacks whatever moves.
+17 x T All 3 together counter: Delta Attack!
+18 x V Blood, blood, blood, blood...  # 血、血、血、血～
+19 x V Death, death, death, death...  # 死、死、死、死～
+22 x N Waaater 2!!
+24 x T Counterattack stance dropped.
+29 x T Vacuuum...  # しんくー、、、 and then はーーっ！
+31 x T Haaah!
+35 x T Dark Matter / Magus's darkest magic!
+41 x M Magic defense ON / Weak to blows
+42 x M Physical defense ON / Weak to magic
+44 x V Bloody Rain / HP down  # ブラッディレイン
+45 x R Hell Geyser / HP down  # ヘルガイザー
+47 x T Magus drops his guard for a spell!
+53 x R Barrier change / Only Heaven damages.
+74 x T Copycat Ability / Copies attacks!
+91 x R Possession / Fuses with Defunct  # ひょうい
+103 x T No displays! Motherbrain runs wild!
+115 x P Damn it! Faaaart!  # ちくしょー　オナラぷー
+117 x S Faaaart! / Copying Dalton...  # おならプー
+118 x T Its core lost, it runs wild...
+131 x T My ancestors told me about you!
+149 x M Closed shield counters: Lock
+150 x V Full Moon Death Slash!  # えんげつさっぽう, the full moon killing stroke of an old swordsman's tale
+167 x R Heaven's Gate / Heaven  # ヘブンゲート／天
+186 x T Evil Aura  # 邪気
+194 x T Counters physical attacks!
+200 x R Voice of the Curse / Random status  # 呪声
+202 x R Evil Light / Slow  # 邪光
+204 x V Crying Heavens / Deadly blow  # 必殺の一撃
+205 x M "Active Life" is near: Def pwr down!
+208 h R s [Lightning>Heaven]
+213 h R s [Lightning>Heaven]
+215 h R s [Lightning>Heaven]

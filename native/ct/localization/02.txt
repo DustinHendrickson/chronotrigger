@@ -1,0 +1,188 @@
+# The food stores of Arris Dome, the Guru of Reason and his time machine, Dorino's sewers, the Tyrano Lair and the fall of Lavos
+0 s
+1 s
+2 s
+3 s
+4 s
+5 s
+6 s
+7 h V s [Passed away long ago, I suppose...>He isn't breathing anymore...]
+8 s
+9 s
+10 s
+11 s
+12 s
+13 s
+14 s
+15 s
+16 s
+17 s
+18 s
+19 x T STRANGE CREATURE: Ooh, I cannot wait to see what kind of program you will give me next!{page}Right, professor?{page}OLD MAN: When you look forward to it so much, it makes all my work worthwhile!{page}What do you think? / It's starting to look like something, isn't it?
+20 s
+21 x MT To those who opened the door...{page}I am Belthasar, the Guru of Reason. / Belthasar, of the magic kingdom of Zeal.{page}When the great disaster struck Zeal, I was thrown into this era...{page}To my surprise, it was not only in my own age that Lavos appeared...{page}In the far distant past he fell from the sky. / He appeared in Zeal. Then he hid deep underground, and went on growing, sucking up the energy of this planet...
+22 x T In the year 600, {Magus} summoned him, and he showed himself for a short time.{page}In 1999, he at last claims the surface as his territory, too.{page}And then, as if laying eggs, he gives birth to copies of himself, one after another, from the place I have named Death Peak.{page}Lavos is a gigantic parasite, and his host is the planet itself.
+23 x MV I have gone on watching Lavos and studying him here.{page}But I am at my limit. / Perhaps it is impossible to keep a sane mind in an age like this...{page}Before my mind meets its death, I shall leave this record...together with the last invention of my life.
+24 x M I went on with my research, hoping to return somehow to my own era. / But by the time it was complete, I could feel that my life was nearing its end.{page}So I leave it to you. / To you, who open this door...{page}If you can travel back and forth through time... / If people of all the ages become one, for the sake of this very planet...{page}Then, perhaps, something can be done about Lavos...
+25 x MT The odds are next to zero. / But as long as they are not zero, I will take the gamble.{page}I stake everything on this planet on you, who open this door...{page}Open, now, the last door, and take what you find there. / My last invention...{page}My "Wings of Time"...
+26 s
+27 s
+28 s
+29 s
+30 s
+31 s
+32 s
+33 x TV STRANGE CREATURE: The last program I was given was to bury the professor.{page}Now I can spend all eternity at the professor's side.{page}But wait...{page}I think there was one more thing I had to do...{page}The seats...{page}......{page}......{page}......{page}I forgot.
+34 s
+35 s
+36 s
+37 s
+38 s
+39 s
+40 s
+41 s
+42 s
+43 s
+44 s
+45 s
+46 s
+47 s
+48 s
+49 s
+50 s
+51 s
+52 s
+53 s
+54 s
+55 s
+56 s
+57 s
+58 s
+59 s
+60 s
+61 s
+62 s
+63 s
+64 s
+65 s
+66 x MV AZALA: Heh heh heh. / This Black Tyrano will wipe you apes from history forever!
+67 h MN s [Today there shall be a conclusion.>Sooner or later, it had to be settled.] [you silly apes who end up ruling the world?>you apes, who survive on this earth?]
+68 x M {Ayla}: Law of land decide that. / {Ayla} only fight!
+69 s
+70 h MV s [Listen, primates, and let it be known.>Hear me, apes, and pass it on!] [We Reptites fought bravely to the bitter end!>We Reptites challenged fate itself, and died with our pride!]
+71 s
+72 s
+73 x TV AZALA: First, a great rock cloaked in flames will fall... / Its searing fire shall burn all things.{page}Then the scorched earth will begin to cool, and there will come a long, cruel age, when everything freezes...{page}Heh heh heh... / Is it not a fitting curtain for our time?{page}Hahahaha...!
+74 s
+75 s
+76 s
+77 s
+78 s
+79 s
+80 s
+81 s
+82 s
+83 s
+84 s
+85 s
+86 x T AZALA: No! / This is what the earth has decided!
+87 s
+88 s
+89 s
+90 s
+91 s
+92 x T AZALA: I leave...the future...  # J breaks off after "the future" as an object: she does not get to say more
+93 s
+94 x T NIZBEL: Hold it.{page}It's not just any back. / You have to beat the great Nizbel to get there...and he's BACK!
+95 x T NIZBEL: Hey, hey!{page}You've got some nerve, ignoring the great Nizbel!
+96 s
+97 s
+98 s
+99 s
+100 x VM There's a diary. / Here's the last page.{page}I can't take any more. / The fishmen attack if I make even the slightest noise...{page}If I'd known, I'd have asked for the guillotine.{page}Before I die, I'm going to scream at the top of my lungs!
+101 s
+102 s
+103 s
+104 s
+105 s
+106 s
+107 s
+108 s
+109 s
+110 s
+111 x TV BELTHASAR: "Death Peak" has the power to bring the dead back to life.{page}But to draw out that power, the person must be truly dear to you...someone you cannot do without.{page}And you MUST have a clone identical to that person.{page}Then, the egg will hatch.
+112 h T s [Enough.>Yes, that will do nicely.]
+113 h M s [Now, scram!>Now, hurry and fetch it!]
+114 s
+115 s
+116 s
+117 s
+118 s
+119 s
+120 s
+121 s
+122 s
+123 s
+124 s
+125 s
+126 x T These just don't sell too well... / Boo hoo.
+127 s
+128 x T UNDERLING: Sheesh! / How long do we have to do what that guy says, ribbit?
+129 s
+130 s
+131 s
+132 s
+133 s
+134 h T s [I'm gonna tell Krawlie what you just said!!>I wish Krawlie and that guard of his could've heard you, GRIBBIT!!]
+135 s
+136 s
+137 s
+138 s
+139 s
+140 x T {Lucca}: Then let's have them take these words up and out of the way.
+141 h T s [ROLL THE CREDITS!>Up, up, and away!]
+142 s
+143 s
+144 s
+145 x T {Marle}: He's not my type at all! / He looks so stiff...
+146 s
+147 s
+148 s
+149 x S {Marle}: Heh heh! / I lined up all the good-looking ones!
+150 x S {Lucca}: I'd expect no less, my dear! / Ooh, my heart's pounding already!
+151 x S {Marle}: He's the only one you didn't shoot, right? / His name's Peter. / But he's a woman.
+152 x S {Lucca}: Gah! / I...I mean, I'm not--!!
+153 x N {Marle}: Yikes! / It's Pierre!!
+154 h T s [He should be put on trial!>He ought to hold fairer trials!]
+155 x T {Marle}: See? They've got no guts. / Do something for yourselves! / Get "healthy"! HEALTHY!!
+156 x T {Lucca}: In their shoes, we might end up just the same. / Come on, get HEALTHY!!
+157 s
+158 s
+159 x S {Marle}: Being fast isn't everything, you know...
+160 s
+161 s
+162 s
+163 s
+164 s
+165 h T s [plucks his eyebrows!>pencils in his eyebrows!]
+166 x T {Lucca}: You've GOT to be joking! / Eww, that's creepy! / But he's brave, so I'll let it slide!
+167 s
+168 x A {Lucca}: Aw, he's just a drunk.
+169 x S {Marle}: And a skirt chaser, too, I bet.
+170 x S {Lucca}: Or, who knows? / Maybe it's men he's chasing!
+171 s
+172 x T {Lucca}: Total wimp! / I'm not the least bit interested.
+173 x M {Marle}: But he's so devoted. It's kind of cute. / Just kidding...
+174 s
+175 x T {Marle}: He was a good guy, though.
+176 s
+177 s
+178 s
+179 s
+180 s
+181 s
+182 s
+183 s
+184 s
+185 s
+186 s

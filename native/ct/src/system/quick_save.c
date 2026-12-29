@@ -232,7 +232,7 @@ static bool take_state(u8 *state, size_t bytes, u8 *sound)
     if (!state_take(state, bytes)) {
         return false;
     }
-    data_language(language_japanese);
+    data_language(language_now);
     picture_came_back();
     saved_games_read_again();
     sound_state_take(sound);

@@ -1,6 +1,7 @@
 /* pause.c: the pause screen: when it opens and closes, moving about on it, and what choosing does (pause.h). */
 #include "arena/arena.h"
 #include "battle/bestiary.h"
+#include "data/own_files.h"
 #include "input/controls.h"
 #include "input/rumble.h"
 #include "input/touch.h"
@@ -10,6 +11,7 @@
 #include "pause/pause_panel.h"
 #include "sound/sound.h"
 #include "system/display.h"
+#include "system/language.h"
 #include "system/play_options.h"
 #include "system/quick_save.h"
 #include "system/settings.h"
@@ -287,7 +289,7 @@ static void choose(PauseItem item)
         leave_page();
         break;
     case ITEM_DISPLAY:
-        go_to(PAGE_DISPLAY, ITEM_WINDOW);
+        go_to(PAGE_DISPLAY, settings_has_window() ? ITEM_WINDOW : ITEM_RATE);
         break;
     case ITEM_WINDOW:
         settings_switch_full_screen();
@@ -306,10 +308,13 @@ static void choose(PauseItem item)
         display_next_filter();
         break;
     case ITEM_LANGUAGE:
-        settings_switch_language();
+        language_choose_next();
         break;
     case ITEM_CINEMATIC:
         movie_quality_cycle();
+        break;
+    case ITEM_FILES:
+        shows.says = own_files_ask() ? SAYS_NEXT_START : SAYS_NOT_WRITTEN;
         break;
     case ITEM_TITLE:
         if (chosen_twice(item)) {

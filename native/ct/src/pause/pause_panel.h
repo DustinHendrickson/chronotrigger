@@ -10,17 +10,20 @@
 #include "system/quick_save.h"
 #include "system/types.h"
 
-/* The first ACTIONS items are the rows of what the player can do, by Action. */
+/* The first ACTIONS items are the rows of what the player can do, by Action, with their defaults
+   below them. The others are in the list's order. */
 typedef enum PauseItem {
-    ITEM_RESUME = ACTIONS, ITEM_DEFAULTS,
+    ITEM_DEFAULTS = ACTIONS,            /* all controls as they were */
+    ITEM_RESUME,
     ITEM_SAVE, ITEM_LOAD,               /* the quick save (system/quick_save.h) */
     ITEM_LOAD_AUTO,                     /* to PAGE_AUTOS */
     ITEM_BESTIARY,                      /* to PAGE_BESTIARY */
     ITEM_PLAY,                          /* to PAGE_PLAY */
     ITEM_SOUND,                         /* to PAGE_SOUND */
     ITEM_DISPLAY,                       /* to PAGE_DISPLAY */
-    ITEM_LANGUAGE,                      /* English or Japanese */
+    ITEM_LANGUAGE,                      /* the restored script, English or Japanese */
     ITEM_CINEMATIC,
+    ITEM_FILES,                         /* files that the game has not been given (data/own_files.h) */
     ITEM_TITLE, ITEM_QUIT,
     ITEM_WINDOW,                        /* on PAGE_DISPLAY: full screen, or a window */
     ITEM_SIZE, ITEM_RATE, ITEM_FILTER,  /* system/display.h */
@@ -55,6 +58,7 @@ typedef enum PauseWord {
     SAYS_IN_ARENA,                      /* it has a save of its own (arena/arena.h) */
     SAYS_NOT_WRITTEN, SAYS_NOT_LOADED,
     SAYS_ONLY_WINDOW,                   /* full screen there is no size to choose */
+    SAYS_NEXT_START,                    /* the files are asked for then */
     PAUSE_WORDS
 } PauseWord;
 

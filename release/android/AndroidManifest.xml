@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.strutb.chronotrigger">
+  <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400000" android:required="true"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <application android:label="Chrono Trigger" android:icon="@mipmap/icon" android:hasCode="true" android:extractNativeLibs="true"
+      android:appCategory="game" android:allowBackup="true" android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+    <activity android:name=".LaunchActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <!-- the first launch's screens, in a process of its own: the game then starts in a fresh one -->
+    <activity android:name=".SetupActivity" android:exported="false" android:process=":setup"
+        android:theme="@android:style/Theme.Material.NoActionBar" android:screenOrientation="fullUser"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode|fontScale|layoutDirection|locale"/>
+    <activity android:name=".GameActivity" android:exported="false" android:launchMode="singleTask"
+        android:screenOrientation="sensorLandscape"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode">
+      <meta-data android:name="android.app.lib_name" android:value="ct"/>
+    </activity>
+  </application>
+</manifest>
