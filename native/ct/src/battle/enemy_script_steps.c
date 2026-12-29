@@ -1,6 +1,7 @@
 /* The enemies' scripts, step by step: the next action of the part that holds is prepared, then carried out. */
 #include "battle/battle_attacks.h"
 #include "battle/battle_enemies.h"
+#include "rift/rift.h"
 
 /*
  * @routine C1:8C09 BattleScriptPrepareAll
@@ -120,6 +121,9 @@ static bool aim_action(const ScriptAction *action, bool *answered)
             return false;
         }
         turn_targets.fighters[0] = target;
+    }
+    if (rift_guarded(target) != target) {
+        target = turn_targets.fighters[0] = rift_guarded(target);
     }
     chosen_targets.fighters[0] = target;
     BattleOrderMainTarget();

@@ -65,7 +65,10 @@ static void add_members(PageTouch *touch)
 
     page_touch_add(touch, LEFT, ARROWS_Y, WIDE, HIGH, TOUCH_BEFORE);
     page_touch_add(touch, RIGHT, ARROWS_Y, WIDE, HIGH, TOUCH_AFTER);
-    for (unsigned n = 0; n < rift_lines(); n++) {
+    if (!powers) {
+        page_touch_add(touch, 24, y - down, 208, down, TRAIT_LINE);
+    }
+    for (unsigned n = 0; n < (powers ? rift_lines() : OWN_SKILLS); n++) {
         if (rift_line_there(n)) {
             page_touch_add(touch, 24 + (int)n / half * column, y + (int)n % half * down, column - 8, down, n);
         }
@@ -119,7 +122,7 @@ void rift_page_touch(PageTouch *touch, TouchGame *say)
         for (unsigned number = 0; number < CHARACTERS; number++) {
             page_touch_add(touch, 23 + (int)number * 30, 34, 30, 70, number);
         }
-        page_touch_add(touch, 24, 166, 208, 18, TEAM_GO);
+        page_touch_add(touch, 24, 170, 208, 18, TEAM_GO);
         say->spots |= SPOT_BIT(SPOT_BACK);
         break;
     case PAGE_MAP:

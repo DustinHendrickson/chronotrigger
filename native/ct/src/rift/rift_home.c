@@ -189,11 +189,6 @@ static const Scene team_scene = {
 void rift_draw_team(void)
 {
     enum { ROWS = 14 };
-    static const char *const roles[CHARACTERS] = {
-        "Quick sword, lightning on everyone", "Bow, healing, ice and haste", "Fire, bombs and strong magic",
-        "Takes the most hits, heals everyone", "Sword, water magic and healing", "Hits the hardest, has no magic",
-        "Fire, ice and lightning on all"
-    };
     bool go = rift.chosen == TEAM_GO, owned = !go && rift_owned(rift.chosen), in = !go && rift_picked(rift.chosen);
     bool full = rift.picked >= rift_party_places();
     u8 picked = 0, there = 0;
@@ -208,9 +203,9 @@ void rift_draw_team(void)
     paint_title("Who goes into the rift?");
     paint_window(112, 14);
     snprintf(text, sizeof text, "%u of %u", rift.picked, rift_party_places());
-    paint_text(TEXT_X, 122, go ? "Your team" : rift_names[rift.chosen], gold);
+    paint_text(TEXT_X, 119, go ? "Your team" : rift_names[rift.chosen], gold);
     if (go) {
-        paint_right(TEXT_RIGHT, 122, text, white);
+        paint_right(TEXT_RIGHT, 119, text, white);
         text[0] = 0;
         for (unsigned n = 0; n < rift.picked; n++) {
             size_t length = 0;
@@ -222,12 +217,13 @@ void rift_draw_team(void)
         }
         paint_text(TEXT_X, 138, text[0] != 0 ? text : "Nobody yet", white);
     } else {
-        paint_right(TEXT_RIGHT, 122, in ? "Coming along" : !owned ? "Locked" : full ? "No room" : "Ready",
+        paint_text(TEXT_X + paint_width(rift_names[rift.chosen]) + 8, 119, trait_texts[rift.chosen].name, violet);
+        paint_right(TEXT_RIGHT, 119, in ? "Coming along" : !owned ? "Locked" : full ? "No room" : "Ready",
                     in ? good_green : !owned ? bad_red : full ? soft : white);
-        paint_text(TEXT_X, 138, roles[rift.chosen], owned ? white : soft);
+        paint_lines(TEXT_X, 135, TEXT_RIGHT, trait_texts[rift.chosen].does, owned ? white : soft, ALL_LETTERS);
     }
-    paint_rule(TEXT_X, TEXT_RIGHT, 159);
-    paint_choice(TEXT_X, TEXT_RIGHT, 168, go, rift.picked != 0, "Begin the run");
+    paint_rule(TEXT_X, TEXT_RIGHT, 167);
+    paint_choice(TEXT_X, TEXT_RIGHT, 172, go, rift.picked != 0, "Begin the run");
     snprintf(text, sizeof text, "%u of %u places taken", rift.picked, rift_party_places());
     paint_rule(TEXT_X, TEXT_RIGHT, SECOND_RULE_Y);
     draw_info(go ? "Step into the rift" : in ? "Choose again to leave them here"

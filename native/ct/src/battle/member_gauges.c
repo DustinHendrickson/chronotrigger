@@ -3,6 +3,7 @@
 
 #include "battle/battle_party.h"
 #include "btlgfx/btlgfx.h"
+#include "rift/rift.h"
 
 /*
  * @routine C1:B3F9 BattleTakeMenuFromMember
@@ -101,7 +102,7 @@ static void wait_after_technique(u8 member, u8 tenths_more)
     FighterClock *wait = &clocks[TIMER_TURN][member];
     unsigned longer;
 
-    wait->left = wait->length;
+    wait->left = rift_trait_wait(member, wait->length);
     wait->ran_out = false;
     BattleSpeedStatesOnWait(member);
     longer = wait->left + wait->left * tenths_more / 10;

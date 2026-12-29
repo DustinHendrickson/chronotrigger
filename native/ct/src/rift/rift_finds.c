@@ -299,6 +299,7 @@ void rift_draw_cards(void)
     int count = rift.card_count != 0 ? rift.card_count : 1, widths[MOST_CARDS], x[MOST_CARDS];
     bool on_card = rift.chosen < rift.card_count;
     const RiftCard *card = &rift.cards[on_card ? rift.chosen : 0];
+    u16 tint = soft;
     char text[TEXT];
 
     rift_card_places(x, widths);
@@ -314,18 +315,21 @@ void rift_draw_cards(void)
         card_name(text, card);
         paint_text(TEXT_X, 144, text, card->rare ? gold : white);
         if (card->kind == CARD_SKILL) {
-            unsigned now = rift_skill_now(card->value);     /* one that is still growing says how far it is */
+            /* one that is still growing says how far it is, and what this character makes of it */
+            unsigned own = rift_trait_skill(card->who, card->value), now = rift_skill_now(card->value) * own / 100;
+            unsigned cost = rift_trait_cost(card->who, card->value, 0);
 
-            if (now < 100) {
-                snprintf(text, sizeof text, "%u MP, power %u%%", technique_records[card->value].costs[0], now);
+            tint = own > 100 ? good_green : own < 100 ? bad_red : soft;
+            if (now != 100) {
+                snprintf(text, sizeof text, "%u MP, power %u%%", cost, now);
             } else {
-                snprintf(text, sizeof text, "%s, %u MP", rift_names[card->who], technique_records[card->value].costs[0]);
+                snprintf(text, sizeof text, "%s, %u MP", rift_names[card->who], cost);
             }
         } else {
             snprintf(text, sizeof text, "%s", card->kind == CARD_POWER ? "For everybody" : card->kind == CARD_ITEM
                      ? item_kind(card->value) : rift_names[card->who]);
         }
-        paint_right(TEXT_RIGHT, 144, text, soft);
+        paint_right(TEXT_RIGHT, 144, text, tint);
         paint_text(TEXT_X, 159, card_does(text, card), sky_blue);
     } else {
         paint_text(TEXT_X, 144, rift.chosen == rift_line_redraw() ? "Draw again" : "Take nothing", gold);
@@ -505,7 +509,7 @@ static void draw_measure(int x, int y, const char *name, unsigned now, unsigned 
 
 static void draw_figures(const Character *who)
 {
-    enum { FIRST_Y = 80, DOWN = 14 };
+    enum { FIRST_Y = 78, DOWN = 13 };
     static const struct { u8 x, end; } columns[] = { { 24, 80 }, { 94, 150 }, { 164, 232 } };
     const struct { const char *name; unsigned much; } figures[] = {
         { "Power", who->with_gear.power }, { "Magic", who->with_gear.magic }, { "Speed", who->with_gear.speed },
@@ -524,7 +528,7 @@ static void draw_figures(const Character *who)
 
 void rift_draw_members(void)
 {
-    enum { X = 46, BARS_X = 70, FIGHTS_X = 158, RIGHT = 226, GEAR_Y = 113, SKILLS_Y = 147, DOWN = 13, COLUMN = 108, HALF = OWN_SKILLS / 2 };
+    enum { X = 46, BARS_X = 70, FIGHTS_X = 158, RIGHT = 226, GEAR_Y = 106, SKILLS_Y = 147, DOWN = 13, COLUMN = 108, HALF = OWN_SKILLS / 2 };
     Character *who;
     char text[TEXT];
     u8 chosen;
@@ -552,12 +556,18 @@ void rift_draw_members(void)
     draw_turns();
     paint_window(72, 19);
     draw_figures(who);
-    paint_rule(TEXT_X, TEXT_RIGHT, 110);
+    paint_rule(TEXT_X, TEXT_RIGHT, 104);
     for (unsigned class = 0; class < WORN_PLACES; class++) {
         paint_text(TEXT_X + (int)(class % 2) * COLUMN, GEAR_Y + (int)(class / 2) * DOWN,
                    item_name(text, *worn_item(who, (ItemClass)class)), white);
     }
-    paint_rule(TEXT_X, TEXT_RIGHT, 144);
+    paint_rule(TEXT_X, TEXT_RIGHT, 132);
+    if (rift.chosen == TRAIT_LINE) {
+        paint_band(TEXT_X, TEXT_RIGHT, SKILLS_Y - DOWN, DOWN);
+        art_hand(paint_to, TEXT_X + 12, SKILLS_Y - DOWN);
+    }
+    paint_text(TEXT_X + 16, SKILLS_Y - DOWN, trait_texts[who->number].name, violet);
+    paint_right(TEXT_RIGHT, SKILLS_Y - DOWN, "Passive", soft);
     for (unsigned n = 0; n < OWN_SKILLS; n++) {
         u8 skill = rift.run.skills[who->number][n];
         int x = TEXT_X + (int)(n / HALF) * COLUMN, y = SKILLS_Y + (int)(n % HALF) * DOWN;
@@ -566,13 +576,18 @@ void rift_draw_members(void)
             paint_band(x, x + COLUMN - 6, y, 13);
             art_hand(paint_to, x + 12, y);
         }
-        paint_text(x + 16, y, skill != 0 ? skill_texts[skill].name : "-", skill != 0 ? white : RGB(10, 11, 14));
-        if (skill != 0) {
-            snprintf(text, sizeof text, "%u", technique_records[skill].costs[0]);
+        if (skill == 0) {
+            paint_text(x + 16, y, "-", RGB(10, 11, 14));
+        } else {
+            unsigned own = rift_trait_skill(who->number, skill);
+
+            paint_text(x + 16, y, skill_texts[skill].name, own > 100 ? good_green : own < 100 ? bad_red : white);
+            snprintf(text, sizeof text, "%u", rift_trait_cost(who->number, skill, 0));
             paint_right(x + COLUMN - 6, y, text, sky_blue);
         }
     }
     paint_rule(TEXT_X, TEXT_RIGHT, 201);
     chosen = rift.run.skills[who->number][rift.chosen % OWN_SKILLS];
-    paint_text(TEXT_X, 204, chosen != 0 ? skill_texts[chosen].does : "No skills yet", sky_blue);
+    paint_text(TEXT_X, 204, rift.chosen == TRAIT_LINE ? trait_texts[who->number].brief
+               : chosen != 0 ? skill_texts[chosen].does : "No skills yet", sky_blue);
 }

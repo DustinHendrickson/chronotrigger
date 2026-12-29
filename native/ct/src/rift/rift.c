@@ -218,7 +218,7 @@ void rift_peek(unsigned column, ArenaWave *wave)
 
 unsigned rift_life_percent(void)
 {
-    static const u8 by_members[1 + PARTY] = { 100, 80, 120, 165 };     /* enough to live until their second turn */
+    static const u8 by_members[1 + PARTY] = { 100, 80, 132, 182 };     /* enough to live until their second turn */
     static const u8 elites_by[1 + PARTY] = { 135, 88, 121, 135 };
     static const u8 bosses_by[1 + PARTY] = { 100, 40, 82, 100 };       /* the long fights: nearer to what so few can do */
     unsigned members = rift_members(), percent = by_members[members];
@@ -279,6 +279,7 @@ void rift_member_begins(Fighter *fighter)
 {
     enum { SHARPER = 20 };
 
+    rift_trait_begins(fighter);
     if (rift_has(POWER_EYE)) {
         fighter->gear.critical_chance += SHARPER;
     }
@@ -420,7 +421,7 @@ unsigned rift_lines(void)
         return wearers + 1;
     }
     case PAGE_MORE: return MORE_LINES;
-    case PAGE_MEMBERS: return rift.member < rift_members() ? OWN_SKILLS : powers_held();
+    case PAGE_MEMBERS: return rift.member < rift_members() ? TRAIT_LINE + 1u : powers_held();
     case PAGE_CARDS: return rift.card_count + 2u;
     case PAGE_EVENT: return EVENT_CHOICES;
     case PAGE_CAMP: return CAMP_LINES;
@@ -441,7 +442,7 @@ bool rift_line_there(unsigned line)
         return line >= RIFT_COLUMNS ? true : rift.run.rows_done == 0 ? rift.map.kinds[0][line] != NODE_NONE
              : rift_can_reach(&rift.map, rift.run.rows_done - 1u, rift.run.path[rift.run.rows_done - 1], line);
     case PAGE_MEMBERS:
-        return rift.member >= rift_members() || line == 0 || rift.run.skills[member_of(rift.member)->number][line] != 0;
+        return rift.member >= rift_members() || line == 0 || line == TRAIT_LINE || rift.run.skills[member_of(rift.member)->number][line] != 0;
     case PAGE_CARDS:
         return line != rift_line_redraw() || rift.run.redraws != 0;
     case PAGE_EVENT:

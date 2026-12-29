@@ -36,8 +36,9 @@ touch the story or its saves.
   ([details](docs/ct/native/ARENA.md)).
 - **Time Rift.** A roguelike run through four ages. Crono starts alone at level
   1, and you choose the path: battles, elites, shops, treasure, campfires and
-  events. Anybody can learn any of the 56 single techs, and each age ends with
-  one of several bosses. The crystals you earn unlock characters, party places
+  events. Anybody can learn any of the 56 single techs, but each character has a
+  passive that makes some of them a better fit, and each age ends with one of
+  several bosses. The crystals you earn unlock characters, party places
   and gifts for later runs ([details](docs/ct/native/RIFT.md)).
 
 ### Playing the story

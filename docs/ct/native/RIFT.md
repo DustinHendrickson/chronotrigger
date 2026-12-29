@@ -49,6 +49,24 @@ They last for the run (`rift_cards.c`):
 
 Technique points teach nothing here.
 
+## What each character is like
+
+Everybody can learn everything, so each has a passive that makes some techniques better in one hand than in another
+(`rift/rift_traits.c`; all of it leaves the story and the arena as they are):
+
+| Character | Passive | What it does |
+| --- | --- | --- |
+| Crono | Storm Blade | Lightning techniques do 130%. After a critical hit his next wait is half as long |
+| Marle | Kind Heart | Her healing techniques give 130%, and a third of that to every other member who stands |
+| Lucca | Inventor | Fire techniques do 130%. Items she uses in battle give twice the points, and their states last twice as long |
+| Robo | Guardian | He is struck instead of a friend with a third of his HP or less, by what is meant for that one alone, unless he is as weak himself or cannot act. He takes 80% |
+| Frog | Knight's Oath | Up to 50% more damage by the hit points he has lost, and he strikes back 40% of the time |
+| Ayla | Wild Instinct | 25 in 100 more critical hits, half the MP for physical techniques, half the damage with magic |
+| Magus | Dark Pact | Shadow techniques do 130%, each enemy he brings down gives 4 MP, and he gets half of any healing in battle |
+
+The team's page and the top of the Skills page say what somebody's passive is. There and on the cards a technique that
+suits him is green, one that does not is red, and the power that a card names has it counted in.
+
 ## How it scales
 
 All in `rift/rift_scale.c`, by the step (1 to 40):
@@ -59,7 +77,7 @@ All in `rift/rift_scale.c`, by the step (1 to 40):
   battle and in the menu. A card says "power 60%" while a technique is held back.
 - **Experience** goes by the level of the party's highest: about a level a battle, up to three and a half for who is behind
   three levels for every four steps, a quarter for who is ahead. An elite or a boss brings half as much again.
-- **Usual battles** are to cost something. A party of several is outnumbered by one or two; enemies have 80, 120 or 165% of
+- **Usual battles** are to cost something. A party of several is outnumbered by one or two; enemies have 80, 132 or 182% of
   their hit points for one, two or three members and a little more speed, so that they get to act before they fall. Their
   blows do 100, 125 or 210% in the first age, and less of that extra in each later one, down to none in the last. Elites and bosses have figures of their own (`rift/rift.c`).
 - **Money** is a part of what the arena pays at that wave: 48, 60 or 72% for one, two or three members, less half a percent for

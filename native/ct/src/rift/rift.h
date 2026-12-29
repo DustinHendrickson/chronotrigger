@@ -39,4 +39,18 @@ unsigned rift_skill_percent(u8 number);  /* how much of a technique's strength i
 u8 rift_healing(u8 strength);            /* the same for AttackStep.strength of one that heals */
 void rift_member_begins(Fighter *fighter);      /* what the powers do for him through the whole battle */
 
+/* What each character is like (rift_traits.c). Out of the rift all of it leaves things as they are. */
+struct Attack;
+unsigned rift_trait_blow(const struct Attack *attack);  /* in 100 */
+unsigned rift_trait_guard(u8 target);                   /* in 100, of what strikes him */
+u8 rift_guarded(u8 target);                             /* whom an enemy's blow at him strikes */
+u32 rift_trait_healing(const struct Attack *attack, u32 points);        /* by who gives it */
+u32 rift_trait_healed(u8 target, u32 points);                           /* by who gets it */
+void rift_trait_share(const struct Attack *attack, u32 points);
+void rift_trait_item_state(u8 target, u8 row, u8 bits);
+void rift_trait_critical(u8 actor);
+u8 rift_trait_wait(u8 member, u8 wait);
+u8 rift_trait_cost(u8 character, u8 technique, unsigned part);
+void rift_trait_kills(void);            /* once a member's action is worked out */
+
 #endif

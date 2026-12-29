@@ -53,6 +53,7 @@ static void change_by_strength(Attack *attack)
         if (rift_on() && is_member(attack->actor) && turn_kind == ACTION_TECHNIQUE) {
             percent = percent * rift_skill_percent(turn_action) / 100;
         }
+        percent = percent * rift_trait_blow(attack) / 100;
     }
     if (!attack->does_good && percent != 100) {
         attack->points = attack->points * percent / 100;
@@ -62,6 +63,7 @@ static void change_by_strength(Attack *attack)
         unsigned most = arena_hardest_blow(fighters[attack->target].hp_most);
 
         attack->points = attack->points < most ? attack->points : most;
+        attack->points = (attack->points * rift_trait_guard(attack->target) + 99) / 100;
     }
 }
 

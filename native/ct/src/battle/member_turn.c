@@ -5,6 +5,7 @@
 #include "battle/battle_enemies.h"
 #include "battle/battle_party.h"
 #include "btlgfx/btlgfx.h"
+#include "rift/rift.h"
 
 TargetList target_alone(u8 fighter)
 {
@@ -111,7 +112,9 @@ static void pay_for_technique(const TechniqueRecord *record)
     unsigned part;
 
     for (part = 0; part < STEPS && record->characters[part] != CHARACTER_NONE; part++) {
-        BattlePayMp(technique_doer(turn_action, part, turn_actor), record->costs[part]);
+        u8 member = technique_doer(turn_action, part, turn_actor);
+
+        BattlePayMp(member, rift_trait_cost(fighters[member].number, turn_action, part));
     }
 }
 
@@ -248,7 +251,7 @@ void BattleEndMemberTurn(u8 member)
 {
     FighterClock *wait = &clocks[TIMER_TURN][member];
 
-    wait->left = wait->length;
+    wait->left = rift_trait_wait(member, wait->length);
     wait->ran_out = false;
     BattleSpeedStatesOnWait(member);
     BattleForgetOrder(member);

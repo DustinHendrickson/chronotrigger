@@ -1,5 +1,6 @@
 /* attack_effects.c: the effects that an attack or a weapon adds to its damage. */
 #include "battle/battle_attacks.h"
+#include "rift/rift.h"
 
 /* A draw in hundredths that an effect works by; it works at its own number too. */
 static bool works_by_chance(const AddedEffect *effect)
@@ -16,6 +17,7 @@ static void critical(Attack *attack, const AddedEffect *effect)
     if (BattleRandomBetweenAside(100, 0) <= fighters[attack->actor].gear.critical_chance) {
         attack->points *= effect->times;
         battle_action.critical = critical_struck = true;
+        rift_trait_critical(attack->actor);
     }
 }
 

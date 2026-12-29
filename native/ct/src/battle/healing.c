@@ -1,6 +1,7 @@
 /* healing.c: giving hit points and magic points back, and draining them from one fighter into another. */
 #include "battle/battle_attacks.h"
 #include "battle/battle_party.h"
+#include "rift/rift.h"
 
 /*
  * @routine C1:DA37 BattleGiveBackPoints
@@ -25,6 +26,9 @@ void BattleGiveBackPoints(const Attack *attack, u8 heals, u8 figure, u8 rate)
                 points += BattleRandomBetween(figure, 0);
             }
         }
+        points = rift_trait_healing(attack, points);
+        rift_trait_share(attack, points);
+        points = rift_trait_healed(attack->target, points);
         if (is_member(attack->target) && points > MOST_HIT_POINTS) {
             points = MOST_HIT_POINTS;
         }
@@ -35,6 +39,7 @@ void BattleGiveBackPoints(const Attack *attack, u8 heals, u8 figure, u8 rate)
     if (heals & HEALS_MP) {
         u32 points = rate == HEALS_ALL ? target->mp_most : (u32)rate * MAGIC_FIGURE;
 
+        points = rift_trait_healing(attack, points);
         BattleEnterResult(attack->part + 1, attack->target, -(s32)points, true);
         BattleShowPoints(page, attack->target, points, POINTS_MP_GAIN);
     }

@@ -50,7 +50,8 @@ static TechniqueEntry entry_of(u8 number, u8 of)
         u8 member = technique_doer(number, part, of);
 
         if (member < MEMBERS) {
-            entry.costs[member] = BattleSaveMp(fighters[member].accessory, record->costs[part]);
+            entry.costs[member] = BattleSaveMp(fighters[member].accessory,
+                                                rift_trait_cost(fighters[member].number, number, part));
         }
     }
     return entry;

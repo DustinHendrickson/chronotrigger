@@ -4,6 +4,7 @@
 #include "battle/battle_attacks.h"
 #include "battle/battle_enemies.h"
 #include "battle/battle_party.h"
+#include "rift/rift.h"
 
 static bool any_enemy_stands(void)
 {
@@ -56,7 +57,7 @@ static bool cannot_use(const TechniqueRecord *technique)
         }
         who = &fighters[member];
         if (member_techs_locked[member] || (who->states[ROW_AILMENTS] & STATE_LOCKED)
-            || BattleSaveMp(who->accessory, technique->costs[part]) > who->mp) {
+            || BattleSaveMp(who->accessory, rift_trait_cost(who->number, turn_action, part)) > who->mp) {
             return true;
         }
     }
@@ -152,5 +153,6 @@ bool BattleMemberTechnique(void)
     if (technique->steps_added != 0) {
         BattleAddUpResults(technique->steps_added);
     }
+    rift_trait_kills();
     return true;
 }

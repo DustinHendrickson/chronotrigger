@@ -49,6 +49,11 @@ typedef struct SkillText { const char *name, *does; u8 grade; } SkillText;     /
 extern const SkillText skill_texts[1 + CHARACTERS * 8];
 typedef struct PowerText { const char *name, *does; } PowerText;
 extern const PowerText power_texts[POWERS];
+typedef struct TraitText { const char *name, *does, *brief; } TraitText;       /* over two lines, and on one */
+extern const TraitText trait_texts[CHARACTERS];
+void rift_trait_begins(Fighter *fighter);
+unsigned rift_trait_skill(u8 character, u8 technique);          /* in 100 (rift_traits.c) */
+enum { TRAIT_LINE = OWN_SKILLS };       /* of PAGE_MEMBERS, behind the skills */
 extern const char *const figure_names[RIFT_FIGURES];
 extern const char *const rift_names[CHARACTERS];
 

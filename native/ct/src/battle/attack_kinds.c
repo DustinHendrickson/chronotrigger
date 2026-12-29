@@ -288,6 +288,7 @@ void BattleItemState(void)
 
     while (next_target(&attack, &left)) {
         BattleGiveState(attack.target, item->state_row, item->state_bits);
+        rift_trait_item_state(attack.target, item->state_row, item->state_bits);
         note_last_attack(&attack);
     }
 }
