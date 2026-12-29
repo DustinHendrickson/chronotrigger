@@ -151,7 +151,7 @@ static const char *node_does(NodeKind kind)
     return does[kind];
 }
 
-static const char *const ages[RIFT_ACTS] = { "Age 1", "Age 2", "Age 3" };
+static const char *const ages[RIFT_ACTS] = { "Age 1", "Age 2", "Age 3", "Age 4" };
 
 static void draw_nodes(const u8 open[RIFT_ROWS], bool hand)
 {

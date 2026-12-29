@@ -1,5 +1,5 @@
 /*
- * rift.h: the time rift: a run through three ages by paths that part and meet, each step of them a battle, a shop, a
+ * rift.h: the time rift: a run through four ages by paths that part and meet, each step of them a battle, a shop, a
  * camp, a find or something that happens. Not the original's. Crono begins alone; what a run brings in crystals opens
  * more characters, places for them beside him, and gifts for every run that follows (rift_gifts.c). What is found on the
  * way, figures, techniques of anybody's and powers for all, is there for that run (rift_cards.c).

@@ -33,7 +33,7 @@ void rift_draw_lobby(void)
 {
     static const struct { const char *label, *says; } lines[RIFT_LOBBY_LINES] = {
         [RIFT_GO_ON] = { "Continue", "Go on with your saved run" },
-        [RIFT_NEW] = { "New run", "Find a way through three ages" },
+        [RIFT_NEW] = { "New run", "Find a way through four ages" },
         [RIFT_CRYSTALS] = { "Spend crystals", "Friends and gifts for every run" },
         [RIFT_LEAVE] = { "Leave", "Back to the title screen" }
     };

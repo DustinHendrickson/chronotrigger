@@ -83,7 +83,8 @@ static u32 chance_of(unsigned node)
 
 unsigned rift_place(void)
 {
-    static const u8 places[RIFT_ACTS][4] = { { 0, 1, 4, 2 }, { 5, 3, 7, 6 }, { 8, 9, 10, 11 } };       /* of arena_script.c */
+    static const u8 places[RIFT_ACTS][4] = { { 0, 1, 4, 2 }, { 5, 3, 7, 6 }, { 8, 9, 10, 11 },
+                                                 { 12, 13, 14, 15 } };      /* of arena_script.c */
 
     if (rift.page == PAGE_LOBBY) {
         return 0;
@@ -99,8 +100,10 @@ static const Boss bosses[RIFT_ACTS][4] = {
                                                                                                     Masa and Mune */
     { { { 153 }, 55, 75 }, { { 159 }, 48, 75 }, { { 158 }, 40, 65 }, { { 153 }, 55, 75 } },     /* the two as one, Flea,
                                                                                                     Slash */
-    { { { 188 }, 40, 80 }, { { 149 }, 55, 55 }, { { 186, 187 }, 70, 65 }, { { 250 }, 45, 80 } }     /* Black Tyrano,
+    { { { 188 }, 40, 80 }, { { 149 }, 55, 55 }, { { 186, 187 }, 70, 65 }, { { 250 }, 45, 80 } },    /* Black Tyrano,
                                                                                 Golem, Super Slash and Flea Plus, Magus */
+    { { { 199 }, 42, 75 }, { { 189 }, 30, 80 }, { { 168, 165 }, 125, 105 }, { { 192 }, 110, 80 } }      /* Yakra XIII, Rust
+                                                                    Tyrano, Great Ozzie and Super Slash, Atropos */
 };
 
 static const Boss *boss_here(void)

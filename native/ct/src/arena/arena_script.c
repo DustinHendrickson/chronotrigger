@@ -10,15 +10,18 @@ static u32 script_bytes;
 static const ArenaPlace places[] = {
     { 0x013, 37, 40 }, { 0x117, 13, 14 }, { 0x11E, 24, 19 }, { 0x100, 10, 20 },
     { 0x111, 12, 9 }, { 0x0B4, 40, 15 }, { 0x137, 8, 39 }, { 0x16F, 8, 8 },
-    { 0x188, 19, 23 }, { 0x064, 8, 12 }, { 0x199, 8, 14 }, { 0x19F, 8, 19 }
+    { 0x188, 19, 23 }, { 0x064, 8, 12 }, { 0x199, 8, 14 }, { 0x19F, 8, 19 },
+    { 0x0F6, 36, 26 }, { 0x170, 15, 8 }, { 0x142, 16, 24 }, { 0x139, 15, 40 }     /* the rift's alone */
 };
+
+enum { ARENA_PLACES = 12 };
 
 /* Another one after each boss. */
 ArenaPlace arena_place(void)
 {
     unsigned wave = arena.wave != 0 ? arena.wave - 1u : 0;
 
-    return places[(rift_on() ? rift_place() : wave / BOSS_EVERY) % COUNT(places)];
+    return places[rift_on() ? rift_place() : wave / BOSS_EVERY % ARENA_PLACES];
 }
 
 /* The code of an object, and where its functions begin: the first with the code, which runs as the place is entered up to

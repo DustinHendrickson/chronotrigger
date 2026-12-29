@@ -1,6 +1,6 @@
 # The time rift
 
-A game mode of its own, chosen beside New Game: a run through three ages by paths that part and meet. It is not the
+A game mode of its own, chosen beside New Game: a run through four ages by paths that part and meet. It is not the
 original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that one keeps to itself: its file is
 `rift.sav`, and it writes to none of the story's saves, autosaves, quick saves or the bestiary.
 
@@ -23,7 +23,7 @@ original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that o
   The map and its menu are in `rift/rift_screen.c`. On the page of the team left and right choose, too; who is locked can
   be looked at.
 - The run is saved whenever the map comes up. A node that was left in the middle is done again, with the same chances.
-- Beaten, or behind the third boss, the run ends and is paid in Time Crystals.
+- Beaten, or behind the fourth boss, the run ends and is paid in Time Crystals.
 
 | Node | What it does |
 | --- | --- |
@@ -61,4 +61,5 @@ characters), and gifts for every run (`rift_gifts.c`).
   offered to one who is alone.
 - An enemy's defence against blows counts for 160 at the most, whatever its script makes it: a small party may have nothing
   but weapons.
-- Bosses' hit points and blows are set for each in `rift.c`. Enemies are fewer and weaker for one or two members.
+- Bosses' hit points and blows are set for each in `rift.c`. Some kinds are none by themselves: the Mammon Machine has no
+  figure, Great Ozzie alone does nothing, Flea Plus runs away without the others. Enemies are fewer and weaker for one or two members.
