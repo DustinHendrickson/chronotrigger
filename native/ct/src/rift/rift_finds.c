@@ -33,14 +33,14 @@ void rift_enemies(char *names, size_t size, const ArenaWave *wave)
                 first = other < first ? other : first;
             }
         }
-        if (first != n || length >= size) {
+        paint_name(name, enemy_names[wave->kinds[n]], NAME_ROW);
+        if (first != n || length >= size || name[strspn(name, " ")] == 0) {     /* the second part of a boss has no name */
             continue;
         }
         if (many > 1) {
             snprintf(number, sizeof number, "%u ", many);
         }
-        length += (size_t)snprintf(names + length, size - length, "%s%s%s", length != 0 ? ", " : "", number,
-                                   paint_name(name, enemy_names[wave->kinds[n]], NAME_ROW));
+        length += (size_t)snprintf(names + length, size - length, "%s%s%s", length != 0 ? ", " : "", number, name);
     }
 }
 

@@ -94,16 +94,47 @@ unsigned rift_place(void)
 
 /* How much of his hit points and of the strength of his blows a boss has here, in 100: in the story others met him, with
    other techniques. */
-typedef struct Boss { u8 kinds[2], life, blows; } Boss;
-static const Boss bosses[RIFT_ACTS][4] = {
-    { { { 144 }, 90, 100 }, { { 151, 152 }, 50, 72 }, { { 144 }, 90, 100 }, { { 151, 152 }, 50, 72 } },     /* Yakra;
-                                                                                                    Masa and Mune */
-    { { { 153 }, 55, 75 }, { { 159 }, 48, 75 }, { { 158 }, 40, 65 }, { { 153 }, 55, 75 } },     /* the two as one, Flea,
-                                                                                                    Slash */
-    { { { 188 }, 40, 80 }, { { 149 }, 55, 55 }, { { 186, 187 }, 70, 65 }, { { 250 }, 45, 80 } },    /* Black Tyrano,
-                                                                                Golem, Super Slash and Flea Plus, Magus */
-    { { { 199 }, 42, 75 }, { { 189 }, 30, 80 }, { { 168, 165 }, 125, 105 }, { { 192 }, 110, 80 } }      /* Yakra XIII, Rust
-                                                                    Tyrano, Great Ozzie and Super Slash, Atropos */
+typedef struct Boss {
+    u8 kinds[2], life, blows;
+    u8 place, up;                       /* the second is a part of the first: its place among the enemies, and so many tiles higher */
+} Boss;
+enum { MOST_BOSSES = 10 };
+static const Boss bosses[RIFT_ACTS][MOST_BOSSES] = {
+    {
+        { { 144, 0 }, 90, 100, 0, 0 },          /* Yakra */
+        { { 151, 152 }, 50, 72, 0, 0 },         /* Masa and Mune */
+        { { 4, 0 }, 175, 65, 0, 0 },            /* Krawlie */
+        { { 169, 0 }, 38, 45, 0, 0 },           /* Heckran */
+        { { 179, 180 }, 46, 55, 6, 2 }          /* Zombor */
+    }, {
+        { { 153, 0 }, 55, 75, 0, 0 },           /* Masa and Mune as one */
+        { { 159, 0 }, 48, 75, 0, 0 },           /* Flea */
+        { { 158, 0 }, 40, 65, 0, 0 },           /* Slash */
+        { { 155, 0 }, 47, 80, 0, 0 },           /* Nizbel */
+        { { 154, 0 }, 72, 85, 0, 0 },           /* Azala */
+        { { 249, 0 }, 32, 80, 0, 0 },           /* Magus in his castle */
+        { { 161, 0 }, 28, 70, 0, 0 }            /* Dalton */
+    }, {
+        { { 188, 0 }, 40, 80, 0, 0 },           /* Black Tyrano */
+        { { 149, 0 }, 55, 55, 0, 0 },           /* Golem */
+        { { 186, 187 }, 70, 65, 0, 0 },         /* Super Slash and Flea Plus */
+        { { 250, 0 }, 45, 80, 0, 0 },           /* Magus */
+        { { 156, 0 }, 60, 80, 0, 0 },           /* Nizbel II */
+        { { 162, 0 }, 100, 85, 0, 0 },          /* Dalton Plus */
+        { { 149, 149 }, 18, 50, 0, 0 },         /* two Golems */
+        { { 188, 154 }, 34, 80, 0, 0 }          /* Black Tyrano and Azala */
+    }, {
+        { { 199, 0 }, 42, 75, 0, 0 },           /* Yakra XIII */
+        { { 189, 0 }, 30, 80, 0, 0 },           /* Rust Tyrano */
+        { { 168, 165 }, 125, 105, 0, 0 },       /* Great Ozzie and Super Slash */
+        { { 192, 0 }, 110, 80, 0, 0 },          /* Atropos */
+        { { 37, 0 }, 20, 65, 0, 0 },            /* Queen Zeal */
+        { { 176, 0 }, 24, 50, 0, 0 },           /* and her mask */
+        { { 184, 185 }, 62, 75, 4, 0 },         /* Mega Mutant */
+        { { 53, 54 }, 28, 85, 4, 0 },           /* Giga Mutant */
+        { { 55, 56 }, 27, 80, 6, 0 },           /* Terra Mutant */
+        { { 215, 216 }, 40, 50, 6, 0 }          /* Lavos Spawn */
+    }
 };
 
 static const Boss *boss_here(void)
@@ -111,7 +142,22 @@ static const Boss *boss_here(void)
     enum { OF_BOSSES = 500 };
     u32 chance = chance_of(power_now() + OF_BOSSES);
 
-    return &bosses[rift.run.act % RIFT_ACTS][arena_chance(&chance, 4)];
+    const Boss *here = bosses[rift.run.act % RIFT_ACTS];
+    unsigned count = 0;
+
+    while (count < MOST_BOSSES && here[count].kinds[0] != 0) {
+        count++;
+    }
+    return &here[arena_chance(&chance, count)];
+}
+
+bool rift_boss_in_parts(unsigned *place, unsigned *up)
+{
+    const Boss *boss = boss_here();
+
+    *place = boss->place;
+    *up = boss->up;
+    return rift.node == NODE_BOSS && boss->place != 0;
 }
 
 /* As strong as they are at first, and a little ahead of the steps later on. */

@@ -61,5 +61,8 @@ characters), and gifts for every run (`rift_gifts.c`).
   offered to one who is alone.
 - An enemy's defence against blows counts for 160 at the most, whatever its script makes it: a small party may have nothing
   but weapons.
-- Bosses' hit points and blows are set for each in `rift.c`. Some kinds are none by themselves: the Mammon Machine has no
-  figure, Great Ozzie alone does nothing, Flea Plus runs away without the others. Enemies are fewer and weaker for one or two members.
+- Each age has five to ten bosses, `bosses[]` in `rift.c`, with the hit points and blows that each needs here; one is
+  drawn by chance. A boss of two parts (Zombor, the Mutants, Lavos Spawn) has its second part in the place among the
+  enemies that its script asks for. Some were tried and are none here: the Mammon Machine and Guardian have no figure,
+  Great Ozzie alone does nothing, Flea Plus alone and the Blue and Red Beasts run away, Ozzie hides in his ice, Mother
+  Brain and Spekkio beat nearly every team, and Lavos himself does not fight. Enemies are fewer and weaker for one or two members.

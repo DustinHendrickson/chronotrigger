@@ -75,8 +75,16 @@ void arena_make_script(void)
     }
     for (unsigned n = 0; n < enemies; n++) {
         const s8 *spot = enemies == 1 ? one_spot : enemies == 2 ? two_spots[n] : spots[n];
+        unsigned part_place, part_up, place = n;
+        int up = 0;
+
+        if (rift_on() && rift_boss_in_parts(&part_place, &part_up)) {
+            spot = one_spot;
+            place = n == 0 ? 0 : part_place;
+            up = (n == 0 ? 0 : (int)part_up) - (part_up != 0);     /* a high one stands a tile nearer, or its head is not seen */
+        }
         const u8 code[] = {
-            LOAD_ENEMY, arena.enemies.kinds[n], (u8)(PARTY + n), PLACE, (u8)(at.x + spot[0]), (u8)(at.y + spot[1]),
+            LOAD_ENEMY, arena.enemies.kinds[n], (u8)(PARTY + place), PLACE, (u8)(at.x + spot[0]), (u8)(at.y + spot[1] - up),
             END, STAY, END
         };
 

@@ -22,6 +22,7 @@ void rift_leave(void);
 struct ArenaWave;
 void rift_turn(void);
 void rift_draw(void);
+bool rift_boss_in_parts(unsigned *place, unsigned *up);  /* of two parts, the second in that place of the enemies */
 unsigned rift_place(void);              /* which of the arena's places */
 void rift_make_wave(struct ArenaWave *wave);
 unsigned rift_level(void);              /* how strong enemies are meant to be */
