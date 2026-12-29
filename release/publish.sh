@@ -5,18 +5,21 @@
 # The release is tagged at HEAD as it is when this starts, which must already be on GitHub, as the nativeshvc commit it is built
 # with must be. Running it again at the same version replaces that release's files.
 #
-# Usage: release/publish.sh [--dry-run] [--no-build]
+# Usage: release/publish.sh [--dry-run] [--no-build] [--leave-uncommitted]
 #   --dry-run   the notes and the files, nothing published
 #   --no-build  publish what is in build/release/dist, which must have been built from HEAD (build.sh writes the commit to
 #               dist/REV): for files checked before the release
+#   --leave-uncommitted  go on when release/ or native/ has changes that are not committed, as when another branch of the
+#               work is under way there. The release is built from the commit, so they are not in it: they are named
 # It needs the Android key (android_key.sh, once), and Xcode signed in to the team's account, which notarizes the Mac's app.
 set -eu
 cd "$(dirname "$0")/.."
-DRY=0 BUILD=1
+DRY=0 BUILD=1 LEAVE=0
 for a in "$@"; do
     case $a in
         --dry-run) DRY=1 ;;
         --no-build) BUILD=0 ;;
+        --leave-uncommitted) LEAVE=1 ;;
         *) echo "publish: unknown argument $a" >&2; exit 2 ;;
     esac
 done
@@ -31,7 +34,11 @@ set -- "$DIST/$NAME-macOS.zip" "$DIST/$NAME-Windows.zip" "$DIST/$NAME-Linux-x86_
 
 REV=$(git rev-parse HEAD)          # the commit checked here is the one tagged, whatever lands meanwhile
 if [ $DRY = 0 ]; then
-    [ -z "$(git status --porcelain -- release native)" ] || die "release/ or native/ has uncommitted changes; commit them first"
+    OPEN=$(git status --porcelain -- release native)
+    if [ -n "$OPEN" ]; then
+        [ $LEAVE = 1 ] || die "release/ or native/ has uncommitted changes; commit them first"
+        printf 'publish: not committed, so not in this release:\n%s\n' "$OPEN" >&2
+    fi
     git fetch -q origin
     git merge-base --is-ancestor "$REV" origin/main || die "HEAD is not on origin/main; push it first"
 fi
@@ -57,11 +64,14 @@ NOTES=$(mktemp)
 cat > "$NOTES" <<EOF
 A native build of **Chrono Trigger** (Super NES, 1995): the whole game as C, compiled for your device, with nothing emulated.
 
-**New: no Builder.** The download is the finished game. The first time you start it, it asks for your own copies of the game, checks them by MD5 and makes its data from them in under a minute. After that you can archive or remove them. They are asked for once: new versions do not ask again. The game's data is copyrighted, so it is not included.
+The download is the finished game. The first time you start it, it asks for your own copies of the game, checks them by MD5 and makes its data from them in under a minute. After that you can archive or remove them. They are asked for once: new versions do not ask again. The game's data is copyrighted, so it is not included.
 
-**New: your saves are in the game's own folder,** no longer in a folder of the system. The first start copies the saves you have; the old ones stay where they were.
-
-**Also new since the Builder:** the restored English script, for those who have the DS version; a television filter; steadier movies.
+### New in 1.2
+- **The crash on NVIDIA cards with the Cathode Ray filter is fixed** (Linux, [#25]($REPO/issues/25)). If you removed your settings to get back in, you can turn the filter on again.
+- **The Cathode Ray filter is drawn anew:** sharper writing, scanlines that stay dark between bright lines, steady scrolling, and smooth shading in the menus' windows.
+- The Lavos Core's last scene, the entrance to the Denadoro Mountains, attacks that drain or have no power of their own, and a menu closed while it still opens now do as they should. Thanks to y86.
+- In the restored English script, the hand no longer covers answers ([#22]($REPO/issues/22)), and two notices no longer give a wrong number of items ([#26]($REPO/issues/26)).
+- With the movies, the first launch tries a slow GPU with a little work before it tests it in full. This may help devices where the game closed at that point ([#23]($REPO/issues/23)).
 
 ### Download
 - **macOS** (12 or later, Apple silicon and Intel): \`$NAME-macOS.zip\`. Unzip it, move Chrono Trigger to Applications or a folder of your own, and open it. It is signed and notarized.
@@ -97,6 +107,7 @@ A ROM with a copier's header (512 bytes more) is taken as well. The two that add
 - **The movies of the PlayStation version**, each frame drawn anew at four times its size as it plays ([how]($REPO/blob/$REV/docs/ct/native/MOVIES.md)).
 - **Bugs of the original put right** ([the list]($REPO/blob/$REV/docs/ct/native/ORIGINAL_BUGS.md)).
 - **A pause screen** in the game's own look, with a quick save that can be made anywhere, and with every key and button to be changed.
+- **A television filter**, Cathode Ray in the pause screen: the picture as a set with a tube shows it.
 - **Touch controls** made for the game, on phones and tablets, which are held on their side: what you see is what you touch.
 
 Source: [native/ct/]($REPO/tree/$REV/native/ct), [release/]($REPO/tree/$REV/release).
