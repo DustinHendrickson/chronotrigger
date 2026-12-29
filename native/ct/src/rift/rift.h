@@ -34,6 +34,8 @@ u32 rift_price(u32 price);
 /* ---- for battles ---- */
 
 u8 rift_skill(u8 character, unsigned place);    /* a technique he has, whosesoever; 0 none */
+unsigned rift_skill_percent(u8 number);  /* how much of a technique's strength is there at this step */
+u8 rift_healing(u8 strength);            /* the same for AttackStep.strength of one that heals */
 void rift_member_begins(Fighter *fighter);      /* what the powers do for him through the whole battle */
 
 #endif

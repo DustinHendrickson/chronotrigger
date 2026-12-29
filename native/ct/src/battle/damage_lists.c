@@ -4,6 +4,7 @@
 #include "battle/battle_attacks.h"
 #include "battle/battle_enemies.h"
 #include "battle/battle_party.h"
+#include "rift/rift.h"
 #include "system/play_options.h"
 
 /*
@@ -49,6 +50,9 @@ static void change_by_strength(Attack *attack)
 
     if (arena_on()) {
         percent = percent * arena_damage_percent(is_member(attack->actor)) / 100;
+        if (rift_on() && is_member(attack->actor) && turn_kind == ACTION_TECHNIQUE) {
+            percent = percent * rift_skill_percent(turn_action) / 100;
+        }
     }
     if (!attack->does_good && percent != 100) {
         attack->points = attack->points * percent / 100;

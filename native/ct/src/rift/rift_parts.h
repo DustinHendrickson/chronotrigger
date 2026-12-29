@@ -90,7 +90,10 @@ bool rift_owned(u8 character);
 unsigned rift_party_places(void);
 const char *rift_no_room(void);          /* why a friend cannot come, when all the places are taken */
 const char *rift_still_locked(void);     /* and what a friend who is not there yet needs */
-u32 rift_crystals_earned(void);         /* by the run as it is */
+u32 rift_crystals_earned(void);
+unsigned rift_skill_now(u8 number);      /* in 100 (rift_scale.c) */
+u32 rift_experience(void);               /* what a battle brings (rift_scale.c) */
+u32 rift_money(u32 arena_brings);         /* by the run as it is */
 void rift_make_team(void);              /* `game`, by rift.team and the gifts */
 
 /* ---- the run ---- */

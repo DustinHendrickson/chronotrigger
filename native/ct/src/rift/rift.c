@@ -106,7 +106,7 @@ static const Boss bosses[RIFT_ACTS][MOST_BOSSES] = {
         { { 151, 152 }, 50, 72, 0, 0 },         /* Masa and Mune */
         { { 4, 0 }, 175, 65, 0, 0 },            /* Krawlie */
         { { 169, 0 }, 38, 45, 0, 0 },           /* Heckran */
-        { { 179, 180 }, 46, 55, 6, 2 }          /* Zombor */
+        { { 179, 180 }, 40, 50, 6, 2 }          /* Zombor */
     }, {
         { { 153, 0 }, 55, 75, 0, 0 },           /* Masa and Mune as one */
         { { 159, 0 }, 48, 75, 0, 0 },           /* Flea */
@@ -215,8 +215,8 @@ void rift_peek(unsigned column, ArenaWave *wave)
 
 unsigned rift_life_percent(void)
 {
-    static const u8 by_members[1 + PARTY] = { 100, 60, 80, 100 };
-    static const u8 bosses_by[1 + PARTY] = { 100, 42, 70, 100 };       /* the long fights: nearer to what so few can do */
+    static const u8 by_members[1 + PARTY] = { 100, 65, 90, 100 };
+    static const u8 bosses_by[1 + PARTY] = { 100, 40, 82, 100 };       /* the long fights: nearer to what so few can do */
     unsigned members = rift_members();
 
     if (rift.node == NODE_BOSS) {
@@ -229,24 +229,23 @@ unsigned rift_damage_percent(bool by_member)
 {
     bool strong = rift.node == NODE_ELITE || rift.node == NODE_BOSS;
     bool two_bosses = rift.node == NODE_BOSS && boss_here()->kinds[1] != 0 && boss_here()->place == 0;
-    static const u8 for_few[2][1 + PARTY] = { { 100, 85, 100, 100 }, { 100, 65, 85, 100 } };      /* two are worse for a few */
+    static const u8 for_few[3][1 + PARTY] = { { 100, 100, 100, 100 }, { 100, 80, 100, 100 }, { 100, 65, 90, 100 } };
+        /* a battle; a boss; two bosses, who are worse for a few */
     unsigned percent = 100;
 
     if (by_member) {
         return percent + (rift_has(POWER_EDGE) ? 15 : 0) + (strong && rift_has(POWER_GIANTS) ? 25 : 0);
     }
-    percent = for_few[two_bosses][rift_members()];
+    percent = for_few[two_bosses ? 2 : rift.node == NODE_BOSS][rift_members()];
     percent = rift.node == NODE_BOSS ? percent * boss_here()->blows / 100 : percent;
     return percent * (rift_has(POWER_SKIN) ? 88 : 100) / 100;
 }
 
-/* Fewer battles than the arena has waves, so each brings more; techniques are found, not learned. */
+/* Techniques are found, not learned. */
 void rift_rewards(u32 *experience, u32 *money, u32 *technique_points)
 {
-    unsigned times = rift.node == NODE_ELITE ? 3 : 2, exp_times = rift.node == NODE_BATTLE ? 3 : 5;
-
-    *experience = experience_for_level[rift_level() + 1] * exp_times * (rift_has(POWER_STUDY) ? 150u : 100u) / 200;
-    *money = *money * times * (rift_has(POWER_GOLD) ? 150 : 100) / 200;
+    *experience = rift_experience();
+    *money = rift_money(*money);
     *technique_points = 0;
 }
 

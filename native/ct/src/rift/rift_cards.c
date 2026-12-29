@@ -38,7 +38,7 @@ const SkillText skill_texts[1 + CHARACTERS * OWN_SKILLS] = {
     { "Aura", "Heal one ally a little", 1 }, { "Provoke", "Confuse one enemy", 1 },
     { "Ice", "Ice on one enemy", 1 }, { "Cure", "Heal one ally", 1 },
     { "Haste", "One ally acts much faster", 2 }, { "Ice 2", "Ice on all enemies", 2 },
-    { "Cure 2", "Heal one ally fully", 2 }, { "Life 2", "Raise a fallen ally, full HP", 3 },
+    { "Cure 2", "Heal one ally a lot", 2 }, { "Life 2", "Raise a fallen ally, full HP", 3 },
     { "Flame Toss", "Flames in a line", 1 }, { "Hypno Wave", "Put enemies to sleep", 1 },
     { "Fire", "Fire on one enemy", 1 }, { "Napalm", "Fire bomb on an area", 1 },
     { "Protect", "One ally takes less damage", 2 }, { "Fire 2", "Fire on all enemies", 2 },
@@ -50,7 +50,7 @@ const SkillText skill_texts[1 + CHARACTERS * OWN_SKILLS] = {
     { "Slurp", "Heal one ally a little", 1 }, { "Slurp Cut", "Pull one enemy in and cut", 1 },
     { "Water", "Water on one enemy", 1 }, { "Heal", "Heal all allies a little", 1 },
     { "Leap Slash", "Leap and slash one enemy", 2 }, { "Water 2", "Water on all enemies", 2 },
-    { "Cure 2", "Heal one ally fully", 2 }, { "Frog Squash", "Stronger the lower your HP", 3 },
+    { "Cure 2", "Heal one ally a lot", 2 }, { "Frog Squash", "Stronger the lower your HP", 3 },
     { "Kiss", "Heal one ally, cure ailments", 1 }, { "Rollo Kick", "Rolling kick on one enemy", 1 },
     { "Cat Attack", "Pounce on one enemy", 1 }, { "Rock Throw", "Throw a boulder", 2 },
     { "Charm", "Steal an item", 1 }, { "Tail Spin", "Whirl through enemies close by", 2 },
@@ -226,11 +226,12 @@ static RiftCard figure_card(bool rare)
     };
 }
 
-/* A technique that the one does not have; one of a later age only as something rare. */
+/* A technique that the one does not have. The strongest are rare in the third age, and usual in the last. */
 static RiftCard skill_card(bool rare)
 {
     enum { TRIES = 40 };
-    unsigned latest = rift.run.act + (rare ? 2u : 1u);
+    static const u8 grades[2][RIFT_ACTS] = { { 1, 2, 2, 3 }, { 2, 2, 3, 3 } };
+    unsigned latest = grades[rare][rift.run.act];
 
     for (unsigned tries = 0; tries < TRIES; tries++) {
         u8 who = any_member(), technique = (u8)(1 + rift_draw_below(COUNT(skill_texts) - 1));

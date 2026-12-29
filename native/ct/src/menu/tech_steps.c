@@ -2,6 +2,7 @@
    it. */
 #include "menu/menu_party.h"
 #include "menu/menu_tech.h"
+#include "rift/rift.h"
 
 u8 tech_user_row;
 
@@ -154,7 +155,7 @@ static void open_targets(void)
     healing = (Healing){
         .hp = (heal->heals & HEALS_HP) != 0, .mp = (heal->heals & HEALS_MP) != 0,
         .for_all = (technique_records[tech_chosen].reach & FOR_ALL) != 0,
-        .strength = member_copy.with_gear.magic, .times = heal->amount
+        .strength = member_copy.with_gear.magic, .times = rift_on() ? rift_healing(heal->amount) : heal->amount
     };
     MenuTaskHold(SLOT_BAR, true);
     menu_step++;

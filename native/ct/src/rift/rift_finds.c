@@ -314,7 +314,13 @@ void rift_draw_cards(void)
         card_name(text, card);
         paint_text(TEXT_X, 144, text, card->rare ? gold : white);
         if (card->kind == CARD_SKILL) {
-            snprintf(text, sizeof text, "%s, %u MP", rift_names[card->who], technique_records[card->value].costs[0]);
+            unsigned now = rift_skill_now(card->value);     /* one that is still growing says how far it is */
+
+            if (now < 100) {
+                snprintf(text, sizeof text, "%u MP, power %u%%", technique_records[card->value].costs[0], now);
+            } else {
+                snprintf(text, sizeof text, "%s, %u MP", rift_names[card->who], technique_records[card->value].costs[0]);
+            }
         } else {
             snprintf(text, sizeof text, "%s", card->kind == CARD_POWER ? "For everybody" : card->kind == CARD_ITEM
                      ? item_kind(card->value) : rift_names[card->who]);

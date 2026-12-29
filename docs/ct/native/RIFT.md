@@ -40,11 +40,29 @@ original's. It stands on the battle arena ([ARENA.md](ARENA.md)) and like that o
 They last for the run (`rift_cards.c`):
 
 - **Figures**: Power, Magic, Speed, Stamina, Hit, Evade, Magic defense, most HP or MP of one character.
-- **Skills**: any of the 56 techniques that one character has alone, for anybody, up to eight each. Later ages bring the
-  stronger ones. Double and triple techniques are there when those who do them have found the techniques they need.
+- **Skills**: any of the 56 techniques that one character has alone, for anybody, up to eight each. The third age has the
+  strongest (Luminaire, Dark Matter) as something rare, the last as something usual. Double and triple techniques are there when those who do them have found the techniques they need.
 - **Powers** for everybody: healing after battles, more damage, more money, and so on.
 
 Technique points teach nothing here.
+
+## How it scales
+
+All in `rift/rift_scale.c`, by the step (1 to 40):
+
+- **Techniques**: the story's figures are made for its end, so their power has a bound that rises with the steps: 14 + 0.8 a
+  step for what strikes one enemy, 7 + 0.4 a step for what strikes several (a plain attack has 8). Of what is beyond it a
+  fifth counts. Dark Matter does 60% at step 30 and 69% at the last. Healing techniques are bound in the same way, in
+  battle and in the menu. A card says "power 60%" while a technique is held back.
+- **Experience** goes by the level of the party's highest: about a level a battle, up to three and a half for who is behind
+  three levels for every four steps, a quarter for who is ahead. An elite or a boss brings half as much again.
+- **Money** is a part of what the arena pays at that wave: 58, 73 or 88% for one, two or three members, less half a percent for
+  each step. An elite or a boss brings half as much again.
+
+Measured with an automatic player who chooses and fights sensibly: alone with nothing bought about a third beat the first
+boss and one in thirty the second; alone with a few gifts most beat the first and a quarter the second; two or three members
+with some gifts reach the third age or the last; with everything bought about half of the runs are won. One who fights at
+random looks much weaker than a person does, so balance is not to be judged by him.
 
 ## What stays
 

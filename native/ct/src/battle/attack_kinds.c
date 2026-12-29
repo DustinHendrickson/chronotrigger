@@ -1,6 +1,7 @@
 /* attack_kinds.c: what a step of an attack can do: heal, take states away, give one, strike, drain, steal and so on.
    Each goes through the targets from the last to the first and enters the outcome for each. */
 #include "battle/battle_attacks.h"
+#include "rift/rift.h"
 
 /* On to the next target; `left` counts those still to come. False when all are done. */
 static bool next_target(Attack *attack, u8 *left)
@@ -24,7 +25,12 @@ static void note_last_attack(const Attack *attack)
 /* Points back to the target, by the step's figures and the attacker's magic. */
 static void heal_target(const Attack *attack)
 {
-    BattleGiveBackPoints(attack, attack->step.heals, fighters[attack->actor].now.magic, attack->step.strength);
+    u8 strength = attack->step.strength;
+
+    if (rift_on() && is_member(attack->actor) && !attack->step.lifts_fallen) {
+        strength = rift_healing(strength);
+    }
+    BattleGiveBackPoints(attack, attack->step.heals, fighters[attack->actor].now.magic, strength);
 }
 
 /*
