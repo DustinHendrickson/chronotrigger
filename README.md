@@ -1,6 +1,92 @@
-# Chrono Trigger: bit-exact decompilation and native remaster
+# Chrono Trigger Remastered, with a Battle Arena and a Time Rift
 
-## Bring your classic game to a new generation
+**[Dustin Hendrickson](https://github.com/DustinHendrickson)** · I make board
+games and video games · [thunkboardgames.com](https://thunkboardgames.com/)
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-dustinhendrickson-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/dustinhendrickson)
+
+This is my version of
+[Jeffrey Wilbur's Chrono Trigger Remastered](https://github.com/jeff-strutb/chronotrigger),
+which runs the whole game natively, with no emulator. Jeffrey did the
+decompilation, the native port and its engine. I added two new ways to play and
+a lot of things that make the game nicer to play today, and I keep it up to date
+with the original project.
+
+| ![The Battle Arena's start screen](docs/ct/native/shots/arena-start.png)<br>The Battle Arena | ![Yakra waits for the team in the forest](docs/ct/native/shots/arena-boss.png)<br>Every fifth wave is a boss |
+|---|---|
+| ![A map of branching paths that leads to a boss](docs/ct/native/shots/rift-map.png)<br>Choose your path through the Time Rift | ![Four upgrade cards side by side](docs/ct/native/shots/rift-upgrades.png)<br>Pick an upgrade as you go |
+
+## What I added
+
+### Two new game modes
+
+Both are on the main menu next to New Game. They have their own saves and never
+touch the story or its saves.
+
+- **Battle Arena.** Pick three of the seven characters and fight wave after
+  wave, with a boss every fifth wave. Between waves you can buy gear, rest, or
+  save and quit. Your best wave stays on record
+  ([details](docs/ct/native/ARENA.md)).
+- **Time Rift.** A roguelike run through four ages. Crono starts alone at level
+  1, and you choose the path: battles, elites, shops, treasure, campfires and
+  events. Anybody can learn any of the 56 single techs, and each age ends with
+  one of several bosses. The crystals you earn unlock characters, party places
+  and gifts for later runs ([details](docs/ct/native/RIFT.md)).
+
+### Playing the story
+
+- **Autosave** when you walk into a new place, with the last five kept.
+- **Fast-forward** at two, three or four times the speed, held or switched on.
+- **Always run**, so you only hold a button when you want to walk.
+- **Difficulty** from Easy to Very Hard, and how much experience and money
+  battles give.
+- **Enemy HP** shown in battle.
+- **A bestiary** of the enemies you've beaten.
+- **Clearer shops and equipment**, which show who can use a piece of gear and
+  whether it's better than what they have.
+- **Controller rumble** for Xbox controllers on Windows.
+
+You can switch any of the battle and speed options off in the pause screen
+([details](docs/ct/native/PAUSE.md)).
+
+### Picture and sound
+
+- A Display page with window size, a 60 FPS option, and scanline and CRT filters.
+- Separate volumes for music, effects and movies.
+
+### Fixes
+
+- The garbled squares that followed Crono onto the ferry.
+- Ozzie's missing turns in battle.
+- The game closing a second after it starts on phones with a Mali graphics chip,
+  such as the Pixel 7 Pro.
+
+### Building it
+
+- The game can be built from the American cartridge alone, in English only.
+- One script makes an Android package for your own phone, and it also works from
+  Windows.
+
+There are no downloads of my version, so you need to build it yourself from your
+own copy of the game ([how to build it](docs/ct/native/BUILD.md)). The original
+project's downloads don't have what I added.
+
+### Support my work
+
+My additions are free and stay free. If you enjoy them, you can
+[buy me a coffee](https://buymeacoffee.com/dustinhendrickson). That supports my
+own work here. *Chrono Trigger* belongs to its rights holders.
+
+---
+
+# The original project
+
+From here on this is Jeffrey Wilbur's README, so "I" means Jeffrey. Notes marked
+**In this version** are Dustin's.
+
+## Chrono Trigger: bit-exact decompilation and native remaster
+
+### Bring your classic game to a new generation
 
 **Jeffrey Wilbur, Strut B, LLC** ·
 [retro@strutb.com](mailto:retro@strutb.com)
@@ -131,6 +217,9 @@ You can get it from the
 need your own copies of the US and Japanese ROMs
 ([how to set it up](#playing-it)).
 
+> **In this version:** those downloads are the original project's and don't have
+> the [additions above](#what-i-added).
+
 | ![The Epoch flying over a castle and forest](docs/ct/native/shots/epoch.png)<br>Flying the Epoch | ![Crono on top of the Black Omen, high above the Earth](docs/ct/native/shots/black-omen.png)<br>The Black Omen |
 |---|---|
 | ![A palace on a mountain above a sea of clouds](docs/ct/native/shots/zeal.png)<br>Zeal | ![The fair with a stick and buttons for touch](docs/ct/native/shots/touch-talk.png)<br>Touch controls on a phone |
@@ -155,11 +244,6 @@ need your own copies of the US and Japanese ROMs
   three any time while you play.
 - Quick save anywhere, even in the middle of a battle or a cinematic
   ([details](docs/ct/native/PAUSE.md)).
-- A battle arena beside New Game: a team of three, wave after wave, with a shop
-  between them and a save of its own ([details](docs/ct/native/ARENA.md)).
-- A time rift beside it: a roguelike run by branching paths, with skills anybody
-  can learn, and crystals that open characters and gifts for the next run
-  ([details](docs/ct/native/RIFT.md)).
 - Touch controls built specifically for this game. You tap the person, enemy or
   menu item you want ([details](docs/ct/native/TOUCH.md)).
 - Keyboard and controller buttons you can change to whatever you like.
@@ -219,6 +303,10 @@ delete your saves**. On Windows and Linux they're in `saves` next to the game.
 On the Mac they're in `Chrono Trigger Data` next to the app. On phones and
 tablets they're inside the app. There's more about this, and about how the
 downloads are built, in [release/README.md](release/README.md).
+
+> **In this version:** a game you build yourself keeps its saves outside its own
+> folder, so deleting the build doesn't delete them. On Windows they're in
+> `%APPDATA%\chrono-trigger`.
 
 ## Current Status
 
