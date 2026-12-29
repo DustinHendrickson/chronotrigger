@@ -59,10 +59,10 @@ characters), and gifts for every run (`rift_gifts.c`).
 - `technique_doer()` (`battle/tech_lists.c`) says who does a part of a technique. In the rift one of a single character's
   is done by whoever has it. All 7 characters were tried with all 56; none stops the battle. Life and Life 2 are not
   offered to one who is alone.
-- An enemy's defence against blows counts for 160 at the most, whatever its script makes it: a small party may have nothing
-  but weapons.
+- The limits of an enemy's blows and defence are the arena's (ARENA.md, "The enemies").
 - Each age has five to ten bosses, `bosses[]` in `rift.c`, with the hit points and blows that each needs here; one is
   drawn by chance. A boss of two parts (Zombor, the Mutants, Lavos Spawn) has its second part in the place among the
   enemies that its script asks for. Some were tried and are none here: the Mammon Machine and Guardian have no figure,
   Great Ozzie alone does nothing, Flea Plus alone and the Blue and Red Beasts run away, Ozzie hides in his ice, Mother
-  Brain and Spekkio beat nearly every team, and Lavos himself does not fight. Enemies are fewer and weaker for one or two members.
+  Brain and Spekkio beat nearly every team, and Lavos himself does not fight. Enemies are fewer and weaker for one or two members,
+  and bosses more so (`rift_life_percent`, `rift_damage_percent`).

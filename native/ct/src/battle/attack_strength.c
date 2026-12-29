@@ -1,5 +1,6 @@
 /* attack_strength.c: how hard a blow is before the target's side is looked at: the strength from the attacker's
    figures; and the target's defence. */
+#include "arena/arena.h"
 #include "battle/battle_attacks.h"
 #include "battle/battle_party.h"
 #include "data/arena_weapons.h"
@@ -128,8 +129,8 @@ u32 BattleTargetDefence(const Attack *attack)
     if (attack->step.defence_field != FIELD_NONE) {
         defence = *fighter_field(target, attack->step.defence_field);
     }
-    if (rift_on() && is_enemy(attack->target) && attack->step.defence_field != FIELD_MAGIC_DEFENCE) {
-        defence = rift_defence((u8)defence);
+    if (arena_on() && is_enemy(attack->target) && attack->step.defence_field != FIELD_MAGIC_DEFENCE) {
+        defence = arena_defence((u8)defence);
     }
     if (attack->step.defence_field == FIELD_MAGIC_DEFENCE) {
         defence = defence * 5 / 2;

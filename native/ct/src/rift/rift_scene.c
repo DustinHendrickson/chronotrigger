@@ -150,7 +150,7 @@ void rift_draw_camp(void)
     static const struct { const char *label, *brings; bool good; } lines[CAMP_LINES] = {
         [CAMP_REST] = { "Rest by the fire", "Everyone recovers 60% HP and MP", true },
         [CAMP_TRAIN] = { "Train together", "Everyone gains a level", true },
-        [CAMP_STUDY] = { "Study a technique", "Learn one new skill of your choice", true },
+        [CAMP_STUDY] = { "Study a skill", "Choose one new skill to learn", true },
         [CAMP_PARTY] = { "Equipment and items", "You can still rest or train after it", false }
     };
 

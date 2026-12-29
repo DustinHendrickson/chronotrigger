@@ -54,6 +54,11 @@ static void change_by_strength(Attack *attack)
         attack->points = attack->points * percent / 100;
         attack->points = attack->points == 0 ? 1 : attack->points;
     }
+    if (arena_on() && !attack->does_good && !is_member(attack->actor) && is_member(attack->target)) {
+        unsigned most = arena_hardest_blow(fighters[attack->target].hp_most);
+
+        attack->points = attack->points < most ? attack->points : most;
+    }
 }
 
 /* One who loses his last hit points: his turn is taken from him, and enemies who were after a member begin anew. */

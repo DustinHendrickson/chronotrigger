@@ -10,6 +10,7 @@
 #include "rift/rift_paint.h"
 
 enum { TEXT = 64, SECOND_RULE_Y = 190, INFO_Y = 196 };
+enum { QUEEN_ZEAL = 37, ZEALS_MASK = 176 };     /* enemies */
 
 /* ---- names ---- */
 
@@ -34,13 +35,16 @@ void rift_enemies(char *names, size_t size, const ArenaWave *wave)
             }
         }
         paint_name(name, enemy_names[wave->kinds[n]], NAME_ROW);
+        if (wave->kinds[n] == QUEEN_ZEAL || wave->kinds[n] == ZEALS_MASK) {     /* both are just "Zeal" */
+            snprintf(name, sizeof name, wave->kinds[n] == QUEEN_ZEAL ? "Queen Zeal" : "Zeal's mask");
+        }
         if (first != n || length >= size || name[strspn(name, " ")] == 0) {     /* the second part of a boss has no name */
             continue;
         }
         if (many > 1) {
-            snprintf(number, sizeof number, "%u ", many);
+            snprintf(number, sizeof number, " x%u", many);
         }
-        length += (size_t)snprintf(names + length, size - length, "%s%s%s", length != 0 ? ", " : "", number, name);
+        length += (size_t)snprintf(names + length, size - length, "%s%s%s", length != 0 ? ", " : "", name, number);
     }
 }
 

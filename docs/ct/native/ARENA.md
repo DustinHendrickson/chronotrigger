@@ -5,6 +5,7 @@ A second way to play, chosen beside "New Game" on the screen with the saved game
 - Three of the seven characters begin at level 5 with 600 G, little gear and one technique each.
 - Wave after wave of enemies comes, each a little stronger. Every fifth has a boss; after twelve bosses they come again,
   stronger. The place changes after each boss.
+- The page between the waves shows who comes next.
 - Between the waves: the shop (gear only, better with the waves; what heals comes from the enemies; a piece costs so many
   tenths of what the wave it comes with brings in, `arena_shop.c`), the main menu, rest for money, and save and quit.
 - A lost battle ends the run. The best wave and its team stay on record.
@@ -32,3 +33,10 @@ The game asks `arena_on()` where the arena differs. Battles, shop and menus are 
 The lists in `arena_waves.c` have only enemies that were fought there and fight as they should away from their own
 places. Left out are those that run away or never end an action (Cybot, in groups), and those that weapons hardly hurt
 (Heckran, Nizbel, Gigasaur, Juggler and others), as not every team has magic or lightning.
+
+What keeps a fight fair, here and in the rift:
+
+- `arena_hardest_blow()`: no blow of an enemy's takes more than 45 percent of all of one's hit points.
+- `arena_defence()`: an enemy's defence against blows counts for 160 at the most, whatever its script makes it.
+- `arena_heavy()`: those who beat whole teams in groups come one at a time, and in the rift only against three.
+- `bosses[]`: each boss has the hit points, and Golem the blows, that make him two to four minutes long for a team of his wave.

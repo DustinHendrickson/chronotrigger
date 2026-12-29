@@ -109,19 +109,19 @@ static const Boss bosses[RIFT_ACTS][MOST_BOSSES] = {
     }, {
         { { 153, 0 }, 55, 75, 0, 0 },           /* Masa and Mune as one */
         { { 159, 0 }, 48, 75, 0, 0 },           /* Flea */
-        { { 158, 0 }, 40, 65, 0, 0 },           /* Slash */
-        { { 155, 0 }, 47, 80, 0, 0 },           /* Nizbel */
+        { { 158, 0 }, 37, 65, 0, 0 },           /* Slash */
+        { { 155, 0 }, 42, 80, 0, 0 },           /* Nizbel */
         { { 154, 0 }, 72, 85, 0, 0 },           /* Azala */
         { { 249, 0 }, 32, 80, 0, 0 },           /* Magus in his castle */
         { { 161, 0 }, 28, 70, 0, 0 }            /* Dalton */
     }, {
-        { { 188, 0 }, 40, 80, 0, 0 },           /* Black Tyrano */
-        { { 149, 0 }, 55, 55, 0, 0 },           /* Golem */
+        { { 188, 0 }, 36, 80, 0, 0 },           /* Black Tyrano */
+        { { 149, 0 }, 55, 42, 0, 0 },           /* Golem */
         { { 186, 187 }, 70, 65, 0, 0 },         /* Super Slash and Flea Plus */
         { { 250, 0 }, 45, 80, 0, 0 },           /* Magus */
-        { { 156, 0 }, 60, 80, 0, 0 },           /* Nizbel II */
+        { { 156, 0 }, 50, 80, 0, 0 },           /* Nizbel II */
         { { 162, 0 }, 100, 85, 0, 0 },          /* Dalton Plus */
-        { { 149, 149 }, 18, 50, 0, 0 },         /* two Golems */
+        { { 149, 149 }, 15, 34, 0, 0 },         /* two Golems */
         { { 188, 154 }, 34, 80, 0, 0 }          /* Black Tyrano and Azala */
     }, {
         { { 199, 0 }, 42, 75, 0, 0 },           /* Yakra XIII */
@@ -129,9 +129,9 @@ static const Boss bosses[RIFT_ACTS][MOST_BOSSES] = {
         { { 168, 165 }, 125, 105, 0, 0 },       /* Great Ozzie and Super Slash */
         { { 192, 0 }, 110, 80, 0, 0 },          /* Atropos */
         { { 37, 0 }, 20, 65, 0, 0 },            /* Queen Zeal */
-        { { 176, 0 }, 24, 50, 0, 0 },           /* and her mask */
-        { { 184, 185 }, 62, 75, 4, 0 },         /* Mega Mutant */
-        { { 53, 54 }, 28, 85, 4, 0 },           /* Giga Mutant */
+        { { 176, 0 }, 22, 42, 0, 0 },           /* and her mask */
+        { { 184, 185 }, 62, 62, 4, 0 },         /* Mega Mutant */
+        { { 53, 54 }, 28, 72, 4, 0 },           /* Giga Mutant */
         { { 55, 56 }, 27, 80, 6, 0 },           /* Terra Mutant */
         { { 215, 216 }, 40, 50, 6, 0 }          /* Lavos Spawn */
     }
@@ -186,16 +186,17 @@ void rift_make_wave(ArenaWave *wave)
         wave->count = boss->kinds[1] != 0 ? 2 : 1;
         return;
     }
-    kinds[0] = arena_draw_kind(&chance, level);
-    kinds[1] = arena_chance(&chance, 100) < SECOND_KIND ? arena_draw_kind(&chance, level) : kinds[0];
+    kinds[0] = members < PARTY ? arena_draw_light_kind(&chance, level) : arena_draw_kind(&chance, level);
+    kinds[1] = arena_heavy(kinds[0]) || arena_chance(&chance, 100) < SECOND_KIND ? arena_draw_light_kind(&chance, level)
+                                                                                 : kinds[0];
     wave->count = (u8)(members + (rift.run.rows_done == 0 && members == 1 ? 0 : arena_chance(&chance, 2)));
     for (unsigned n = 0; n < wave->count; n++) {
-        points += enemy_records[kinds[n % 2]].hp;
+        points += enemy_records[arena_kind_at(kinds, n)].hp;
         if (n > 0 && points > arena_points_meant(level) * (members + 1) / 3) {
             wave->count = (u8)n;
             break;
         }
-        wave->kinds[n] = kinds[n % 2];
+        wave->kinds[n] = arena_kind_at(kinds, n);
     }
 }
 
@@ -214,29 +215,28 @@ void rift_peek(unsigned column, ArenaWave *wave)
 unsigned rift_life_percent(void)
 {
     static const u8 by_members[1 + PARTY] = { 100, 60, 80, 100 };
-    unsigned percent = by_members[rift_members()];
+    static const u8 bosses_by[1 + PARTY] = { 100, 42, 70, 100 };       /* the long fights: nearer to what so few can do */
+    unsigned members = rift_members();
 
-    return rift.node == NODE_ELITE ? percent * 135 / 100 : rift.node == NODE_BOSS ? percent * boss_here()->life / 100 : percent;
+    if (rift.node == NODE_BOSS) {
+        return bosses_by[members] * boss_here()->life / 100u;
+    }
+    return rift.node == NODE_ELITE ? by_members[members] * 135 / 100 : by_members[members];
 }
 
 unsigned rift_damage_percent(bool by_member)
 {
     bool strong = rift.node == NODE_ELITE || rift.node == NODE_BOSS;
+    bool two_bosses = rift.node == NODE_BOSS && boss_here()->kinds[1] != 0 && boss_here()->place == 0;
+    static const u8 for_few[2][1 + PARTY] = { { 100, 85, 100, 100 }, { 100, 65, 85, 100 } };      /* two are worse for a few */
     unsigned percent = 100;
 
     if (by_member) {
         return percent + (rift_has(POWER_EDGE) ? 15 : 0) + (strong && rift_has(POWER_GIANTS) ? 25 : 0);
     }
-    percent = rift_members() == 1 ? 85 : 100;
+    percent = for_few[two_bosses][rift_members()];
     percent = rift.node == NODE_BOSS ? percent * boss_here()->blows / 100 : percent;
     return percent * (rift_has(POWER_SKIN) ? 88 : 100) / 100;
-}
-
-u8 rift_defence(u8 defence)
-{
-    enum { MOST = 160 };                /* of 256: more than a third of a blow comes through */
-
-    return defence < MOST ? defence : MOST;
 }
 
 /* Fewer battles than the arena has waves, so each brings more; techniques are found, not learned. */

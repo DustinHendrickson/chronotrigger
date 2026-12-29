@@ -160,16 +160,33 @@ static void draw_member(int y, const Character *who)
     paint_bar(BAR_AT, y + 14, TEXT_RIGHT - BAR_AT, who->hp, who->hp_most_with_gear, paint_life_colour(who));
 }
 
-static void draw_hub_info(void)
+/* One of each kind that waits, between the torches. */
+static void draw_next(const ArenaWave *wave)
+{
+    enum { CENTRE = 183, APART = 17, HIGHEST = 8 };
+    bool two = wave->count > 1 && wave->kinds[1] != wave->kinds[0];
+
+    for (unsigned n = two ? 2 : 1; n-- > 0;) {
+        const FigureLook *look = &enemy_looks[wave->kinds[n]];
+        unsigned facing = wave->boss ? FACES_DOWN : FACES_LEFT;
+        int high = paint_figure_height(look, facing);      /* those who fly, lower, or the money hides them */
+        int x = CENTRE + (two ? (n == 0 ? -APART : APART) : 0);
+
+        paint_shadow(x, stage_floor, 11);
+        paint_figure(look, x, stage_floor + (high > HIGHEST ? high - HIGHEST : 0), STANDS, facing, 0, 0);
+    }
+}
+
+static void draw_hub_info(const ArenaWave *next)
 {
     static const char *const hub[HUB_LINES] = {
-        [HUB_FIGHT] = "The next enemies are waiting", [HUB_SHOP] = "More for sale the further you get",
+        [HUB_SHOP] = "More for sale the further you get",
         [HUB_MENU] = "Equipment, items and techs", [HUB_REST] = "Everyone gets all HP and MP back",
         [HUB_LEAVE] = "You can continue from here later"
     };
     const char *says = hub[arena.chosen % HUB_LINES];
     u16 colour = soft;
-    char text[TEXT];
+    char text[2 * TEXT];
 
     switch ((ArenaWord)arena.says) {
     case ARENA_SAYS_NO_MONEY:
@@ -193,9 +210,10 @@ static void draw_hub_info(void)
         }
         break;
     default:
-        if (arena.chosen == HUB_FIGHT && boss_comes()) {
-            says = "A boss is waiting";
-            colour = bad_red;
+        if (arena.chosen == HUB_FIGHT) {
+            rift_enemies(text, sizeof text, next);
+            says = text;
+            colour = next->boss ? bad_red : white;
         }
         break;
     }
@@ -209,9 +227,12 @@ static void draw_hub(void)
         [HUB_SHOP] = "Shop", [HUB_MENU] = "Equip", [HUB_REST] = "Rest", [HUB_LEAVE] = "Save and quit"
     };
     bool boss = boss_comes(), won = arena.says == ARENA_SAYS_WON;
+    ArenaWave next;
     char text[TEXT];
 
+    arena_peek(&next);
     paint_scene(boss ? &boss_scene : &hub_scene, 11, 17, false);
+    draw_next(&next);
     paint_party(false, won ? CHEERS : STANDS);
     if (won) {
         paint_rising(gold, 0);
@@ -221,7 +242,7 @@ static void draw_hub(void)
     paint_title(text);
     paint_money();
     snprintf(text, sizeof text, "Best wave %u", arena_record()->best);
-    paint_right(STAGE_RIGHT - 6, STAGE_TOP + 18, text, soft);
+    paint_text(STAGE_LEFT + 6, STAGE_TOP + 18, text, soft);
     paint_window(WINDOW_Y, 16);
     for (unsigned line = 0; line < HUB_LINES; line++) {
         paint_choice(TEXT_X, CHOICES_END, LINES_Y + (int)line * DOWN, line == arena.chosen, true,
@@ -235,7 +256,7 @@ static void draw_hub(void)
         }
     }
     paint_rule(TEXT_X, TEXT_RIGHT, RULE_Y);
-    draw_hub_info();
+    draw_hub_info(&next);
 }
 
 /* ---- the wave begins ---- */

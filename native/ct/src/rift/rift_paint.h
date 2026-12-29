@@ -40,6 +40,7 @@ enum { FACES_UP, FACES_DOWN, FACES_LEFT, FACES_RIGHT };
 enum { STANDS = 0, WALKS = 1, FALLEN = 8, CHEERS = 9, KNEELS = 14, HOLDS = 0xFF };   /* HOLDS: the first step of standing */
 void paint_shadow(int x, int y, int half);
 /* By the spot it stands on, on the stage; `part` of 16 of the colour `over` it. */
+int paint_figure_height(const FigureLook *look, unsigned facing);
 void paint_figure(const FigureLook *look, int x, int y, unsigned animation, unsigned facing, u16 over, unsigned part);
 void paint_icon(int x, int y, NodeKind kind, bool dim);
 void paint_icon_large(int middle, int y, NodeKind kind, unsigned times);

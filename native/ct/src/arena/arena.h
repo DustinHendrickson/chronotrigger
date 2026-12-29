@@ -28,6 +28,8 @@ u8 arena_song(void);
 
 u16 arena_strengthened(u8 kind, u16 points);            /* the hit points of an enemy in this wave */
 unsigned arena_damage_percent(bool by_member);
+unsigned arena_hardest_blow(unsigned hp_most);
+u8 arena_defence(u8 defence);           /* an enemy's: not every team has more than its weapons */
 void arena_rewards(u32 *experience, u32 *money, u32 *technique_points);
 
 /* ---- for the menus ---- */

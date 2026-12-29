@@ -217,6 +217,27 @@ static unsigned pose_now(const FigureLook *look, unsigned animation, unsigned fa
     return poses[step];
 }
 
+/* How far over the ground a figure is that flies: from its lowest dots to its feet. */
+int paint_figure_height(const FigureLook *look, unsigned facing)
+{
+    unsigned count = look_sprites(look->size);
+    const PoseSprite *sprites = figure_pose(look, pose_now(look, STANDS, facing));
+    Bytes figure = block(&figure_tiles, look->figure);
+    const Tile *tiles = (const Tile *)(const void *)figure.at;
+    int lowest = -SCREEN_LINES;
+
+    for (unsigned at = 0; at < count * 4 * 64; at++) {
+        const PoseSprite *sprite = &sprites[at / (4 * 64)];
+        unsigned part = at / 64 % 4, row = at / 8 % 8, number = sprite->tiles[part] & POSE_TILE;
+        int y = sprite->dy + (int)(part / 2 * 8 + row);
+
+        if (y > lowest && number < figure.size / sizeof *tiles && tiles[number].dots[row][at % 8] != 0) {
+            lowest = y;
+        }
+    }
+    return lowest < 0 ? -lowest : 0;
+}
+
 void paint_figure(const FigureLook *look, int x, int y, unsigned animation, unsigned facing, u16 over, unsigned part)
 {
     static const u16 metal[] = { RGB(9, 10, 13), RGB(19, 20, 24), RGB(30, 30, 31) };     /* what they hold */

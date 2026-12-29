@@ -56,6 +56,10 @@ void arena_sound(void);
 
 /* The waves (arena_waves.c). */
 u8 arena_draw_kind(u32 *chance, unsigned level);        /* an enemy of about that level */
+void arena_peek(ArenaWave *wave);       /* who comes next */
+u8 arena_draw_light_kind(u32 *chance, unsigned level);
+bool arena_heavy(u8 kind);              /* one of him is enough */
+u8 arena_kind_at(const u8 kinds[2], unsigned at);
 unsigned arena_points_meant(unsigned level);    /* all the hit points of a wave of three members together */
 unsigned arena_chance(u32 *chance, unsigned below);
 void arena_make_wave(void);             /* arena.enemies, by the run and the wave: always the same */
