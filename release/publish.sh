@@ -2,15 +2,16 @@
 # release/publish.sh: build the downloads (build.sh) and publish them on the repository's Releases page as vVERSION
 # (release/VERSION).
 #
-# The release is tagged at HEAD as it is when this starts, which must already be on GitHub, as the nativeshvc commit it is built
+# The release is tagged at REV, or HEAD as it is when this starts, which must already be on GitHub, as the nativeshvc commit it is built
 # with must be. Running it again at the same version replaces that release's files.
 #
 # Usage: release/publish.sh [--dry-run] [--no-build] [--leave-uncommitted]
 #   --dry-run   the notes and the files, nothing published
-#   --no-build  publish what is in build/release/dist, which must have been built from HEAD (build.sh writes the commit to
+#   --no-build  publish what is in build/release/dist, which must have been built from that commit (build.sh writes the commit to
 #               dist/REV): for files checked before the release
 #   --leave-uncommitted  go on when release/ or native/ has changes that are not committed, as when another branch of the
 #               work is under way there. The release is built from the commit, so they are not in it: they are named
+#   env: REV    the commit to release (default: HEAD): for files that were built and checked before others landed
 # It needs the Android key (android_key.sh, once), and Xcode signed in to the team's account, which notarizes the Mac's app.
 set -eu
 cd "$(dirname "$0")/.."
@@ -24,7 +25,8 @@ for a in "$@"; do
     esac
 done
 die() { echo "publish: $*" >&2; exit 1; }
-VERSION=$(cat release/VERSION)
+REV=$(git rev-parse --verify "${REV:-HEAD}^{commit}")   # the commit checked here is the one tagged, whatever lands meanwhile
+VERSION=$(git show "$REV:release/VERSION")
 TAG=v$VERSION
 DIST=build/release/dist
 NAME=ChronoTrigger-$VERSION
@@ -32,7 +34,6 @@ REPO=https://github.com/jeff-strutb/chronotrigger
 set -- "$DIST/$NAME-macOS.zip" "$DIST/$NAME-Windows.zip" "$DIST/$NAME-Linux-x86_64.tar.gz" "$DIST/$NAME-Linux-arm64.tar.gz" \
     "$DIST/$NAME-iOS.ipa" "$DIST/$NAME-Android-arm64.apk" "$DIST/$NAME-Android-x86_64.apk"
 
-REV=$(git rev-parse HEAD)          # the commit checked here is the one tagged, whatever lands meanwhile
 if [ $DRY = 0 ]; then
     OPEN=$(git status --porcelain -- release native)
     if [ -n "$OPEN" ]; then
@@ -40,12 +41,12 @@ if [ $DRY = 0 ]; then
         printf 'publish: not committed, so not in this release:\n%s\n' "$OPEN" >&2
     fi
     git fetch -q origin
-    git merge-base --is-ancestor "$REV" origin/main || die "HEAD is not on origin/main; push it first"
+    git merge-base --is-ancestor "$REV" origin/main || die "$REV is not on origin/main; push it first"
 fi
 [ $BUILD = 0 ] || CLEAN=1 NOTARIZE=1 REV=$REV VERSION=$VERSION release/build.sh
 if [ $DRY = 0 ]; then
     BUILT=$(cat $DIST/REV 2>/dev/null || true)
-    [ "${BUILT%% *}" = "$REV" ] || die "the files in $DIST are not built from HEAD ($REV); build them first"
+    [ "${BUILT%% *}" = "$REV" ] || die "the files in $DIST are not built from $REV; build them first"
     [ ! -f $DIST/NOT-READY ] || { echo "publish: not to be published:" >&2; cat $DIST/NOT-READY >&2; exit 1; }
     for f in "$@"; do [ -f "$f" ] || die "no $f"; done
     # what is given away is looked at itself, not only what build.sh said of it
