@@ -15,7 +15,7 @@ static const Unlock unlocks[UNLOCKS] = {
     { "Frog", "He has a sword, water magic and healing.", 25, 0, 1 },
     { "Ayla", "She hits the hardest, needs no weapon and has no magic.", 40, 0, 1 },
     { "Magus", "He begins with fire, ice and lightning on all enemies.", 60, 0, 1 },
-    [UNLOCK_SLOT] = { "Party place", "Take one more friend along from the start of each run.", 10, 110, 2 },
+    [UNLOCK_SLOT] = { "Party place", "Take one more friend along from the start of each run.", 40, 80, 2 },
     [UNLOCK_GIFTS + GIFT_VITALITY] = { "Vitality", "Each step gives everyone 20 more max HP.", 8, 6, 5 },
     [UNLOCK_GIFTS + GIFT_MIGHT] = { "Might", "Each step gives everyone 2 more Power and 2 more Hit.", 8, 6, 5 },
     [UNLOCK_GIFTS + GIFT_MIND] = { "Mind", "Each step gives everyone 2 more Magic and 4 more max MP.", 8, 6, 5 },
