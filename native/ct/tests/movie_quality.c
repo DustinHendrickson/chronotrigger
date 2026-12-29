@@ -3,7 +3,7 @@
 #include "movie/movie.h"
 #include "nshvc/nshvc.h"
 
-static int saved = -1, selected, limit, frames, hiccup;
+static int saved = -1, selected, limit, frames, hiccup, saved_in_test;
 static bool available = true, present = true;
 static double now;
 
@@ -44,6 +44,7 @@ bool movie_net_select(unsigned width)
 void movie_net_begin(const MovieParts *parts, Movie movie, u32 n)
 {
     frames++;
+    saved_in_test = saved;
     now += n == 60 || (int)n == hiccup || (n >= 65 && selected > limit) ? 0.060 : 0.020;
 }
 const u32 *movie_net_end(void)
@@ -64,6 +65,8 @@ int main(void)
         limit = tiers[i];
         movie_quality_start();
         assert(movie_quality() == limit && saved == limit && selected == limit);
+        /* A launch that the test ended is not tested again. */
+        assert(saved_in_test == MOVIE_ORIGINAL);
     }
     /* One slow frame does not cost a tier. */
     saved = -1;

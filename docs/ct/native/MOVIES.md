@@ -48,6 +48,11 @@ One of the six may be late, because something else on the machine can hold up an
 the game selects Original. It saves the choice in `cinematic.sav` beside the settings. Removing just that
 file repeats the test. A manual choice overrides the test and persists across launches.
 
+Original is saved before the test begins, so a test that ends the game is not run again. On Vulkan, `compute/vulkan.c` first
+gives the GPU a small part of one layer, then the whole layer, and does without a net when either is far too slow. A whole
+frame can take a phone's GPU seconds. Nothing else is drawn meanwhile, and the system may take the GPU from the game. The
+same is done when a net is chosen on the pause screen.
+
 **Renderer support.** Linux and Android compile the compute shader to SPIR-V with
 `glslangValidator`. Windows builds embed DXIL from `dxc` for Direct3D 12 and HLSL source for
 Direct3D 11. The Windows runtime follows the active renderer, including the automatic Direct3D 11

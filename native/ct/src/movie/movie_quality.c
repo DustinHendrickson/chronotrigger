@@ -62,6 +62,9 @@ void movie_quality_start(void)
             return;
         }
     }
+    /* Should the test take the game down with it, the next launch does without. */
+    quality = MOVIE_ORIGINAL;
+    remember();
     quality = fits(MOVIE_HIGH) ? MOVIE_HIGH : fits(MOVIE_MEDIUM) ? MOVIE_MEDIUM : MOVIE_ORIGINAL;
     if (!quality) movie_net_select(0);
     movie_stream_close();

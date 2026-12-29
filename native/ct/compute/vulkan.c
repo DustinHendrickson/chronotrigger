@@ -3,6 +3,7 @@
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
 #include "network.h"
+#include "nshvc/nshvc.h"
 
 extern void *host_vulkan_loader(void);
 #define COMMANDS(X) \
@@ -39,7 +40,8 @@ typedef struct Gpu {
     VkPipelineLayout pipeline_layout;
     VkPipeline pipeline;
     VkCommandPool pool;
-    VkCommandBuffer upload, run;
+    VkCommandBuffer upload, run, row, whole;    // row, whole: of one layer, to try the GPU with
+    VkDescriptorSet sets[NET_LAYERS];
 } Gpu;
 
 static int open_device(Gpu *g, unsigned *family)
@@ -134,6 +136,39 @@ static int submit(Gpu *g, VkCommandBuffer cmd)
     return 1;
 }
 
+// The first `rows` rows of a layer's groups.
+static void layer_run(Gpu *g, VkCommandBuffer cmd, int i, uint32_t rows)
+{
+    const Layer *l = &g->net.layers[i];
+    int last = i==NET_LAYERS-1;
+    vkCmdBindDescriptorSets(cmd,VK_PIPELINE_BIND_POINT_COMPUTE,g->pipeline_layout,0,1,&g->sets[i],0,NULL);
+    vkCmdDispatch(cmd,(l->width+7)/8,rows,(l->outputs+7)/8);
+    VkMemoryBarrier barrier = {INFO(MEMORY_BARRIER),.srcAccessMask=VK_ACCESS_SHADER_WRITE_BIT,
+        .dstAccessMask=last ? VK_ACCESS_HOST_READ_BIT : VK_ACCESS_SHADER_READ_BIT};
+    vkCmdPipelineBarrier(cmd,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        last ? VK_PIPELINE_STAGE_HOST_BIT : VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,0,1,&barrier,0,NULL,0,NULL);
+}
+
+// Whether the best of three runs takes at most so long. The first ones can find the GPU asleep.
+static int quick(Gpu *g, VkCommandBuffer cmd, double seconds)
+{
+    for (int i=0; i<3; i++) {
+        double start = nshvc_seconds();
+        if (!submit(g,cmd)) return 0;
+        if (nshvc_seconds()-start <= seconds) return 1;
+    }
+    return 0;
+}
+
+// A frame is one submission, and a phone's GPU can need seconds for it. Nothing else is drawn meanwhile, and the
+// system may take the GPU away, which ends the game. So a GPU that is far too slow is found out with little work: a row
+// of a layer's groups is about 1/130 of a frame, the layer about 1/6. Both limits are several times what a frame that is
+// in time needs; which of the nets is in time is movie_quality.c's to say.
+static int fast_enough(Gpu *g)
+{
+    return quick(g,g->row,0.008) && quick(g,g->whole,0.050);
+}
+
 static int setup(Gpu *g)
 {
     unsigned family = 0;
@@ -168,6 +203,8 @@ static int setup(Gpu *g)
         .level=VK_COMMAND_BUFFER_LEVEL_PRIMARY,.commandBufferCount=1};
     OK(vkAllocateCommandBuffers(d,&alloc,&g->upload));
     OK(vkAllocateCommandBuffers(d,&alloc,&g->run));
+    OK(vkAllocateCommandBuffers(d,&alloc,&g->row));
+    OK(vkAllocateCommandBuffers(d,&alloc,&g->whole));
     VkCommandBufferBeginInfo begin = {INFO(COMMAND_BUFFER_BEGIN_INFO)};
     // Use the larger readback buffer to stage the weights once.
     if (g->net.size[NET_WEIGHTS]>g->net.size[NET_OUTPUT]) return 0;
@@ -181,32 +218,30 @@ static int setup(Gpu *g)
                          0,1,&barrier,0,NULL,0,NULL);
     OK(vkEndCommandBuffer(g->upload));
     if (!submit(g,g->upload)) return 0;
-    VkCommandBuffer cmd = g->run;
-    OK(vkBeginCommandBuffer(cmd,&begin));
-    vkCmdBindPipeline(cmd,VK_PIPELINE_BIND_POINT_COMPUTE,g->pipeline);
     for (int i=0; i<NET_LAYERS; i++) {
         Layer *l = &g->net.layers[i];
         memcpy((char *)g->mapped[PARAMS]+i*STRIDE,l,sizeof *l);
-        VkDescriptorSet set;
         VkDescriptorSetAllocateInfo sa = {INFO(DESCRIPTOR_SET_ALLOCATE_INFO),.descriptorPool=g->descriptors,
             .descriptorSetCount=1,.pSetLayouts=&g->layout};
-        OK(vkAllocateDescriptorSets(d,&sa,&set));
+        OK(vkAllocateDescriptorSets(d,&sa,&g->sets[i]));
         int ids[] = {from[i],NET_WEIGHTS,i==5 ? NET_SKIP : from[i],to[i],PARAMS};
         for (int j=0; j<5; j++) {
             VkDescriptorBufferInfo b = {g->buf[ids[j]],j==4 ? i*STRIDE : 0,j==4 ? sizeof *l : VK_WHOLE_SIZE};
-            VkWriteDescriptorSet write = {INFO(WRITE_DESCRIPTOR_SET),.dstSet=set,.dstBinding=j,
+            VkWriteDescriptorSet write = {INFO(WRITE_DESCRIPTOR_SET),.dstSet=g->sets[i],.dstBinding=j,
                 .descriptorCount=1,.descriptorType=bindings[j].descriptorType,.pBufferInfo=&b};
             vkUpdateDescriptorSets(d,1,&write,0,NULL);
         }
-        vkCmdBindDescriptorSets(cmd,VK_PIPELINE_BIND_POINT_COMPUTE,g->pipeline_layout,0,1,&set,0,NULL);
-        vkCmdDispatch(cmd,(l->width+7)/8,(l->height+7)/8,(l->outputs+7)/8);
-        barrier.srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT;
-        barrier.dstAccessMask = i==6 ? VK_ACCESS_HOST_READ_BIT : VK_ACCESS_SHADER_READ_BIT;
-        vkCmdPipelineBarrier(cmd,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-            i==6 ? VK_PIPELINE_STAGE_HOST_BIT : VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,0,1,&barrier,0,NULL,0,NULL);
     }
-    OK(vkEndCommandBuffer(cmd));
-    return 1;
+    uint32_t rows = (g->net.layers[0].height+7)/8;
+    VkCommandBuffer cmds[] = {g->row,g->whole,g->run};
+    for (int k=0; k<3; k++) {
+        OK(vkBeginCommandBuffer(cmds[k],&begin));
+        vkCmdBindPipeline(cmds[k],VK_PIPELINE_BIND_POINT_COMPUTE,g->pipeline);
+        if (k<2) layer_run(g,cmds[k],1,k ? rows : 1);
+        else for (int i=0; i<NET_LAYERS; i++) layer_run(g,cmds[k],i,rows);
+        OK(vkEndCommandBuffer(cmds[k]));
+    }
+    return fast_enough(g);
 }
 
 void movie_gpu_free(void *model)
