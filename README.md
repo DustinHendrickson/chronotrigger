@@ -1,4 +1,32 @@
-# Chrono Trigger: bit-exact decompilation
+# Chrono Trigger: bit-exact decompilation and native remaster
+
+## Bring your classic game to a new generation
+
+**Jeffrey Wilbur, Strut B, LLC** ·
+[retro@strutb.com](mailto:retro@strutb.com)
+
+If you hold the rights to a classic game, I would love to help it live again.
+This repository shows what I do: I take a shipped cartridge back to readable,
+commented source that rebuilds the original ROM byte for byte, check every
+routine's C against the original's own code, and then bring the game to today's
+hardware as a true native port, with no emulation of any processor. Here all of
+that is done for the whole of Chrono Trigger, in both its American and Japanese
+versions, and Chrono Trigger Remastered runs on Mac, Windows, Linux, Android and
+iOS. From there a game can grow: widescreen, native resolution, touch controls,
+and builds for the platforms your players use, all without losing the game they
+remember.
+
+- **Preserve** it: source you own and can read, maintain and build on, recovered
+  from the code that shipped, checked against the original at every step.
+- **Remaster** it: modern screens and controls, on the platforms your audience
+  plays on today, with the feel of the original intact.
+- **Reach new players**, and give your longtime fans the version they always
+  pictured.
+
+If you have a game you would like to see again, write to me at
+[retro@strutb.com](mailto:retro@strutb.com).
+
+## Chrono Trigger
 
 This is a complete decompilation of *Chrono Trigger* for the Super Famicom and
 Super NES (1995). It covers both the Japanese and American versions, along with
@@ -12,9 +40,6 @@ and once to C:
 
 Every routine in the original is decompiled to both, including code the game
 never uses. The full rules are in [the standard](docs/ct/STANDARD.md).
-
-**Maintainer:** Jeffrey Wilbur, Strut B, LLC\
-**Contact:** [retro@strutb.com](mailto:retro@strutb.com)
 
 ## License and ownership
 
