@@ -5,7 +5,8 @@ A second way to play, chosen beside "New Game" on the screen with the saved game
 - Three of the seven characters begin at level 5 with 600 G, little gear and one technique each.
 - Wave after wave of enemies comes, each a little stronger. Every fifth has a boss; after twelve bosses they come again,
   stronger. The place changes after each boss.
-- Between the waves: the shop (gear only, better with the waves; what heals comes from the enemies), the main menu, rest for money, and save and quit.
+- Between the waves: the shop (gear only, better with the waves; what heals comes from the enemies; a piece costs so many
+  tenths of what the wave it comes with brings in, `arena_shop.c`), the main menu, rest for money, and save and quit.
 - A lost battle ends the run. The best wave and its team stay on record.
 
 ## Its save

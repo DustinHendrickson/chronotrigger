@@ -176,13 +176,29 @@ unsigned arena_damage_percent(bool by_member)
 /* ---- what they bring ---- */
 
 /* A level a wave for as long as the kinds of enemies grow, whatever they were; a boss is worth two. */
+/* What the enemies of a wave leave, and what the arena pays on top; a boss is worth twice as much. */
+static u32 money_left(unsigned wave)
+{
+    return 120 + 60 * wave + 5 * wave * wave;
+}
+
+static u32 prize_paid(unsigned wave)
+{
+    return 80 + 40 * wave + 3 * wave * wave;
+}
+
+u32 arena_income(unsigned wave)
+{
+    return money_left(wave) + prize_paid(wave);
+}
+
 void arena_rewards(u32 *experience, u32 *money, u32 *technique_points)
 {
     enum { FIRST_LEVEL = 5 };
     unsigned level = FIRST_LEVEL + arena.wave - 1u, times = arena.enemies.boss ? 2 : 1;
 
     *experience = experience_for_level[level < MOST_LEVEL ? level : MOST_LEVEL - 1] * times;
-    *money = (120 + 60 * arena.wave + 5 * arena.wave * arena.wave) * times;
+    *money = money_left(arena.wave) * times;
     *technique_points = (5 + 3 * arena.wave) * times;
     if (rift_on()) {
         rift_rewards(experience, money, technique_points);
@@ -191,7 +207,7 @@ void arena_rewards(u32 *experience, u32 *money, u32 *technique_points)
 
 u32 arena_prize(void)
 {
-    return (80 + 40 * arena.wave + 3 * arena.wave * arena.wave) * (arena.enemies.boss ? 2 : 1);
+    return prize_paid(arena.wave) * (arena.enemies.boss ? 2 : 1);
 }
 
 u32 arena_rest_price(void)

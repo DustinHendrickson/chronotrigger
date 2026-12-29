@@ -61,6 +61,7 @@ unsigned arena_chance(u32 *chance, unsigned below);
 void arena_make_wave(void);             /* arena.enemies, by the run and the wave: always the same */
 unsigned arena_wave_level(void);        /* how strong the wave's enemies are meant to be */
 u32 arena_prize(void);
+u32 arena_income(unsigned wave);         /* what an ordinary wave brings in, the prize with it */
 u32 arena_rest_price(void);
 
 /* The start of a run (arena_team.c). */
