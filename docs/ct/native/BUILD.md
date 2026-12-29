@@ -1,7 +1,7 @@
 # The native game: building
 
 `native/ct` is the game as C on [nativeshvc](https://github.com/jeff-strutb/nativeshvc), whose checkout is expected beside this one, in version
-6.40.3 or later. Run everything from the root of the repository. To play, take a
+6.41.1 or later (one before 6.40.3 can lose the GPU on NVIDIA cards with the display filter on Vulkan). Run everything from the root of the repository. To play, take a
 [download](../../../release/README.md) instead: it needs none of this.
 
 ## 1. The game's data, from your own cartridges
@@ -41,7 +41,7 @@ native/ct/icon/make.sh
 ## 3. The game
 
 The Display page of the pause screen (window size, frame rate, filter), silence while another window is in front, and the controller's rumble need a few calls that the published engine does not have. They are in
-`native/ct/engine/display_options.patch`, made for version 6.40.3. Without it the game builds and plays as well, and that page only switches
+`native/ct/engine/display_options.patch`, made for version 6.41.1. Without it the game builds and plays as well, and that page only switches
 full screen, and the game is always heard:
 
 ```bash

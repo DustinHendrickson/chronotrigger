@@ -12,10 +12,10 @@ index e06aa50..facaf4b 100644
    endif()
  endfunction()
 diff --git a/include/nshvc/nshvc.h b/include/nshvc/nshvc.h
-index 4d74d26..a16ca47 100644
+index ef56810..7c55f78 100644
 --- a/include/nshvc/nshvc.h
 +++ b/include/nshvc/nshvc.h
-@@ -622,6 +622,9 @@ typedef struct nshvc_display {
+@@ -635,6 +635,9 @@ typedef struct nshvc_display {
      uint8_t keyboard;               /* the player has a hardware keyboard */
      uint8_t full_screen;            /* (6.5) the window fills its display, or is going to */
      uint8_t full_screen_switch;     /* (6.5) nshvc_full_screen can switch it (the desktop hosts) */
@@ -25,7 +25,7 @@ index 4d74d26..a16ca47 100644
  } nshvc_display;
  nshvc_display nshvc_display_info(void);
  /* (6.5) the window full screen (on) or a window (off), as the player's own
-@@ -631,10 +634,26 @@ nshvc_display nshvc_display_info(void);
+@@ -644,10 +647,26 @@ nshvc_display nshvc_display_info(void);
     init returns: called in init, the game opens full screen (macOS shows the
     window, then moves it to full screen, its own way). */
  void nshvc_full_screen(int on);
@@ -53,10 +53,10 @@ index 4d74d26..a16ca47 100644
     keyboard; what is typed reads with nshvc_text_read, and as it was typed with
     nshvc_text_typed */
 diff --git a/src/engine/compose.c b/src/engine/compose.c
-index 4923fdf..450f636 100644
+index 1513a86..6d0615d 100644
 --- a/src/engine/compose.c
 +++ b/src/engine/compose.c
-@@ -2079,7 +2079,7 @@ static void overlay_draws(void)
+@@ -2080,7 +2080,7 @@ static void overlay_draws(void)
          u->i[0][0] = (int32_t)im->w;
          u->i[0][1] = (int32_t)im->h;
          d->tex[0] = (int32_t)im->tex;
@@ -66,7 +66,7 @@ index 4923fdf..450f636 100644
      }
  }
 diff --git a/src/engine/engine.h b/src/engine/engine.h
-index 75f3bb6..3a53444 100644
+index 0d46726..db09f30 100644
 --- a/src/engine/engine.h
 +++ b/src/engine/engine.h
 @@ -35,6 +35,8 @@ struct host_event;
@@ -169,7 +169,7 @@ index 31f6c37..fdfb83a 100644
      for (p = 0; p < CONTROLLERS; p++) {
          host_pad now;
 diff --git a/src/engine/loop.c b/src/engine/loop.c
-index dc0caeb..bf624f3 100644
+index dff2a05..5f8f427 100644
 --- a/src/engine/loop.c
 +++ b/src/engine/loop.c
 @@ -50,6 +50,8 @@ static uint64_t updates;
@@ -286,7 +286,7 @@ index dc0caeb..bf624f3 100644
      eng_net_stop();
      eng_files_stop();
 diff --git a/src/engine/picture.c b/src/engine/picture.c
-index 2f647b0..010ef12 100644
+index 94e8b48..3ea3b5d 100644
 --- a/src/engine/picture.c
 +++ b/src/engine/picture.c
 @@ -733,9 +733,8 @@ static uint32_t fade_of(int r, int oy)
@@ -319,7 +319,7 @@ index 2f647b0..010ef12 100644
  
  /* ---- draw lists ---- */
 diff --git a/src/engine/picture.h b/src/engine/picture.h
-index bd4834e..851f1d6 100644
+index 8f2fb16..aab643b 100644
 --- a/src/engine/picture.h
 +++ b/src/engine/picture.h
 @@ -81,7 +81,7 @@ typedef struct {
@@ -608,10 +608,10 @@ index 273cdeb..fe68e91 100644
  
  void host_text_input(int on) { (void)on; }
 diff --git a/src/render/d3d11/rr_d3d11.c b/src/render/d3d11/rr_d3d11.c
-index f1a2a3b..4a040f6 100644
+index 41a0e83..50a8f1b 100644
 --- a/src/render/d3d11/rr_d3d11.c
 +++ b/src/render/d3d11/rr_d3d11.c
-@@ -934,10 +934,16 @@ static const Pipe *pipe_of(const rr_cmd *c, int kind, int samples, int own)
+@@ -935,10 +935,16 @@ static const Pipe *pipe_of(const rr_cmd *c, int kind, int samples, int own)
      /* blending, where the target can blend: an integer target never does */
      memset(&bd, 0, sizeof bd);
      bd.RenderTarget[0].RenderTargetWriteMask = c->blend == RR_BLEND_NOCOLOUR ? 0 : D3D11_COLOR_WRITE_ENABLE_ALL;
@@ -630,10 +630,10 @@ index f1a2a3b..4a040f6 100644
          bd.RenderTarget[k] = bd.RenderTarget[0];
      memset(&rd, 0, sizeof rd);
 diff --git a/src/render/d3d12/rr_d3d12.c b/src/render/d3d12/rr_d3d12.c
-index abc8a52..91de769 100644
+index 3ce6e38..b5eade7 100644
 --- a/src/render/d3d12/rr_d3d12.c
 +++ b/src/render/d3d12/rr_d3d12.c
-@@ -712,11 +712,17 @@ static void blend_of(D3D12_RENDER_TARGET_BLEND_DESC *a, int blend, int kind)
+@@ -713,11 +713,17 @@ static void blend_of(D3D12_RENDER_TARGET_BLEND_DESC *a, int blend, int kind)
  {
      memset(a, 0, sizeof *a);
      a->RenderTargetWriteMask = blend == RR_BLEND_NOCOLOUR ? 0 : D3D12_COLOR_WRITE_ENABLE_ALL;
@@ -653,10 +653,10 @@ index abc8a52..91de769 100644
  
  typedef struct { UINT64 key, key2; ID3D12PipelineState *p; int used; } PipeSlot;   /* key2: the rasteriser state and the depth bias */
 diff --git a/src/render/metal/rr_metal.m b/src/render/metal/rr_metal.m
-index a2a7e48..4a4a706 100644
+index e532b8c..83c6680 100644
 --- a/src/render/metal/rr_metal.m
 +++ b/src/render/metal/rr_metal.m
-@@ -362,11 +362,17 @@ static MTLPixelFormat window_format(void) { return win_wide ? MTLPixelFormatRGBA
+@@ -363,11 +363,17 @@ static MTLPixelFormat window_format(void) { return win_wide ? MTLPixelFormatRGBA
  /* blending, where the target can blend: an integer target never does */
  static void blend_of(MTLRenderPipelineColorAttachmentDescriptor *a, int blend, int kind)
  {
@@ -676,10 +676,10 @@ index a2a7e48..4a4a706 100644
  
  static id<MTLRenderPipelineState> pipe_of(const rr_cmd *c, int kind, int samples)
 diff --git a/src/render/rr.h b/src/render/rr.h
-index 4aef216..62ad038 100644
+index 9b82c83..ed7ab70 100644
 --- a/src/render/rr.h
 +++ b/src/render/rr.h
-@@ -144,6 +144,7 @@ enum {
+@@ -149,6 +149,7 @@ enum {
      RR_BLEND_REPLACE,           /* rgba = s */
      RR_BLEND_NOCOLOUR,          /* nothing written */
      RR_BLEND_OVER,              /* rgba = s + rgba * (1 - s.a): premultiplied */
@@ -688,7 +688,7 @@ index 4aef216..62ad038 100644
  };
  /* depth: off; tested "nearer or equal" and written; or tested the same and not written (RR_DEPTH_KEEP); or written
 diff --git a/src/render/vulkan/rr_vulkan.c b/src/render/vulkan/rr_vulkan.c
-index deeb8ae..82106ca 100644
+index 9c21d7e..d2572da 100644
 --- a/src/render/vulkan/rr_vulkan.c
 +++ b/src/render/vulkan/rr_vulkan.c
 @@ -617,10 +617,16 @@ static void blend_of(VkPipelineColorBlendAttachmentState *a, int blend, int kind

@@ -1,86 +1,96 @@
-# Chrono Trigger: bit-exact decompilation
+# Chrono Trigger: bit-exact decompilation and native remaster
 
-A decompilation of *Chrono Trigger* (Super Famicom and Super NES, 1995): the
-Japanese and the American version, from one C and one assembly tree, with the
-sound driver they share. The game is decompiled twice, to one standard:
+## Bring your classic game to a new generation
 
-| | Decompilation | Exact when |
+**Jeffrey Wilbur, Strut B, LLC** ·
+[retro@strutb.com](mailto:retro@strutb.com)
+
+If you hold the rights to a classic game, I would love to help it live again.
+This repository shows what I do: I take a shipped cartridge back to readable,
+commented source that rebuilds the original ROM byte for byte, check every
+routine's C against the original's own code, and then bring the game to today's
+hardware as a true native port, with no emulation of any processor. I take the approach of an art curator: preserving, then restoring the art as original to the intent and quality of the artist as possible.
+
+Here all of that is done for the whole of Chrono Trigger, in both its American and Japanese versions, and Chrono Trigger Remastered runs on Mac, Windows, Linux, Android and iOS. From there a game can grow: widescreen, native resolution, touch controls,
+and builds for the platforms your players use, all without losing the game they
+remember.
+
+- **Preserve** it: source you own and can read, maintain and build on, recovered
+  from the code that shipped, checked against the original at every step.
+- **Remaster** it: modern screens and controls, on the platforms your audience
+  plays on today, with the feel of the original intact.
+- **Reach new players**, and give your longtime fans the version they always
+  pictured.
+
+If you have a game you would like to see again, write to me at
+[retro@strutb.com](mailto:retro@strutb.com).
+
+## Chrono Trigger
+
+This is a complete decompilation of *Chrono Trigger* for the Super Famicom and
+Super NES (1995). It covers both the Japanese and American versions, along with
+the sound driver they share. I decompiled the whole game twice, once to assembly
+and once to C:
+
+| | What it is | How it's checked |
 |---|---|---|
-| **ASM** | symbolic, commented 65816 and SPC700 assembly | it reassembles to the original: both ROMs rebuilt with 0 differing bytes |
-| **C** | readable C per routine, documented, over named RAM and typed records | it does exactly what the assembly does |
+| **ASM** | commented 65816 and SPC700 assembly, with names in place of addresses | it rebuilds both ROMs with 0 differing bytes |
+| **C** | readable, documented C for every routine | it's tested to do exactly what the assembly does |
 
-It is done when every routine of the original's code is decompiled to
-both, code nothing reaches included ([the standard](docs/ct/STANDARD.md)).
+Every routine in the original is decompiled to both, including code the game
+never uses. The full rules are in [the standard](docs/ct/STANDARD.md).
 
-**Maintainer:** Jeffrey Wilbur, Strut B, LLC\
-**Contact:** [retro@strutb.com](mailto:retro@strutb.com)
-
-## License, and no claim to the game
+## License and ownership
 
 **I claim no ownership whatsoever of the decompiled source code.**
-*Chrono Trigger*, its code and its assets belong to its rights holders.
-The assembly and C in this repository are a reconstruction of their work,
-recovered so that they rebuild the original bytes. It is not mine to own,
-license or give away, and nothing here says otherwise. No game data ships
-in this repository: every build starts from your own copies of the ROMs.
+*Chrono Trigger*, its code and its assets belong to their rights holders. The
+assembly and C here are a reconstruction of their work, so they aren't mine to
+own, license or give away. There's no game data in this repository. You need
+your own copies of the ROMs to build anything.
 
-This project exists for preservation and for love of this game, so that
-the game Square made for the Super NES in 1995 can still be read, studied,
-built and played long after the cartridges and hardware it shipped on are
-gone.
+I made this for preservation, and because I love this game. I want people to
+still be able to read, study, build and play what Square made in 1995, long
+after the cartridges and consoles are gone.
 
-The work that is my own (the tools) is dedicated to the public domain under
-[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
-Anyone may use it for any purpose, with no permission or credit needed.
-
-**Why CC0.** A preservation project should claim as little as possible.
-CC0 asserts nothing over the reconstructed game, and it gives everything
-that is mine to the public domain, with a fallback licence for countries
-where copyright cannot be waived outright. That fallback is why CC0 was
-chosen over the Unlicense, which has the same intent but no fallback.
+The tools are my own work, and I've dedicated them to the public domain under
+[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). You can
+use them for anything, and you don't need to ask or credit me. I chose CC0 over
+the Unlicense because it includes a fallback license for countries where you
+can't legally waive copyright.
 
 ## The Decompilation Standard
 
-The purpose of a decompilation, as opposed to a recompilation, is
-preservation: recovering the game itself, as written, in a form that
-outlives the original hardware and media. Playability and portability are
-welcome side effects, not the direct goal. With a bit-exact decompilation,
-every function, built with the original compiler, must reproduce the
-original machine code byte for byte. This game was written by hand in
-assembly, so there is no original compiler to match, and the standard has
-two proofs instead: the symbolic assembly must rebuild both ROMs byte for
-byte, and every routine's C must do what its assembly does. A bit-exact
-match is 100% reliability that the source is accurate to the original,
-ensuring preservation for future generations.
+The purpose of a decompilation, as opposed to a recompilation, is preservation.
+The goal is to recover the game itself, as it was written, so that it outlives
+the original hardware and media. Being able to play it and port it is a welcome
+side effect.
 
-## Project Purpose
-
-A decompilation of *Chrono Trigger* in two forms. In assembly, every routine
-symbolic and commented, and both ROMs rebuilt from it byte for byte. In C,
-every routine rewritten as proper C, documented with what it does and how,
-filed by what it is for, and doing what the assembly does. Playability is a
-consequence, never a reason to reorder the work.
+For a game written in C, bit-exact means that every function, built with the
+original compiler, reproduces the original machine code byte for byte. Chrono
+Trigger was written by hand in assembly, so there's no original compiler to
+match. There are two tests instead. The assembly has to rebuild both ROMs byte
+for byte, and the C for every routine has to do what its assembly does.
 
 ## Game background
 
 Square released *Chrono Trigger* in Japan in March 1995 and in North America
-that August. It came to the PlayStation in 1999, and in 2001 in America as
-part of *Final Fantasy Chronicles*.
+that August. It came to the PlayStation in 1999, and that version reached
+America in 2001 as part of *Final Fantasy Chronicles*.
 
-Both cartridges are 4 MB HiROM FastROM with 8 KB of battery backed RAM for
-the saved games and no coprocessor. Two processors run the game: the SNES
-CPU (a 65816) runs everything but the sound, and the SPC700 sound CPU runs a
-driver the main CPU uploads
-([docs/ct/SOUND_DRIVER.md](docs/ct/SOUND_DRIVER.md)). The ROMs have no
-compiler footprint: both programs were written in assembly. One part of the
-code is not in the ROM as it runs: the scene program is packed, and is
-unpacked into work RAM and run there. It writes over some of its own
-instructions while it runs.
+Both cartridges are 4 MB HiROM FastROM with 8 KB of battery-backed RAM for saved
+games, and no coprocessor. The main SNES CPU (a 65816) runs everything except
+the sound. The SPC700 sound CPU runs its own driver, which the main CPU uploads
+to it ([docs/ct/SOUND_DRIVER.md](docs/ct/SOUND_DRIVER.md)). Both programs were
+written in assembly, and there's no sign of a compiler in the ROMs.
+
+The scene program is unusual. It's compressed in the ROM, gets unpacked into
+work RAM and runs from there, and it overwrites some of its own instructions
+while it runs.
 
 ### Bank map
 
-Addresses are the US version's; the Japanese ones differ by small shifts
-that the tools work out.
+These addresses are for the US version. The Japanese ones are slightly shifted,
+and the tools work out the difference.
 
 | Where | What |
 |---|---|
@@ -90,101 +100,135 @@ that the tools work out.
 | `C2:0000-7FFF`, `C6:E000-EE42` | World map: its engine, objects and scripts, the Epoch, text windows |
 | `C2:8000-FFFF`, `FF:F548-FC56` | Menus, shops, name entry, saved games |
 | `C3:0000-10CB` | Unpacking and the scene loader |
-| `C3:1313` | Scene program, packed; it is unpacked to `$7E:3000` and runs there |
-| `C7` | Sound: the S-CPU's side, and the SPC700 sound driver |
+| `C3:1313` | Scene program, compressed. It's unpacked to `$7E:3000` and runs there |
+| `C7` | Sound: the main CPU's side, and the SPC700 sound driver |
 | `CC:E000`, `CD`, `CE`, `CF:E300`, `D1` | Battle display: battle start, effect scripts, transfers, interrupts |
-| `FD:A8A5-B956` | Battle logic: a fighter's figures, items, experience |
-| `FD:C000-FFFF` | Start-up, the field's line tables, the title |
+| `FD:A8A5-B956` | Battle logic: a fighter's stats, items, experience |
+| `FD:C000-FFFF` | Startup, the field's line tables, the title |
 
-Two small pieces of code are in no ROM as they run: the game writes a block
-move at `$7E:9690` and an unrolled copy loop at `$7E:B574` itself.
+The game also writes two small pieces of code itself while it runs: a block move
+at `$7E:9690` and an unrolled copy loop at `$7E:B574`.
 
-Everything else is data. It stays in your ROM: the assembly includes it
-from there.
+Everything else in the ROM is data. It isn't in this repository, and the
+assembly includes it from your ROM when you build.
 
-## Two decompilations, one game
+## Chrono Trigger Remastered
 
-When a game was compiled from C, the right C fed to the original compiler
-gives back the original bytes, so one source carries both proofs. No
-compiler produced these bytes, so no C can rebuild them. Each routine
-therefore has two decompilations, as in the Aladdin, Stunt Race FX and
-Rondo of Blood decomps:
+![The Millennial Fair in a 32:9 window](docs/ct/native/shots/ultrawide-fair.png)
 
-- **ASM, byte exact.** Symbolic, commented assembly that reassembles to both
-  ROMs byte for byte: every address a name, every routine with the same
-  header as its C. Where the two disagree, the assembly and the original
-  ROM are right.
-- **C, behaviour exact.** Readable, documented, typed C per routine that does
-  what its assembly does: every write to memory and to the hardware in its
-  order and number, and the registers and flags a caller really reads. It
-  runs no original code and is not written instruction by instruction. It
-  states no instruction time: behaviour exact is not cycle exact. An
-  original bug that would wreck the machine is documented rather than
-  reproduced.
+This is my native port of the game, written in C from the finished
+decompilation, with no emulation whatsoever. I want it to stay as close to the
+original game as possible, with some added features for modern hardware.
 
-**Two versions, one source.** Most routines are the same in both. Where the
-versions differ, both readings stand side by side under a version condition,
-in the C and in the assembly, so the source shows what changed between Japan
-and America.
+It's written against [nativeshvc](https://github.com/jeff-strutb/nativeshvc), my
+native engine for decompiled SNES games. nativeshvc provides what the SNES
+provided, like the graphics, sound and input, but does it natively on modern
+hardware. It's to decompiled SNES games what Unity is to its games: you write
+the game against one API, and it builds for every platform the engine supports.
+
+You can get it from the
+[Releases page](https://github.com/jeff-strutb/chronotrigger/releases). You'll
+need your own copies of the US and Japanese ROMs
+([how to set it up](#playing-it)).
+
+| ![The Epoch flying over a castle and forest](docs/ct/native/shots/epoch.png)<br>Flying the Epoch | ![Crono on top of the Black Omen, high above the Earth](docs/ct/native/shots/black-omen.png)<br>The Black Omen |
+|---|---|
+| ![A palace on a mountain above a sea of clouds](docs/ct/native/shots/zeal.png)<br>Zeal | ![The fair with a stick and buttons for touch](docs/ct/native/shots/touch-talk.png)<br>Touch controls on a phone |
+
+- **Available on Mac, Windows, Linux, Android and iOS.** It's written true
+  native from end to end, so any modern platform is viable for a port.
+- **The cinematics from the PlayStation version, natively decoded with no
+  re-encoding.** They play straight from the original data on your own disc, and
+  they're upscaled to 4x in real time ([details](docs/ct/native/MOVIES.md)).
+- Widescreen in any window shape, all the way out to 32:9. You see more of the
+  world, and where the maps used to end, I added new scenery made from the
+  game's own art ([details](docs/ct/native/WIDE_VIEW.md)).
+- Native resolution on any display. Anything that rotates, scales or tilts is
+  drawn at full resolution.
+- No slowdown and no sprite flicker.
+- The original soundtrack, played live by a native synthesizer. On the SNES,
+  sound effects stole notes from the music. Now every note gets played!
+- A restored English script, which brings back what was cut or toned down for
+  the American release. It uses your own copy of the DS version
+  ([details](docs/ct/native/RESTORED.md)).
+- The original English and Japanese scripts, too. You can switch between all
+  three any time while you play.
+- Quick save anywhere, even in the middle of a battle or a cinematic
+  ([details](docs/ct/native/PAUSE.md)).
+- A battle arena beside New Game: a team of three, wave after wave, with a shop
+  between them and a save of its own ([details](docs/ct/native/ARENA.md)).
+- A time rift beside it: a roguelike run by branching paths, with skills anybody
+  can learn, and crystals that open characters and gifts for the next run
+  ([details](docs/ct/native/RIFT.md)).
+- Touch controls built specifically for this game. You tap the person, enemy or
+  menu item you want ([details](docs/ct/native/TOUCH.md)).
+- Keyboard and controller buttons you can change to whatever you like.
+- Optionally, "Cathode": my cutting edge shader for true CRT simulation.
+- More than 180 bugs in the original fixed, and every one is documented
+  ([the list](docs/ct/native/ORIGINAL_BUGS.md)).
+
+Here's an example of the restored script. The 1995 version is on the left, and
+the restored one is on the right:
+
+![Ayla's line in the 1995 English script and in the restored one](docs/ct/native/restored/ayla-both-like.png)
+
+## Why there are two decompilations
+
+When a game was written in C, you can feed the right C to the original compiler
+and get the original bytes back, so one decompilation is enough. Chrono Trigger
+was written in assembly, so no C will ever compile back to the same bytes. I
+decompiled each routine twice instead, the same way I did for Aladdin, Stunt
+Race FX and Rondo of Blood.
+
+- **The assembly is byte exact.** It rebuilds both ROMs byte for byte, uses
+  names for every address, and documents each routine the same way the C does.
+  If the two ever disagree, the assembly and the original ROM are right.
+- **The C is behavior exact.** Each routine makes the same writes to memory and
+  hardware as its assembly, in the same order, and leaves the same registers and
+  flags for whatever called it. It's written as normal, readable C, and it
+  doesn't try to match the original's timing cycle for cycle. If the original
+  has a bug that would crash the console, the C documents it and doesn't
+  reproduce it.
+
+Most routines are the same in the American and Japanese versions. Where they
+differ, both versions are in the source side by side, so you can see exactly
+what changed.
 
 ## The native game
 
-`native/ct` is the whole game on
-[nativeshvc](https://github.com/jeff-strutb/nativeshvc), a native engine that
-provides what the Super NES provided with zero emulation. Each update is one
-60 Hz frame of the original's work. The game is ordinary typed C written from
-the certified decompilation, routine by routine: no processor instructions
-run, and there is no imitated video chip, transfer, sound chip or bus. The
-decompilation stays as it is, the record the native game was written from.
+The code for the remaster is in `native/ct`. I wrote the game's C from the
+decompilation, routine by routine, and each update does one 60 Hz frame of the
+original's work. There's no emulated processor, video chip, sound chip or memory
+bus.
 
-- **Three languages** in one program, changed while you play: the American and
-  the Japanese script, and a restored English one that says what was left out in
-  1995 ([RESTORED.md](docs/ct/native/RESTORED.md)).
-- **The picture takes the window's shape**, from 8:7 to 32:9, with new scenery
-  made of the game's own art where a place ends; 4:3 is the original's picture
-  ([WIDE_VIEW.md](docs/ct/native/WIDE_VIEW.md)).
-- **No limits of the console:** no slowdown, no flicker, no voice taken from the
-  music by an effect; whatever turns, tilts or grows is drawn at the window's
-  own resolution.
-- **Touch controls made for the game** on phones and tablets: what is seen is
-  touched ([TOUCH.md](docs/ct/native/TOUCH.md)).
-- **A pause screen** in the game's own look, with keys and buttons to choose and
-  a quick save that works anywhere ([PAUSE.md](docs/ct/native/PAUSE.md)).
-- **A battle arena** beside New Game: a team of three, wave after wave, with a shop
-  between them and a save of its own ([ARENA.md](docs/ct/native/ARENA.md)).
-- **A time rift** beside it: a roguelike run by branching paths, with skills anybody can learn, and crystals that
-  open characters and gifts for the next run ([RIFT.md](docs/ct/native/RIFT.md)).
-- **The movies of the PlayStation version**, for those who have its disc, each
-  frame drawn anew at four times its size as it plays, by a small neural net
-  taught on these movies ([MOVIES.md](docs/ct/native/MOVIES.md)).
-- The original's bugs are fixed, and each is listed
-  ([ORIGINAL_BUGS.md](docs/ct/native/ORIGINAL_BUGS.md)).
-
-How it is built is in [BUILD.md](docs/ct/native/BUILD.md), its design and rules
-in [PLAN.md](docs/ct/native/PLAN.md).
+The features are listed [above](#chrono-trigger-remastered).
+[BUILD.md](docs/ct/native/BUILD.md) explains how to build it, and
+[PLAN.md](docs/ct/native/PLAN.md) covers the design.
 
 ### Playing it
 
 The [Releases page](https://github.com/jeff-strutb/chronotrigger/releases) has
-the finished game for the Mac, Windows, Linux (x86-64 and ARM), Android, the
-iPhone and iPad. It holds no game data: the first time it starts, it asks for
-your own two ROMs, and for the PlayStation version's disc and the DS version's
-cartridge if you have them, checks them by MD5 and makes its data from them.
-After that they are not needed any more, by updates either.
+downloads for Mac, Windows, Linux (x86-64 and ARM), Android, iPhone and iPad.
+They don't include any game data. The first time you start the game, it asks for
+your US and Japanese ROMs, plus the PlayStation disc and the DS cartridge if you
+have them. It checks each one by MD5 and sets itself up from there. After that
+you won't need them again, even when you update.
 
-Your saved games are in the game's own folder, so **deleting it deletes them**:
-in `saves` beside the game on Windows and Linux, in `Chrono Trigger Data`
-beside the app on the Mac, and inside the app on phones and tablets.
-[release/README.md](release/README.md) has the rest, and how the downloads are
-built.
+Your saves are kept in the game's own folder, so **if you delete the game, you
+delete your saves**. On Windows and Linux they're in `saves` next to the game.
+On the Mac they're in `Chrono Trigger Data` next to the app. On phones and
+tablets they're inside the app. There's more about this, and about how the
+downloads are built, in [release/README.md](release/README.md).
 
 ## Current Status
 
-**M1** is the code in routines whose C is written and certified by the
-equivalence check. **M2** is the part of it whose assembly is also byte
-exact and symbolic. Both are measured in bytes, never in routines, over
-every code byte of the game. The numbers and pictures below come from
-`python3 tools/ct/progress.py`: do not hand-edit them.
+There are two milestones, and I measure both in bytes of the original's code:
+
+- **M1**: the C is written and passes the check against the assembly.
+- **M2**: M1, and the assembly is also byte exact with names for everything.
+
+`python3 tools/ct/progress.py` generates the numbers and pictures below, so
+please don't edit them by hand.
 
 <!-- progress:start -->
 **M1 100.0%, M2 100.0%** of 548,063 B of code: both versions, the sound driver they share counted once, and code nothing reaches included.
@@ -200,9 +244,9 @@ M2  assembly byte exact and symbolic as well
 
 ![Progress of each version by part of the game](docs/ct/progress.svg)
 
-![Every routine by part of the game, coloured by status](docs/ct/progress-map.svg)
+![Every routine by part of the game, colored by status](docs/ct/progress-map.svg)
 
-Every box is one routine, sized by its code bytes (the US version's where it has the routine) and grouped by part of the game: blue M2, light blue M1 only, amber C written but not certified, grey to do. A routine both versions have is drawn once, with the lower status of the two. Hover a box for its name and place.
+Each box is one routine, and its size is how many bytes of code it has. Blue is M2, light blue is M1 only, amber is written but not checked yet, and grey is still to do. If a routine is in both versions, it's drawn once at the US size with the lower status of the two. Hover over a box to see its name and address.
 
 | | US | Japan |
 |---|---|---|
@@ -210,27 +254,22 @@ Every box is one routine, sized by its code bytes (the US version's where it has
 | Routines certified | 3,825 of 3,825, and 152 of 152 in the sound driver | 3,820 of 3,820, and 152 of 152 in the sound driver |
 | Instructions the check ran, sound driver aside | 124,908 of 125,940; 70 routines have some that never ran | 125,034 of 126,059; 66 routines have some that never ran |
 
-A routine counts in M1 with all its bytes once every state tried agrees, those of instructions no state reached included. Percentages are rounded down. Written C counts in neither M1 nor M2 until it is certified. Generated by `tools/ct/progress.py`.
+A routine only counts once its C matches the assembly in every state that was tried, and then all of its bytes count, including any instructions those states never reached. Percentages are rounded down.
 <!-- progress:end -->
-
-Query the tree; do not trust a number in this file.
 
 ## More
 
-- [docs/ct/STANDARD.md](docs/ct/STANDARD.md): the standard: what each
-  decompilation must do, and how the C is certified.
-- [docs/ct/WRITING.md](docs/ct/WRITING.md): how a routine is read, written,
-  named, filed and checked.
-- [docs/ct/SOUND_DRIVER.md](docs/ct/SOUND_DRIVER.md): the SPC700 sound
-  driver: its memory, its commands and how its C is proven.
+- [docs/ct/STANDARD.md](docs/ct/STANDARD.md): what each decompilation has to do,
+  and how the C is checked.
+- [docs/ct/WRITING.md](docs/ct/WRITING.md): how to read, write, name, file and
+  check a routine.
+- [docs/ct/SOUND_DRIVER.md](docs/ct/SOUND_DRIVER.md): the SPC700 sound driver,
+  its memory and commands, and how its C is checked.
 
 ## Progress in detail
 
-**What the bars measure.** Bytes of code, not routines. The denominator is
-every code byte of the game the code map finds by following calls, jumps,
-tables and handler pointers, with the code nothing is known to reach. The
-numerator is the bytes of the routines whose C is certified, for M1, and of
-those whose assembly is byte exact and symbolic too, for M2.
+The totals include every byte of code in the game, even the code that nothing
+seems to use. The tools find it by following calls, jumps, tables and pointers.
 
 <!-- progress-detail:start -->
 **Chrono Trigger (US)**
@@ -265,75 +304,72 @@ those whose assembly is byte exact and symbolic too, for M2.
 <!-- progress-detail:end -->
 
 ```bash
-python3 tools/ct/build.py          # both images assembled from source and compared with the ROMs
-python3 tools/ct/equiv.py          # the C certified against the assembly, each routine alone
-python3 tools/ct/equiv.py --linked # the same with the C calling C
-python3 tools/ct/equiv.py --plant 200  # break 200 routines on purpose; the check must notice
-python3 tools/ct/ccheck.py all     # every C file compiles for both versions and is filed
-python3 tools/ct/spcbuild.py       # the sound driver assembled and compared
-python3 tools/ct/spcequiv.py       # the sound driver's C certified
-python3 tools/ct/progress.py       # the blocks and pictures here, from what the runs measured
+python3 tools/ct/build.py          # build both ROMs from source and compare them with yours
+python3 tools/ct/equiv.py          # check the C against the assembly, one routine at a time
+python3 tools/ct/equiv.py --linked # the same, with the C calling C
+python3 tools/ct/equiv.py --plant 200  # break 200 routines on purpose to test the check itself
+python3 tools/ct/ccheck.py all     # compile every C file for both versions and check how it's filed
+python3 tools/ct/spcbuild.py       # build the sound driver and compare it
+python3 tools/ct/spcequiv.py       # check the sound driver's C
+python3 tools/ct/progress.py       # update the numbers and pictures on this page
 ```
 
 ### How the C is verified
 
-"Behaviour exact" means same input, same output, against the original's own
-code. For each routine and each version, `equiv.py` runs the original's
-bytes in a 65816 interpreter and the C from the same made-up state, many
-states each, and compares:
+For each routine in each version, `equiv.py` sets up a made-up starting state,
+runs the original's code in a 65816 interpreter, runs the C from the same state,
+and compares the two. It does this with many different states and looks at:
 
-- every write to memory and to the hardware, in its order;
-- all of memory at the end;
-- the registers and flags a caller reads.
+- every write to memory and hardware, in order
+- all of memory at the end
+- the registers and flags that the calling code reads
 
-Any difference fails the routine. It does so twice: with each routine
-**alone**, calling the original's code, and **linked**, C calling C. The
-sound driver has a check of its own on the same plan (`spcequiv.py`), in
-which every instruction runs.
+Any difference fails the routine. Every routine is checked on its own, calling
+the original's code, and then again with C calling C. They all pass both, in
+both versions. The numbers above only count the first check. For the American
+version, the second one used up to 200 random states per routine instead of
+1,500. The sound driver has its own check, `spcequiv.py`, which runs every
+instruction.
 
-Every routine agrees in the linked run as well, in both versions, the ones
-that first failed after they were corrected. It counts in neither M1 nor M2,
-which rest on the first. The American version's linked run used up to 200
-random states a routine in place of 1,500.
+This is a lot of testing, but it isn't a mathematical proof. The states are made
+up and don't come from recorded gameplay, reads aren't compared one by one, and
+some instructions are never reached (they're counted in the table above).
+When I break routines on purpose with `--plant`, a small number of those breaks
+go unnoticed. Section 6 of [the standard](docs/ct/STANDARD.md) has all the
+details.
 
-It is a test over many states, not a proof over all of them. Reads are not
-compared one by one, some instructions are never reached by any state (the
-table above counts them), and a small part of the faults planted by
-`--plant` goes unnoticed. The states are made up, not recorded from play.
-[The standard](docs/ct/STANDARD.md), section 6, has the whole of it.
+### Commit checks
 
-### Keeping it that way
-
-A routine is not done until it says what it does and how, and lives in the
-file for what it is for. The pre-commit hook refuses an `@routine` without
-its full header, a file named for an address, a raw address in the assembly
-and any ROM data. Every commit and commit message also passes the
-provenance check.
+A routine isn't finished until it's documented and filed with the code it
+belongs to. The pre-commit hook rejects routines without a full header, files
+named after an address, raw addresses in the assembly, and any ROM data. Every
+commit and its message also go through a provenance check.
 
 ### Architecture
 
-    src/ct/                 the C decompilation, behaviour exact, by area: field, battle, btlgfx,
-                            menu, world, scene, system, sound, and the headers in include/
-    asm/ct/                 the ASM decompilation, byte exact, same areas
-    config/ct/              names of RAM and ROM tables, jump tables, entries, places that are not code
-    tools/ct/               ROM reader, code map, version match, generators, build, checks, progress
+    src/ct/                 the C decompilation, by area: field, battle, btlgfx, menu, world,
+                            scene, system, sound, with the headers in include/
+    asm/ct/                 the assembly decompilation, in the same areas
+    config/ct/              names of RAM and ROM tables, jump tables, entry points, and places that aren't code
+    tools/ct/               ROM reader, code map, version matching, generators, build, checks, progress
     tools/common/           the commit checks
     .githooks/              the hooks that run them
     docs/ct/                the standard, how to write and check a routine, the sound driver, the pictures
     native/ct/              the native game
-    release/                what builds, checks and publishes the downloads
+    release/                builds, checks and publishes the downloads
     references/             your ROMs (not tracked)
     build/                  everything generated (not tracked)
 
 ### Building & Setup
 
-- **`./setup.sh`**: checks both ROMs, fetches asar 1.91 at its pinned commit
-  and builds it into `build/ct/asar`, installs the git hooks and generates
-  the C headers and assembly includes. Nothing is installed on the host.
-  `./setup.sh roms`, `asar`, `hooks` or `generate` runs one part. It needs
-  Python 3, a C++ compiler and git; the checks of the C need clang.
-- **`python3 tools/ct/build.py`**: assembles both images. Data is included
-  from your ROMs at build time, so the tree carries none of it.
+You'll need Python 3, git and a C++ compiler, plus clang if you want to run the
+checks on the C.
+
+- **`./setup.sh`** checks both ROMs, downloads and builds asar 1.91 into
+  `build/ct/asar`, installs the git hooks, and generates the C headers and
+  assembly includes. It doesn't install anything on your system. You can also
+  run one part at a time with `./setup.sh roms`, `asar`, `hooks` or `generate`.
+- **`python3 tools/ct/build.py`** builds both ROMs, using the data from yours.
 
 ### Reference ROMs (you supply; not tracked in git)
 
@@ -346,5 +382,5 @@ references/Chrono Trigger (Japan).sfc
     MD5    9d56fb54af198d43dcd62550767999df
 ```
 
-Neither has a copier header. Every tool checks the SHA-1 and refuses any
-other dump.
+These are dumps without a copier header. The tools check the SHA-1 and won't
+accept any other dump.
