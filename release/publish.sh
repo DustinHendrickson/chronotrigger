@@ -67,12 +67,18 @@ A native build of **Chrono Trigger** (Super NES, 1995): the whole game as C, com
 
 The download is the finished game. The first time you start it, it asks for your own copies of the game, checks them by MD5 and makes its data from them in under a minute. After that you can archive or remove them. They are asked for once: new versions do not ask again. The game's data is copyrighted, so it is not included.
 
+### New in 1.3
+- **The Cathode Ray filter blends dithered colors all the way**, to the edges of a patch and in narrow strips, where a checkerboard was left standing. Writing and thin slanted lines stay sharp.
+- Google Pixel 10 and 11: the lockups and colored squares ([#24]($REPO/issues/24)) are not fixed in this version yet. If you have a test build from there, stay on it for now.
+
 ### New in 1.2
 - **The crash on NVIDIA cards with the Cathode Ray filter is fixed** (Linux, [#25]($REPO/issues/25)). If you removed your settings to get back in, you can turn the filter on again.
 - **The Cathode Ray filter is drawn anew:** sharper writing, scanlines that stay dark between bright lines, steady scrolling, and smooth shading in the menus' windows.
 - The Lavos Core's last scene, the entrance to the Denadoro Mountains, attacks that drain or have no power of their own, and a menu closed while it still opens now do as they should. Thanks to y86.
 - In the restored English script, the hand no longer covers answers ([#22]($REPO/issues/22)), and two notices no longer give a wrong number of items ([#26]($REPO/issues/26)).
 - With the movies, the first launch tries a slow GPU with a little work before it tests it in full. This may help devices where the game closed at that point ([#23]($REPO/issues/23)).
+
+**1.1 and the Builder 1.0 have been taken down.** In 1.1, turning the Cathode Ray filter on could stop the game on Linux with an NVIDIA card, and it then stopped again at every start. The Builder is replaced by these finished downloads, and the games it made do not have the fixes since. If you have either one, please update. From 1.1, your saves and settings stay, and it does not ask for your files again. From the Builder, see "If you have a game made by the Builder" below.
 
 ### Download
 - **macOS** (12 or later, Apple silicon and Intel): \`$NAME-macOS.zip\`. Unzip it, move Chrono Trigger to Applications or a folder of your own, and open it. It is signed and notarized.
