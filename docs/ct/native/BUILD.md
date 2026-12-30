@@ -83,3 +83,18 @@ their own ([release/README.md](../../../release/README.md)).
 
 `python3 native/ct/tools/check_state.py` reads the source and says whether every pointer in the game's state is known to the quick save and to
 running ahead. `python3 native/ct/tests/localization.py` and `native/ct/tests/languages.sh` go over the texts of all languages.
+
+### Nintendo Switch (homebrew)
+
+For a Switch that runs homebrew. It needs the engine's patch above, which has an OpenGL renderer and the host for it, and
+devkitPro's `switch-dev`, `switch-mesa` and `switch-cmake`:
+
+```bash
+cmake -S native/ct -B build/switch -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/Switch.cmake -DNSHVC_ROOT="$PWD/../nativeshvc"
+cmake --build build/switch
+```
+
+Into a folder of the SD card's `switch/` go `ct.nro`, `game.dat`, the movies (`*.str`) and `shaders/`. Saves come to be in
+`save/` there, and what the game has to say in `log.txt`. A 256 x 256 picture `native/ct/tools/switch/icon.jpg` becomes
+its icon. The same renderer on a computer gives the pictures the others give; on a console it has not been tried yet.

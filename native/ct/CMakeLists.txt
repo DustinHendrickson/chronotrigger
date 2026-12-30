@@ -7,6 +7,8 @@ if(NOT DEFINED NSHVC_HOST)
     set(NSHVC_HOST ios CACHE STRING "the host")
   elseif(APPLE)
     set(NSHVC_HOST macos CACHE STRING "the host")
+  elseif(CMAKE_SYSTEM_NAME STREQUAL "NintendoSwitch")
+    set(NSHVC_HOST switch CACHE STRING "the host")
   elseif(ANDROID)
     set(NSHVC_HOST android CACHE STRING "the host")
   elseif(WIN32)
@@ -47,8 +49,8 @@ endif()
 # The game's state (src/system/state.h): the variables of every file lie together with those of its group, but for those
 # of the files that hold nothing of the state. Clang can lay them so for Apple's systems, Linux and Android. GCC for
 # Windows cannot, but its linker takes the files' variables in the order of the files: so there the groups' files are
-# linked one group after the other, with a mark before and after each (src/system/state_mark.c.in). Run-ahead is not for
-# Windows.
+# linked one group after the other, with a mark before and after each (src/system/state_mark.c.in). GCC for the Nintendo
+# Switch does the same. Run-ahead is not for either.
 set(NOT_STATE "/src/(pause/.*|arena/arena_screen|rift/rift_(screen|scene|paint|home|finds)|movie/movie_.*|video/(picture_draw|picture_ground|picture_windows|scenery|screen_filter)|input/touch_(draw|art|signs)|data/.*|sound/(sound_state|loudness))[.]c$")
 set(STATE_1 "/src/(arena/arena_file|rift/rift_file|battle/bestiary|input/(controls|touch|touch_asked|typing)|system/(settings|display|play_options|autosave|quick_save)|video/view|video/picture_handles|sound/sound_request)[.]c$")
 set(STATE_2 "/src/(sound/driver/.*|sound/synth)[.]c$")
@@ -67,7 +69,7 @@ if(CMAKE_C_COMPILER_ID MATCHES "Clang" AND NOT WIN32)
       COMPILE_OPTIONS "-DSTATE_GROUP=${group};-include;${CMAKE_CURRENT_SOURCE_DIR}/src/system/state_section.h"
       OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/system/state_section.h)
   endforeach()
-elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU" AND WIN32)
+elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU" AND (WIN32 OR CMAKE_SYSTEM_NAME STREQUAL "NintendoSwitch"))
   set(state_definitions STATE_RUNS_AHEAD=0 STATE_BY_ORDER=1)
   set(ordered_sources ${game_sources})
   list(FILTER ordered_sources INCLUDE REGEX "${NOT_STATE}")
@@ -208,4 +210,18 @@ elseif(NSHVC_RENDER MATCHES "^(vulkan|d3d11|d3d12)$")
   set_source_files_properties(compute/network.c PROPERTIES
     COMPILE_DEFINITIONS "MODEL_DIR=\"${movie_models}/\";MOVIE_PROGRAM=\"${movie_program}\""
     OBJECT_DEPENDS "${movie_weights};${movie_program};${movie_dxil}")
+endif()
+
+# The Nintendo Switch, homebrew: game/ct.nro and the data beside it are what goes into a folder of the SD card's switch/.
+if(CMAKE_SYSTEM_NAME STREQUAL "NintendoSwitch")
+  target_sources(ct PRIVATE tools/switch/nx_compat.c)
+  target_link_options(ct PRIVATE -Wl,--wrap=rename,--wrap=pthread_create)
+  nx_generate_nacp(OUTPUT ct.nacp NAME "Chrono Trigger" AUTHOR "Square; port by jeff-strutb, DustinHendrickson" VERSION "1.3")
+  set(switch_icon ${CMAKE_CURRENT_SOURCE_DIR}/tools/switch/icon.jpg)    # 256 x 256, your own; without it, libnx's
+  if(EXISTS ${switch_icon})
+    set(switch_icon ICON ${switch_icon})
+  else()
+    set(switch_icon)
+  endif()
+  nx_create_nro(ct OUTPUT ct.nro NACP ct.nacp ${switch_icon})
 endif()

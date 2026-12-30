@@ -25,8 +25,9 @@ static const float still_part = 1.12f, still_more = 0.35f;     /* how much bette
 static const float apart = 0.10f;                       /* what a dot of difference from the cells beside it costs */
 static const float differs_most = 13.0f;                /* of 255 on the average, or the cell is nowhere */
 
-typedef float Four __attribute__((vector_size(16), aligned(4), may_alias));     /* four numbers worked on together */
-typedef s32 FourBits __attribute__((vector_size(16), aligned(4), may_alias));
+typedef float Four __attribute__((vector_size(16), may_alias));     /* four numbers worked on together */
+typedef Four FourAt __attribute__((aligned(4)));                    /* the same where they lie, at any of them */
+typedef s32 FourBits __attribute__((vector_size(16), may_alias));
 
 typedef struct Level { int width, height; float dots[PICTURE_HEIGHT * MOVIE_WIDTH]; } Level;
 typedef struct Place { int x, y; float cost; } Place;
@@ -61,7 +62,7 @@ static void make_levels(const float *dots, int width, int height, Level levels[L
 
 static inline Four four_at(const float *at)
 {
-    return *(const Four *)at;
+    return *(const FourAt *)at;
 }
 
 static inline Four size_of(Four value)

@@ -52,6 +52,22 @@ u32 program_print(void)
     return 0;
 }
 
+#elif defined(__SWITCH__)
+
+#include <switch/result.h>
+#include <switch/kernel/svc.h>
+
+u32 program_print(void)
+{
+    MemoryInfo code;
+    u32 page;
+
+    if (R_FAILED(svcQueryMemory(&code, &page, (u64)(uintptr_t)&program_print))) {
+        return 0;
+    }
+    return print_of((const u8 *)code.addr, code.size);
+}
+
 #else
 
 #include <link.h>
