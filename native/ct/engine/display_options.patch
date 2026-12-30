@@ -216,6 +216,20 @@ index 0d46726..db09f30 100644
  void eng_input_sample(nshvc_input *in, uint64_t n, int headless);
  
  /* the screen last drawn (picture.c) */
+diff --git a/src/engine/files.c b/src/engine/files.c
+index 9eb99a9..b62670f 100644
+--- a/src/engine/files.c
++++ b/src/engine/files.c
+@@ -207,6 +207,9 @@ nshvc_asset nshvc_asset_open(const char *path)
+     snprintf(full, sizeof full, "%s/%s", host_resource_dir(), path);
+     if (!(assets[i] = ASSET_OPEN(full, path)))
+         return r;
++#ifdef __SWITCH__
++    setvbuf(assets[i], NULL, _IOFBF, 1 << 17);      /* each read of the SD card is a call to another process: a few large ones */
++#endif
+     r.id = (uint32_t)i;
+     return r;
+ }
 diff --git a/src/engine/input.c b/src/engine/input.c
 index 31f6c37..fdfb83a 100644
 --- a/src/engine/input.c
@@ -2730,7 +2744,7 @@ index 0000000..e1f993f
 +}
 diff --git a/src/render/gl/rr_glsl.h b/src/render/gl/rr_glsl.h
 new file mode 100644
-index 0000000..4572779
+index 0000000..bb926ae
 --- /dev/null
 +++ b/src/render/gl/rr_glsl.h
 @@ -0,0 +1,17225 @@
@@ -6390,7 +6404,7 @@ index 0000000..4572779
 +"    v_s = uvec3(n, size, word(param_13));\n"
 +"    v_p = p;\n"
 +"    vec2 param_14 = p;\n"
-+"    float param_15 = u.f[4][int((n >> uint(19)) & 3u)];\n"
++"    float param_15 = dot(u.f[4], vec4(equal(ivec4(int((n >> uint(19)) & 3u)), ivec4(0, 1, 2, 3))));\n"
 +"    gl_Position = clip_at(param_14, param_15);\n"
 +"}\n"
 +"\n";
@@ -11227,7 +11241,7 @@ index 0000000..4572779
 +"    v_s = uvec3(n, size, word(param_13));\n"
 +"    v_p = p;\n"
 +"    vec2 param_14 = p;\n"
-+"    float param_15 = u.f[4][int((n >> uint(19)) & 3u)];\n"
++"    float param_15 = dot(u.f[4], vec4(equal(ivec4(int((n >> uint(19)) & 3u)), ivec4(0, 1, 2, 3))));\n"
 +"    gl_Position = clip_at(param_14, param_15);\n"
 +"}\n"
 +"\n";
@@ -11951,7 +11965,7 @@ index 0000000..4572779
 +"    v_s = uvec3(n, size, word(param_13));\n"
 +"    v_p = p;\n"
 +"    vec2 param_14 = p;\n"
-+"    float param_15 = u.f[4][int((n >> uint(19)) & 3u)];\n"
++"    float param_15 = dot(u.f[4], vec4(equal(ivec4(int((n >> uint(19)) & 3u)), ivec4(0, 1, 2, 3))));\n"
 +"    gl_Position = clip_at(param_14, param_15);\n"
 +"}\n"
 +"\n";
@@ -12718,7 +12732,7 @@ index 0000000..4572779
 +"    v_s = uvec3(n, size, word(param_13));\n"
 +"    v_p = p;\n"
 +"    vec2 param_14 = p;\n"
-+"    float param_15 = u.f[4][int((n >> uint(19)) & 3u)];\n"
++"    float param_15 = dot(u.f[4], vec4(equal(ivec4(int((n >> uint(19)) & 3u)), ivec4(0, 1, 2, 3))));\n"
 +"    gl_Position = clip_at(param_14, param_15);\n"
 +"}\n"
 +"\n";
@@ -20459,10 +20473,10 @@ index 3fea0da..9629489 100644
  }
 diff --git a/src/render/shaders/gl.py b/src/render/shaders/gl.py
 new file mode 100644
-index 0000000..cb9c1b2
+index 0000000..8e711de
 --- /dev/null
 +++ b/src/render/shaders/gl.py
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,87 @@
 +#!/usr/bin/env python3
 +"""Writes ../gl/rr_glsl.h, the GLSL 4.30 of the renderer's programs, from the SPIR-V in ../vulkan/rr_spv.h (build.sh) and
 +rr_spv_phone.h (phone.sh), which are checked in: only spirv-cross is needed. With files named NAME.spv instead, a game's
@@ -20471,12 +20485,38 @@ index 0000000..cb9c1b2
 +    gl.py SPIRV-CROSS [NAME.spv...]"""
 +import os, re, struct, subprocess, sys, tempfile
 +
++def closing(s, at):
++    n = 0
++    while True:
++        n += (s[at] == '[') - (s[at] == ']')
++        at += 1
++        if not n:
++            return at
++
++def whole_vectors(s):
++    """A uniform vector's number at a place only known as it runs, u.f[a][b]: switch-mesa's compiler (20.1, TGSI) reads the
++    vector's first whatever b is. The whole vector is read, and b picks from it."""
++    at = 0
++    while m := re.compile(r'\b\w*u\.([fi])\[').search(s, at):
++        a = closing(s, m.end() - 1)
++        at = m.end()
++        if s[a:a + 1] != '[':
++            continue
++        b = closing(s, a)
++        which = s[a + 1:b - 1]
++        if which.isdigit():
++            continue
++        assert m[1] == 'f'
++        s = s[:m.start()] + 'dot(%s, vec4(equal(ivec4(%s), ivec4(0, 1, 2, 3))))' % (s[m.start():a], which) + s[b:]
++    return s
++
 +def glsl(cross, path):
 +    s = subprocess.run([cross, path, '--version', '430', '--no-es'], check=True, capture_output=True, text=True).stdout
 +    # no draw here starts at another instance than the first
 +    s = re.sub(r'#ifdef GL_ARB_shader_draw_parameters\n.*?#endif\n', '', s, flags=re.S)
 +    s = s.replace('(gl_InstanceID + SPIRV_Cross_BaseInstance)', 'gl_InstanceID')
 +    assert 'SPIRV_Cross_Base' not in s
++    s = whole_vectors(s)
 +    if re.search(r'gl_SampleMask\[0\] *=', s):
 +        # OpenGL ignores the mask in a target of one sample, where Vulkan and Direct3D keep to it
 +        assert s.count('void main()') == 1

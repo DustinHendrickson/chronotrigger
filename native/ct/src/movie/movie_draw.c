@@ -18,6 +18,13 @@ enum { TWICE_WIDTH = 2 * MOVIE_WIDTH };  /* up to this the window has neither ne
 enum { SLOW_MOST = 10, QUICK_ENOUGH = 3, REST_FRAMES = 15, REST_FRAMES_MOST = 240 };
 static const double slow_wait_ms = 9.0; /* of the 16 that a picture has */
 enum { QUICK_UPDATES = 3 };             /* of the four that a frame has */
+/* The Nintendo Switch's processor has time for neither the net nor the softening: a frame as the disc has it, made larger
+   along its edges by the GPU. */
+#if defined(__SWITCH__) || defined(CT_MOVIE_AS_ON_DISC)
+enum { AS_ON_DISC = true };
+#else
+enum { AS_ON_DISC = false };
+#endif
 
 /* What shaders/movie.shade is told: how much sharper than it was, how strong the grain is (in parts of white, on the
    average, where it is strongest), how many texels of it a pixel has, and from where in it the two parts of the grain
@@ -193,7 +200,7 @@ static nshvc_image image_now(bool with_net, bool *is_large)
         sent_number = 0;
         sent_large = false;
     }
-    if (quality == MOVIE_ORIGINAL && number != sent_number) {
+    if ((quality == MOVIE_ORIGINAL || AS_ON_DISC) && number != sent_number) {
         static u32 pixels[MOVIE_WIDTH * MOVIE_HEIGHT];
         u32 size;
         const u8 *data = movie_stream_frame(number, &size);
@@ -296,7 +303,7 @@ void movie_draw(void)
         shown.inputs[SHARPER] = sharper;
         shown.inputs[GRAIN] = grain;
     }
-    bool enhance = movie_quality() > 0 || (movie_quality() == MOVIE_CPU && wide > TWICE_WIDTH);
+    bool enhance = movie_quality() > 0 || (movie_quality() == MOVIE_CPU && !AS_ON_DISC && wide > TWICE_WIDTH);
     image = image_now(enhance, &is_large);
     if (enhance && movie_quality() > 0) {
         /* The GPU model already restores detail. Use the picture directly so

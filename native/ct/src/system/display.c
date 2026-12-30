@@ -47,6 +47,11 @@ void display_start(void)
         && file.filter < FILTERS) {
         chosen = file;
     }
+#ifndef CT_FILTER
+    if (chosen.filter == FILTER_TUBE) {
+        chosen.filter = FILTER_CRT;     /* the nearest there is */
+    }
+#endif
     if (chosen.wide != 0 && chosen.high != 0) {
         nshvc_window_size(chosen.wide, chosen.high);
     }
